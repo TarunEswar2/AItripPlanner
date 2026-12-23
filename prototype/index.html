@@ -30,23 +30,11 @@
     <main class="wrap">
       <a class="ad" href="#myriad">
         <span class="ad-copy">
-          <span class="ad-logo" data-myriad-logo role="img" aria-label="myriad"></span>
-          <strong>Get everyone to agree on one trip.</strong>
-          <span class="ad-sub">Tell myriad who’s coming. It plans the stay, travel and days around the whole group.</span>
-          <span class="cta">Plan a group trip <i class="ico" style="--i:url(assets/arrow-right.svg)"></i></span>
+          <span class="ad-logo" role="img" aria-label="myriad"></span>
+          <strong>Introducing myriad<br>your AI trip planner</strong>
+          <span class="cta">Plan a trip <i class="ico" style="--i:url(assets/arrow-right.svg)"></i></span>
         </span>
-        <span class="ad-art" aria-hidden="true">
-          <span class="say s1">Beach, please</span>
-          <span class="say s2">Keep it cheap!</span>
-          <span class="say s3">I can only join Saturday</span>
-          <span class="say s4">Two rooms, not one</span>
-          <span class="say s5">Somewhere with good cafés</span>
-          <span class="plan">
-            <b>Chennai + Pondicherry</b>
-            <span>Stay, travel and days in one plan</span>
-            <span class="yes"><i class="tick"></i>All 6 said yes</span>
-          </span>
-        </span>
+        <span class="ad-photo"></span>
       </a>
 
       <section class="widget" aria-label="Flight search (picture only)">
@@ -154,8 +142,8 @@
   };
   mountLogoTransition($('home-logo'), config);
   still($('myriad-logo'));
-  still(document.querySelector('[data-myriad-logo]'), '306 108 948 416').setAttribute('aria-hidden', 'true');
-  still(document.querySelector('[data-myriad-tile]'), '309 30 500 470').setAttribute('aria-hidden', 'true');
+  still(document.querySelector('.ad-logo'), '306 -5 950 506').setAttribute('aria-hidden', 'true');
+  still(document.querySelector('[data-myriad-tile]'), '309 -3 501 502').setAttribute('aria-hidden', 'true');
 
   const stage = $('stage');
   const stageLogo = $('stage-logo');
