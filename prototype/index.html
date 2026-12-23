@@ -226,6 +226,7 @@
   /* ---------- Prompt bar ---------- */
   const [ask, send] = ['ask', 'send'].map($);
   let mode = ''; // '' (typing), 'thinking', 'listening' or 'talking'
+  let writing = false; // someone has tapped into the bar, even if it is still empty
   let typed = ''; // what was in the bar when it was sent, so Stop can give it back
   let clock;
 
@@ -243,9 +244,9 @@
     $('listen').hidden = mode !== 'listening';
     ask.readOnly = $('add').disabled = thinking;
     $('mic').hidden = thinking;
-    // "Talk with myriad" is offered only before typing, then Send takes its place.
-    $('talk').hidden = !empty || thinking;
-    send.hidden = empty && !thinking;
+    // "Talk with myriad" is offered until someone taps into the bar, then Send takes its place.
+    send.hidden = empty && !thinking && !writing;
+    $('talk').hidden = !send.hidden;
     send.ariaLabel = thinking ? 'Stop' : 'Send';
     menu(false);
     ask.style.height = 'auto';
@@ -325,6 +326,14 @@
     send.focus();
     // shortcut: waits here until Stop, replace with the first scripted reply once it is designed
   });
+  ask.addEventListener('focus', () => { writing = true; render(); });
+  $('prompt').addEventListener('focusout', e => {
+    if ($('prompt').contains(e.relatedTarget)) return;
+    writing = false;
+    render();
+  });
+  // Pressing a button keeps the cursor in the bar, so nothing moves under the pointer before the click lands.
+  $('row').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
   ask.addEventListener('input', render);
   ask.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
