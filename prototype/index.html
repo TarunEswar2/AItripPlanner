@@ -115,12 +115,10 @@
   <main>
     <h1 tabindex="-1">Hi, I’m myriad</h1>
     <p>Let’s plan a trip together</p>
-    <!-- States follow "Prompt bar" in the Figma file: idle, typing, attached, listening, thinking. -->
+    <!-- States follow "Prompt bar" in the Figma file: idle, typing, listening, thinking. -->
     <form class="prompt" id="prompt">
-      <ul id="shots" aria-label="Attached images" hidden></ul>
       <div class="row" id="row">
-        <button type="button" id="add" aria-label="Attach an image" title="Attach an image"><i class="ico" style="--i:url(assets/paperclip.svg)"></i></button>
-        <input type="file" id="files" accept="image/*" multiple hidden>
+        <button type="button" id="add" aria-label="Attach" title="Attach" aria-expanded="false" aria-controls="add-image"><i class="ico" style="--i:url(assets/paperclip.svg)"></i></button>
         <label class="sr" for="ask">Describe your group trip</label>
         <textarea id="ask" rows="1" autocomplete="off" placeholder="Let’s plan a trip to Chennai for 5 people"></textarea>
         <button type="button" id="mic" aria-label="Dictate" title="Dictate"><i class="ico" style="--i:url(assets/mic.svg)"></i></button>
@@ -133,6 +131,7 @@
         <time id="listen-time">0:00</time>
         <button type="button" id="listen-done" aria-label="Use what I said"><i class="ico" style="--i:url(assets/tick.svg)"></i></button>
       </div>
+      <button type="button" id="add-image" hidden><i class="ico" style="--i:url(assets/image.svg)"></i>Add an image</button>
     </form>
     <!-- "Voice mode" in the Figma file -->
     <section id="voice" aria-label="Talk with myriad" hidden>
@@ -148,6 +147,7 @@
     <p id="note" role="status"></p>
   </main>
   <footer>
+    <p>Scripted demo: whatever you type, myriad plays the same story.</p>
     <p>myriad is designed for the Group Coordinator persona.</p>
   </footer>
 </div>
@@ -225,7 +225,6 @@
 
   /* ---------- Prompt bar ---------- */
   const [ask, send] = ['ask', 'send'].map($);
-  let images = [];
   let mode = ''; // '' (typing), 'thinking', 'listening' or 'talking'
   let typed = ''; // what was in the bar when it was sent, so Stop can give it back
   let clock;
@@ -235,7 +234,7 @@
       .map((height, i) => `<i style="height:${height}px;animation-delay:${-(i * 7 % 12) / 10}s"></i>`).join('');
 
   function render() {
-    const empty = !ask.value.trim() && !images.length;
+    const empty = !ask.value.trim();
     const thinking = mode === 'thinking';
     $('prompt').classList.toggle('thinking', thinking);
     $('prompt').hidden = mode === 'talking';
@@ -248,10 +247,26 @@
     $('talk').hidden = !empty || thinking;
     send.hidden = empty && !thinking;
     send.ariaLabel = thinking ? 'Stop' : 'Send';
-    $('shots').hidden = !images.length || !!mode;
+    menu(false);
     ask.style.height = 'auto';
     ask.style.height = Math.min(ask.scrollHeight, 136) + 'px';
   }
+
+  // The paperclip only leads to "Add an image", nothing is really attached in this demo.
+  function menu(open) {
+    $('add-image').hidden = !open;
+    $('add').ariaExpanded = open;
+  }
+  $('add').addEventListener('click', () => {
+    menu($('add-image').hidden);
+    if (!$('add-image').hidden) $('add-image').focus();
+  });
+  $('add-image').addEventListener('click', () => {
+    menu(false);
+    $('note').textContent = 'Adding images isn’t part of this demo.';
+    ask.focus();
+  });
+  addEventListener('click', e => { if (!e.target.closest('#add, #add-image')) menu(false); });
 
   // Back to typing from any other state.
   function stop() {
@@ -294,6 +309,7 @@
   $('voice-mic').addEventListener('click', () => mute($('voice-mic').ariaPressed !== 'true'));
   $('voice-close').addEventListener('click', () => { stop(); $('talk').focus(); });
   addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('add-image').hidden) { menu(false); $('add').focus(); }
     if (e.key === 'Escape' && mode === 'listening') $('listen-cancel').click();
     if (e.key === 'Escape' && mode === 'talking') $('voice-close').click();
   });
@@ -301,8 +317,7 @@
   $('prompt').addEventListener('submit', e => {
     e.preventDefault();
     if (mode === 'thinking') { stop(); ask.focus(); return; }
-    if (send.hidden) return;
-    typed = ask.value;
+    typed = ask.value.trim() || ask.placeholder; // Enter on an empty bar sends the suggestion showing in it
     mode = 'thinking';
     ask.value = 'Planning your trip…';
     $('note').textContent = '';
@@ -316,43 +331,6 @@
     e.preventDefault();
     if (!mode) $('prompt').requestSubmit();
   });
-
-  $('add').addEventListener('click', () => $('files').click());
-  $('files').addEventListener('change', e => {
-    const picked = [...e.target.files];
-    const ok = picked.filter(f => f.type.startsWith('image/'));
-    $('note').textContent = ok.length < picked.length ? 'Only images can be attached.' : '';
-    ok.forEach(addImage);
-    e.target.value = ''; // lets the same image be picked again after it is removed
-    render();
-    ask.focus();
-  });
-
-  function addImage(file) {
-    const li = document.createElement('li');
-    const img = new Image();
-    img.src = URL.createObjectURL(file); // stays in the browser, nothing is uploaded
-    img.alt = '';
-    const name = document.createElement('span');
-    name.textContent = file.name;
-    const kind = document.createElement('small');
-    kind.textContent = 'Photo';
-    name.append(kind);
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.ariaLabel = `Remove ${file.name}`;
-    remove.innerHTML = '<i class="ico" style="--i:url(assets/close.svg)"></i>';
-    remove.addEventListener('click', () => {
-      URL.revokeObjectURL(img.src);
-      images = images.filter(i => i !== li);
-      li.remove();
-      render();
-      ask.focus();
-    });
-    li.append(img, name, remove);
-    images.push(li);
-    $('shots').append(li);
-  }
 
   // Grey suggestions inside the empty bar, in this order. Each one is something you'd say to start a trip. They keep changing until something is typed.
   const ideas = [
