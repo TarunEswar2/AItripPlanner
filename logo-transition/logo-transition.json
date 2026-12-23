@@ -1,0 +1,37 @@
+{
+  "duration": 1.5,
+  "make": {
+    "start": 0.05,
+    "end": 0.25,
+    "stagger": 0.4,
+    "slide": 0.3,
+    "ease": "easeIn"
+  },
+  "tri": {
+    "start": 0.05,
+    "end": 0.25,
+    "stagger": 0.3,
+    "slide": 0.3,
+    "ease": "easeIn"
+  },
+  "center": {
+    "start": 0.25,
+    "end": 0.7,
+    "ease": "easeOut"
+  },
+  "flip": {
+    "start": 0.25,
+    "end": 0.7,
+    "lift": 1,
+    "overshoot": 0.025,
+    "direction": "counterclockwise"
+  },
+  "ria": {
+    "start": 0.7,
+    "end": 0.95,
+    "stagger": 0,
+    "distance": 0.43,
+    "startScale": 0.3,
+    "overshoot": 0.225
+  }
+}

@@ -1,0 +1,207 @@
+/* Values come from the MakeMyTrip foundations in the Figma file. */
+:root {
+  --blue: #008cff; --navy: #16477f; --red: #ec2127;
+  --ink: #000; --text: #4a4a4a; --quiet: #757575;
+  --line: #e1e1e1; --pale: #eaf5ff; --hero: linear-gradient(90deg, #53b2fe, #065af3);
+}
+@property --logo-blue { syntax: '<color>'; inherits: true; initial-value: #16477f; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font: 14px/1.2 Lato, sans-serif; color: var(--text); background: #f2f2f2; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+b { font-weight: 900; color: var(--ink); }
+.wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
+.ico { width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
+.logo svg, .ad-logo svg, .tile svg, #stage-logo svg { display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+h1:focus { outline: none; }
+
+/* ---------- MakeMyTrip home ---------- */
+#home { cursor: default; }
+.backdrop { background: linear-gradient(#051322, #15457c); padding-bottom: 36px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 60px; color: #fff; }
+#home-logo { width: 128px; margin-left: -5px; --logo-blue: #fff; }
+.account { display: flex; align-items: center; font-size: 11px; }
+.account li { display: flex; align-items: center; gap: 8px; padding: 4px 14px; border-right: 1px dotted #ffffff40; }
+.account b { display: block; color: #fff; font-size: 12px; }
+.account .login { background: var(--hero); border: 0; border-radius: 4px; height: 40px; padding-inline: 16px; }
+.account .lang { background: #ffffff26; border: 0; border-radius: 4px; height: 40px; margin-left: 6px; }
+
+/* The ad: the red "my" tile, grown to full width */
+.ad {
+  position: relative; display: flex; align-items: center; min-height: 236px; margin: 8px 0 24px; padding: 24px 40px;
+  border-radius: 10px; background: #d9161c; color: #fff; overflow: hidden; cursor: pointer;
+}
+.ad:focus-visible { outline-color: #fff; }
+.ad-copy { display: flex; flex-direction: column; align-items: flex-start; flex: 0 0 470px; }
+.ad-logo { width: 118px; margin-left: -4px; --logo-blue: #fff; --logo-red: transparent; }
+/* Without its tile, "my" sits closer to "riad", as in the Script version in Figma. */
+.ad-logo :is([data-part^="new-"], [data-part="p"]) { translate: -70px; }
+.ad strong { font-size: 30px; line-height: 34px; font-weight: 900; margin: 6px 0 8px; text-wrap: balance; }
+.ad-sub { font-size: 16px; line-height: 22px; max-width: 410px; }
+.cta {
+  display: flex; align-items: center; gap: 10px; height: 48px; margin-top: 16px; padding: 0 24px;
+  border-radius: 34px; background: #fff; color: var(--navy); font-size: 18px; font-weight: 900; transition: gap .2s;
+}
+.cta .ico { animation: nudge 2.4s ease-in-out infinite; }
+.ad:hover .cta { gap: 16px; }
+@keyframes nudge { 0%, 70%, 100% { transform: none; } 82% { transform: translateX(6px); } }
+
+.ad-art { position: relative; flex: 1; margin-left: 32px; align-self: stretch; font-family: 'DM Sans', sans-serif; }
+.say {
+  position: absolute; padding: 9px 14px; border-radius: 16px 16px 16px 0; background: #fff; color: #000;
+  font-size: 14px; white-space: nowrap; transition: transform .45s cubic-bezier(.3,0,.1,1), opacity .45s;
+}
+.s1 { left: 24px; top: 4px; } .s2 { left: 164px; top: 32px; } .s3 { left: 0; top: 74px; }
+.s4 { left: 130px; top: 118px; } .s5 { left: 14px; top: 160px; }
+.plan {
+  position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 268px; padding: 20px; border-radius: 10px; background: #fff; color: var(--text);
+  display: grid; gap: 6px; font-family: Lato, sans-serif; box-shadow: 0 3px 30px #0003; transition: scale .45s cubic-bezier(.3,0,.1,1);
+}
+.plan b { font-size: 20px; }
+.yes { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; color: #007e7d; }
+.tick { width: 18px; height: 18px; border-radius: 50%; background: #007e7d url(assets/check.svg) center/12px no-repeat; }
+/* Hover: the opinions gather into the plan */
+.ad:is(:hover, :focus-visible) .say { transform: translateX(150px) scale(.85); opacity: .35; }
+.ad:is(:hover, :focus-visible) .plan { scale: 1.05; }
+
+/* Search widget */
+.widget { position: relative; padding-top: 41px; }
+.products {
+  position: absolute; z-index: 1; inset: 0 40px auto; height: 100px; padding: 8px 24px 0; display: flex; justify-content: space-between;
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 20px #0000001a; text-align: center;
+}
+.products li { position: relative; }
+.products .on { color: var(--blue); font-weight: 900; }
+.products .on::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--blue); }
+.pic { display: block; width: var(--w); height: var(--h); background: url(assets/product-icons.png) var(--x) var(--y) / 232.5px 402.4px; }
+.products .pic { margin: calc((36px - var(--h)) / 2) auto calc((36px - var(--h)) / 2 + 6px); }
+.myriad-tab a {
+  position: relative; display: block; height: 84px; margin-top: 0; padding: 6px 14px 0; border-radius: 8px;
+  background: #fdeced; color: #b3141a; font-weight: 900; cursor: pointer; transition: background .2s;
+}
+.myriad-tab a:hover { background: #fad5d6; }
+.tile { display: block; width: 38px; margin: 0 auto 6px; }
+.tag { position: absolute; top: -14px; right: 4px; padding: 2px 8px; border-radius: 10px; background: #b3141a; color: #fff; font-size: 11px; }
+
+.panel { background: #fff; border-radius: 10px; padding: 74px 20px 48px; }
+.trip-type { display: flex; align-items: center; gap: 20px; height: 26px; margin-bottom: 10px; }
+.radio { display: flex; align-items: center; gap: 8px; }
+.radio i { width: 18px; height: 18px; border: 1px solid #9b9b9b; border-radius: 50%; }
+.radio.on { padding: 4px 8px; border-radius: 20px; background: var(--pale); color: #000; font-weight: 700; }
+.radio.on i { border-color: var(--blue); background: var(--blue) url(assets/check.svg) center/14px no-repeat; }
+.hint { margin-left: auto; }
+.fields { display: flex; height: 114px; border: 1px solid var(--line); border-radius: 10px; }
+.fields > div { position: relative; flex: var(--c) 1 0; min-width: 0; padding: 12px 20px; }
+.fields > div + div { border-left: 1px solid var(--line); }
+.fields .to { padding-left: 40px; }
+.fields span, .fields small { display: block; font-size: 14px; }
+.fields small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fields b { display: block; margin-top: 10px; font-size: 30px; line-height: 36px; }
+.fields em { font: 400 20px Lato, sans-serif; }
+.fields .cabin { font-size: 18px; line-height: 21px; margin-top: 16px; }
+.fields strong { display: block; margin-top: 10px; font-size: 12px; color: var(--quiet); }
+.drop { background: url(assets/chevron-down.svg) right center no-repeat; width: fit-content; padding-right: 20px; }
+.fields .swap { position: absolute; left: -20px; top: 36px; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 3px 30px #0000001a; display: grid; place-content: center; }
+.swap img { display: block; height: 9px; width: 12px; object-fit: cover; }
+.swap img + img { rotate: 180deg; }
+.fare-title { margin: 20px 0 8px; font-weight: 900; color: #000; }
+.fares { display: flex; gap: 8px; }
+.chip, .protect { height: 52px; border: 1px solid #d8d8d8; border-radius: 8px; padding: 8px 12px; font-size: 11px; white-space: nowrap; }
+.chip b, .protect b { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--text); }
+.chip.on { border-color: var(--blue); background: var(--pale); }
+.chip.on b { color: var(--blue); }
+.protect { display: flex; align-items: center; gap: 12px; margin-left: auto; border-color: #cce8ff; font-size: 12px; background: linear-gradient(127deg, #fff 69%, #f5faff 69% 74%, var(--pale) 74% 79%, #daeffc 79%); }
+.protect > i { width: 18px; height: 18px; border: 1px solid #9b9b9b; border-radius: 4px; }
+.protect b { color: #000; }
+.shield { width: 22px; height: 24px; background: url(assets/shield.svg); color: #fff; font: 900 12px/22px Lato, sans-serif; text-align: center; }
+.protect b img { vertical-align: -2px; }
+.search { width: 216px; height: 44px; margin: -22px auto 0; position: relative; border-radius: 34px; background: var(--hero); box-shadow: 0 1px 7px #0003; color: #fff; font: 700 24px/44px Lato, sans-serif; text-align: center; text-transform: uppercase; }
+
+.quick { display: flex; justify-content: center; width: fit-content; max-width: 100%; margin: 26px auto 0; padding: 0 24px; background: #fff; border-radius: 34px; }
+.quick li { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 12px; font-weight: 900; color: #000; white-space: nowrap; }
+.quick li + li { border-left: 1px solid var(--line); }
+.quick img { width: 18px; }
+
+.offers { margin-top: 24px; padding: 24px 40px 36px; background: #fff; border-radius: 10px; box-shadow: 0 3px 30px #0000001a; overflow: hidden; }
+.offers-head { display: flex; align-items: center; gap: 24px; }
+.offers h2 { font-size: 34px; font-weight: 900; }
+.offers-head ul { display: flex; gap: 30px; border-bottom: 1px solid var(--line); }
+.offers-head li { padding: 6px 4px; }
+.offers-head .on { color: var(--blue); font-weight: 900; box-shadow: 0 2px var(--blue); }
+.view-all { margin-left: auto; color: var(--blue); text-transform: uppercase; }
+.cards { display: flex; gap: 22px; margin-top: 26px; }
+.cards article { flex: 0 0 462px; display: flex; gap: 20px; height: 170px; padding: 10px; border-radius: 6px; box-shadow: 0 1px 6px #0003; }
+.thumb { flex: 0 0 134px; height: 134px; display: grid; place-content: center; border-radius: 6px; background: var(--pale); }
+.thumb .pic { zoom: 2; }
+.cards div { flex: 1; display: flex; flex-direction: column; }
+.cards small { display: flex; justify-content: space-between; font-size: 12px; }
+.cards h3 { margin: 6px 0 14px; font-size: 18px; font-weight: 900; color: #000; }
+.cards h3::after { content: ''; display: block; width: 32px; margin-top: 8px; border-bottom: 1px solid var(--red); }
+.cards div > b { margin-top: auto; align-self: flex-end; color: var(--blue); text-transform: uppercase; }
+#home > footer { padding: 28px 0; text-align: center; color: #5e5e5e; }
+
+/* ---------- Logo switch ---------- */
+#stage { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; }
+#stage-logo { width: min(640px, 88vw); }
+
+/* ---------- myriad ---------- */
+#myriad { min-height: 100dvh; display: flex; flex-direction: column; background: #fff; }
+#myriad header { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; }
+/* The switch drawing leaves empty room left of the tile, pulled back here so the tile sits on the margin. */
+#myriad-logo { width: 220px; margin-left: -49px; }
+.back { display: flex; align-items: center; min-height: 44px; color: #0a5fc2; font-weight: 700; }
+.back:hover { text-decoration: underline; }
+#myriad main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+h1 { font-size: 40px; font-weight: 900; color: #000; text-wrap: balance; }
+#myriad p { margin: 12px 0 32px; font: 16px/24px 'DM Sans', sans-serif; }
+.prompt {
+  display: flex; align-items: center; gap: 8px; width: min(640px, 100%); height: 60px; padding: 0 8px 0 24px; border: 2px solid transparent; border-radius: 34px;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #010916, #3167d3 33%, #59baff 66%, #fff) border-box;
+  box-shadow: 0 0 40px #51afe680, 0 0 20px #355ff266;
+}
+.prompt input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: none; font: 16px 'DM Sans', sans-serif; color: #000; }
+.prompt input::placeholder { color: var(--quiet); opacity: 1; }
+.prompt:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.prompt button { width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-content: center; background: #c8c8c8; color: #fff; }
+#myriad footer { padding: 20px; text-align: center; color: #5e5e5e; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1180px) {
+  .account li:not(.login) { display: none; }
+  .ad-copy { flex-basis: 430px; }
+  .say { display: none; }
+  .products, .fares, .quick, .cards { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; gap: 22px; }
+  .fields > div { padding-inline: 12px; }
+  .fields b, .drop { white-space: nowrap; }
+  .products { inset-inline: 16px; padding-top: 16px; height: 108px; }
+  .products li { flex: none; }
+  .myriad-tab { order: -1; }
+  .myriad-tab .tag { top: -10px; }
+  .fares, .quick { gap: 8px; }
+  .chip, .protect, .quick li { flex: none; }
+}
+@media (max-width: 760px) {
+  .ad { padding: 20px; margin-top: 0; }
+  .ad-copy { flex: 1; }
+  .ad-art, .hint, .offers-head ul { display: none; }
+  .ad strong { font-size: 26px; line-height: 30px; }
+  .panel { padding-inline: 12px; padding-top: 84px; }
+  .trip-type { gap: 12px; }
+  .fields { flex-wrap: wrap; height: auto; }
+  .fields > div { flex: 1 0 50%; border: 0 solid var(--line); border-bottom-width: 1px; }
+  .fields .to { padding-left: 28px; }
+  .fields b { font-size: 24px; }
+  .offers { padding: 20px 16px; }
+  .cards article { flex-basis: 300px; }
+  .thumb { flex-basis: 84px; height: 84px; }
+  .thumb .pic { zoom: 1.4; }
+  h1 { font-size: 30px; }
+  #myriad header { padding: 8px 16px; }
+  #myriad-logo { width: 170px; margin-left: -38px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

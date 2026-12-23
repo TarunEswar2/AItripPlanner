@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MakeMyTrip home (student concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- MakeMyTrip home. Only the two myriad links work; everything else is a still picture of the site. -->
+<div id="home">
+  <div class="backdrop">
+    <header class="top wrap">
+      <div class="logo" id="home-logo"></div>
+      <ul class="account">
+        <li><i class="ico" style="--i:url(assets/bed.svg)"></i><span><b>List Your Property</b>Grow your business!</span></li>
+        <li><i class="ico" style="--i:url(assets/users.svg)"></i><span><b>Introducing myBiz</b>Business Travel Solution</span></li>
+        <li><i class="ico" style="--i:url(assets/file.svg)"></i><span><b>My Trips</b>Manage your bookings</span></li>
+        <li><i class="ico" style="--i:url(assets/heart.svg)"></i><span><b>Wishlist</b>Save favourites</span></li>
+        <li class="login"><b>Login or Create Account</b></li>
+        <li class="lang"><b>INR | English</b></li>
+      </ul>
+    </header>
+
+    <main class="wrap">
+      <a class="ad" href="#myriad">
+        <span class="ad-copy">
+          <span class="ad-logo" data-myriad-logo role="img" aria-label="myriad"></span>
+          <strong>Get everyone to agree on one trip.</strong>
+          <span class="ad-sub">Tell myriad who’s coming. It plans the stay, travel and days around the whole group.</span>
+          <span class="cta">Plan a group trip <i class="ico" style="--i:url(assets/arrow-right.svg)"></i></span>
+        </span>
+        <span class="ad-art" aria-hidden="true">
+          <span class="say s1">Beach, please</span>
+          <span class="say s2">Keep it cheap!</span>
+          <span class="say s3">I can only join Saturday</span>
+          <span class="say s4">Two rooms, not one</span>
+          <span class="say s5">Somewhere with good cafés</span>
+          <span class="plan">
+            <b>Chennai + Pondicherry</b>
+            <span>Stay, travel and days in one plan</span>
+            <span class="yes"><i class="tick"></i>All 6 said yes</span>
+          </span>
+        </span>
+      </a>
+
+      <section class="widget" aria-label="Flight search (picture only)">
+        <ul class="products">
+          <li class="on"><i class="pic" style="--w:37.5px;--h:30px;--x:-4.5px;--y:-39.75px"></i>Flights</li>
+          <li><i class="pic" style="--w:32.25px;--h:36px;--x:-54.75px;--y:0px"></i>Hotels</li>
+          <li><i class="pic" style="--w:39.6px;--h:33px;--x:-51px;--y:-75px"></i>Villas &amp;<br>Homestays</li>
+          <li><i class="pic" style="--w:37.5px;--h:30px;--x:-97.5px;--y:-3px"></i>Holiday<br>Packages</li>
+          <li><i class="pic" style="--w:42px;--h:33px;--x:-141px;--y:-2.7px"></i>Trains</li>
+          <li><i class="pic" style="--w:38.7px;--h:32.4px;--x:-189px;--y:-1.8px"></i>Buses</li>
+          <li><i class="pic" style="--w:35.1px;--h:33.3px;--x:-99px;--y:-73.5px"></i>Cabs</li>
+          <li><i class="pic" style="--w:21px;--h:31.5px;--x:-16.5px;--y:-360px"></i>Tours &amp;<br>Attractions</li>
+          <li><i class="pic" style="--w:37.5px;--h:30px;--x:-148.5px;--y:-358.5px"></i>Visa</li>
+          <li><i class="pic" style="--w:27px;--h:30px;--x:-150px;--y:-75px"></i>Forex Card<br>&amp; Currency</li>
+          <li><i class="pic" style="--w:37.5px;--h:33px;--x:-189px;--y:-70.5px"></i>Travel<br>Insurance</li>
+          <li class="myriad-tab"><a href="#myriad"><span class="tag">new</span><span class="tile" data-myriad-tile></span>myriad</a></li>
+        </ul>
+
+        <div class="panel">
+          <div class="trip-type">
+            <span class="radio on"><i></i>One Way</span><span class="radio"><i></i>Round Trip</span><span class="radio"><i></i>Multi City</span>
+            <span class="hint">Book Domestic &amp; International Flights</span>
+          </div>
+          <div class="fields">
+            <div style="--c:260"><span>From</span><b>Delhi</b><small>DEL, Delhi Airport India</small></div>
+            <div style="--c:260" class="to"><span class="swap"><img src="assets/arrow-right.svg" alt=""><img src="assets/arrow-right.svg" alt=""></span><span>To</span><b>Bengaluru</b><small>BLR, Bengaluru International Airport India</small></div>
+            <div style="--c:155"><span class="drop">Departure</span><b>25 <em>Dec’26</em></b><small>Friday</small></div>
+            <div style="--c:155"><span class="drop">Return</span><strong>Tap to add a return date for bigger discounts</strong></div>
+            <div style="--c:187"><span class="drop">Travellers</span><b>1</b><small>Adult</small></div>
+            <div style="--c:143"><span class="drop">Cabin Class</span><b class="cabin">Economy/<br>Premium...</b></div>
+          </div>
+          <p class="fare-title">Select a special fare</p>
+          <div class="fares">
+            <div class="chip on"><b>Regular</b>Regular fares</div>
+            <div class="chip"><b>Student</b>Extra discounts/baggage</div>
+            <div class="chip"><b>Armed Forces</b>Up to ₹ 600 off</div>
+            <div class="chip"><b>Senior Citizen</b>Up to ₹ 600 off</div>
+            <div class="chip"><b>Doctor and Nurses</b>Up to ₹ 600 off</div>
+            <div class="protect"><i></i><span><b>Add Price Drop Protection <img src="assets/info.svg" alt=""></b>Price drops, we’ll refund the difference.</span><span class="shield">₹</span></div>
+          </div>
+        </div>
+        <div class="search">Search</div>
+      </section>
+
+      <ul class="quick">
+        <li><img src="assets/plane.svg" alt="">Flight Status</li>
+        <li><img src="assets/user.svg" alt="">Fast Track Immigration</li>
+        <li><img src="assets/globe.svg" alt="">Where2Go</li>
+        <li><img src="assets/map-pin.svg" alt="">How2Go</li>
+        <li><img src="assets/file.svg" alt="">MMT ICICI Credit Card</li>
+        <li><img src="assets/users.svg" alt="">Events, Meetings &amp; more</li>
+        <li><img src="assets/star.svg" alt="">Gift Cards</li>
+      </ul>
+    </main>
+  </div>
+
+  <section class="offers wrap">
+    <div class="offers-head">
+      <h2>Offers</h2>
+      <ul><li class="on">All Offers</li><li>Bank Offers</li><li>Flights</li><li>Hotels</li><li>Holidays</li><li>Trains</li><li>Cabs</li><li>Bus</li></ul>
+      <b class="view-all">View all</b>
+    </div>
+    <div class="cards">
+      <article><i class="thumb"><i class="pic" style="--w:39.6px;--h:33px;--x:-51px;--y:-75px"></i></i><div><small>DOM HOTELS <span>T&amp;C’S APPLY</span></small><h3>MakeMyTrip X Ministry of Tourism</h3><p>Experience More of Incredible India!</p><b>Book now</b></div></article>
+      <article><i class="thumb"><i class="pic" style="--w:32.25px;--h:36px;--x:-54.75px;--y:0px"></i></i><div><small>DOM HOTELS <span>T&amp;C’S APPLY</span></small><h3>December to Remember:</h3><p>Book Ginger Hotels @ Upto 15% OFF*</p><b>View details</b></div></article>
+      <article><i class="thumb"><i class="pic" style="--w:37.5px;--h:30px;--x:-4.5px;--y:-39.75px"></i></i><div><small>INTL FLIGHTS <span>T&amp;C’S APPLY</span></small><h3>Grab Up to 40% OFF* on Trips.</h3><p>For The Upcoming Long Weekends.</p><b>Book now</b></div></article>
+    </div>
+  </section>
+  <footer class="wrap">Student design concept for an assignment. Not affiliated with or endorsed by MakeMyTrip. Only myriad is clickable.</footer>
+</div>
+
+<!-- myriad. First screen only, the planning journey continues from here. -->
+<div id="myriad" hidden>
+  <header>
+    <div class="logo" id="myriad-logo"></div>
+    <a class="back" href="#">Back to MakeMyTrip</a>
+  </header>
+  <main>
+    <h1 tabindex="-1">Who’s going, and where?</h1>
+    <p>Tell me what you know so far. You can sort out the rest with your friends.</p>
+    <form class="prompt" onsubmit="return false">
+      <label class="sr" for="ask">Describe your group trip</label>
+      <input id="ask" autocomplete="off" placeholder="Where to next?">
+      <button disabled aria-label="Send"><i class="ico" style="--i:url(assets/arrow-up.svg)"></i></button>
+    </form>
+  </main>
+  <footer>Student design concept. Not affiliated with or endorsed by MakeMyTrip.</footer>
+</div>
+
+<!-- The logo switch plays here, over both screens. -->
+<div id="stage" hidden><div id="stage-logo"></div></div>
+
+<script type="module">
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js';
+
+  const $ = id => document.getElementById(id);
+  // Missing settings fall back to the defaults inside logo-transition.js.
+  const config = await fetch('../logo-transition/logo-transition.json').then(r => r.json()).catch(() => ({}));
+
+  const still = (el, viewBox) => {
+    mountLogoTransition(el, config).seek(1);
+    const svg = el.querySelector('svg');
+    if (viewBox) svg.setAttribute('viewBox', viewBox);
+    return svg;
+  };
+  mountLogoTransition($('home-logo'), config);
+  still($('myriad-logo'));
+  still(document.querySelector('[data-myriad-logo]'), '306 108 948 416').setAttribute('aria-hidden', 'true');
+  still(document.querySelector('[data-myriad-tile]'), '309 30 500 470').setAttribute('aria-hidden', 'true');
+
+  const stage = $('stage');
+  const stageLogo = $('stage-logo');
+  const logo = mountLogoTransition(stageLogo, config);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let run = 0; // goes up on every screen change, so an interrupted switch stops itself
+
+  function show(name) {
+    $('home').hidden = name !== 'home';
+    $('myriad').hidden = name !== 'myriad';
+    document.title = name === 'myriad' ? 'myriad (student concept)' : 'MakeMyTrip home (student concept)';
+    scrollTo(0, 0);
+  }
+
+  // Transform that puts the centred stage logo exactly over another logo.
+  function over(el) {
+    const to = el.getBoundingClientRect();
+    const at = stageLogo.getBoundingClientRect();
+    return `translate(${to.x + to.width / 2 - at.x - at.width / 2}px, ${to.y + to.height / 2 - at.y - at.height / 2}px) scale(${to.width / at.width})`;
+  }
+  const move = (el, frames, duration) =>
+    el.animate(frames, { duration: calm.matches ? 0 : duration, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'both' }).finished;
+
+  async function enterMyriad() {
+    const id = run;
+    logo.seek(0);
+    stage.hidden = false;
+    $('home').inert = true;
+    move(stage, [{ backgroundColor: '#fff0' }, { backgroundColor: '#fff' }], 350);
+    await move(stageLogo, [{ transform: over($('home-logo')), '--logo-blue': '#fff' }, { transform: 'none', '--logo-blue': '#16477F' }], 600);
+    if (id !== run) return;
+    await logo.play();
+    if (id !== run) return;
+    await new Promise(r => setTimeout(r, calm.matches ? 0 : 350)); // a beat to read the new name
+    if (id !== run) return;
+    show('myriad');
+    move(stage, [{ backgroundColor: '#fff' }, { backgroundColor: '#fff0' }], 600);
+    await move(stageLogo, [{ transform: 'none' }, { transform: over($('myriad-logo')) }], 600);
+    if (id !== run) return;
+    reset();
+    document.querySelector('#myriad h1').focus();
+  }
+
+  function reset() {
+    logo.stop();
+    stage.hidden = true;
+    $('home').inert = false;
+    for (const el of [stage, stageLogo]) el.getAnimations().forEach(a => a.cancel());
+  }
+
+  // The address holds the screen, so the browser's Back button and a shared #myriad link both work.
+  const inMyriad = () => location.hash === '#myriad';
+  addEventListener('hashchange', () => {
+    run++;
+    reset();
+    if (inMyriad()) enterMyriad(); else show('home');
+  });
+  show(inMyriad() ? 'myriad' : 'home');
+</script>
+</body>
+</html>
