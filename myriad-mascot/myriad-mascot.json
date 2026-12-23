@@ -1,0 +1,33 @@
+{
+  "colors": {
+    "light": "#53b2fe",
+    "mid": "#2f86fb",
+    "dark": "#065af3",
+    "rim": "#9cecff",
+    "highlight": "#e6f5ff",
+    "face": "#ffffff",
+    "glow1": "#53b2fe",
+    "glow2": "#065af3",
+    "eyes": "#ffffff",
+    "bg1": "#53b2fe",
+    "bg2": "#065af3",
+    "bg3": "#ec2127"
+  },
+  "matchGlow": true,
+  "voice": true,
+  "idle": true,
+  "size": 0.5,
+  "pop": 0.5,
+  "bounce": 0.5,
+  "wobble": 0.4,
+  "speed": 0.5,
+  "glow": 0.5,
+  "spread": 0.5,
+  "backdrop": true,
+  "bgIdle": 0.65,
+  "bgThink": 0.85,
+  "bgIdleSpeed": 0.5,
+  "bgThinkSpeed": 0.5,
+  "bgSoft": 1,
+  "bgMove": 1
+}
