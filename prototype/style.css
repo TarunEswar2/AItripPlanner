@@ -43,20 +43,16 @@ h1:focus { outline: none; }
 .ad-logo { width: 132px; }
 .ad-logo svg { display: block; }
 .ad strong { color: var(--ink); font-size: 36px; line-height: 1.2; font-weight: 900; }
-.ad em { color: var(--red); font-style: normal; }
+.ad em { color: var(--red); font-style: normal; text-decoration: underline 2px; text-underline-offset: 6px; }
 .ad small { display: block; margin-top: 8px; font-size: 24px; }
 /* Same corner as the "my" tile in the logo: 22.5% of the height */
 .ad-photo { flex: 0 0 60%; height: 268px; border-radius: 60px; background: url(assets/plane-window.jpg) 49% 38.7% / 115.4% auto; transition: background-size .6s; }
 .ad:hover .ad-photo { background-size: 121% auto; }
 .cta {
-  display: flex; align-items: center; justify-content: center; gap: 10px; position: absolute; left: 50%; bottom: 0; translate: -50% 50%; width: min(575px, 100% - 64px); height: 44px; border-radius: 34px; box-shadow: 0 0 0 7px #fff; white-space: nowrap; text-transform: uppercase; background: var(--hero); color: #fff; font: 700 24px/44px Lato, sans-serif;
-  outline: 3px solid var(--red); outline-offset: 7px; animation: blink 1.2s ease-in-out infinite;
+  display: flex; align-items: center; justify-content: center; gap: 10px; position: absolute; left: 50%; bottom: 0; translate: -50% 50%; width: min(575px, 100% - 64px); height: 44px; border-radius: 34px; box-shadow: 0 1px 7px #0003; white-space: nowrap; text-transform: uppercase; background: var(--hero); color: #fff; font: 700 24px/44px Lato, sans-serif;
 }
 .cta .ico { width: 24px; height: 24px; transition: translate .2s; }
 .ad:hover .cta .ico { translate: 5px 0; }
-/* Steady on hover and for people who ask for reduced motion, so the stroke is always there when it matters. */
-.ad:is(:hover, :focus-visible) .cta { animation: none; }
-@keyframes blink { 0%, 45%, 100% { outline-color: var(--red); } 60%, 85% { outline-color: transparent; } }
 
 /* Search widget */
 .widget { position: relative; padding-top: 41px; }
