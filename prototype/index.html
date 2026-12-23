@@ -354,16 +354,16 @@
     $('shots').append(li);
   }
 
-  // Grey suggestions inside the empty bar, in this order. They keep changing until something is typed.
+  // Grey suggestions inside the empty bar, in this order. Each one is something you'd say to start a trip. They keep changing until something is typed.
   const ideas = [
     ask.placeholder,
     'Find me a stay in Goa',
     'Plan a weekend in Pondicherry for 4',
-    'Kerala for 6 under ₹15,000 each',
-    'Find dates that work for all of us',
-    'A quiet beach stay for 8 friends',
-    'Vegetarian-friendly stays in Jaipur',
-    'Two of us join a day later, plan around it',
+    'Plan Kerala for 6 under ₹15,000 each',
+    'Where can 5 of us go for a long weekend?',
+    'Find a quiet beach stay for 8 friends',
+    'Find vegetarian-friendly stays in Jaipur',
+    'Plan a Manali trip with my college friends',
   ];
   setInterval(() => {
     if ($('myriad').hidden || ask.value) return;
