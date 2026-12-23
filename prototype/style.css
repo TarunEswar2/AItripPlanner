@@ -136,24 +136,65 @@ h1:focus { outline: none; }
 
 /* ---------- myriad ---------- */
 #myriad { min-height: 100dvh; display: flex; flex-direction: column; background: #fff; }
-#myriad header { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; }
-/* The switch drawing leaves empty room left of the tile, pulled back here so the tile sits on the margin. */
-#myriad-logo { width: 220px; margin-left: -49px; }
-.back { display: flex; align-items: center; min-height: 44px; color: #0a5fc2; font-weight: 700; }
-.back:hover { text-decoration: underline; }
-#myriad main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-h1 { font-size: 40px; font-weight: 900; color: #000; text-wrap: balance; }
-#myriad p { margin: 12px 0 32px; font: 16px/24px 'DM Sans', sans-serif; }
+#myriad header { display: flex; align-items: center; padding: 16px 32px 16px 20px; }
+/* The switch drawing leaves empty room left of the tile, pulled back here so the tile sits next to the arrow. */
+#myriad-logo { width: 162px; margin-left: -32px; }
+.back { position: relative; z-index: 1; width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; color: #000; }
+.back .ico { width: 20px; height: 20px; }
+.back:hover, #add:hover:enabled, #mic:hover, #listen-cancel:hover, #voice-close:hover { background: var(--pale); }
+#myriad main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; }
+h1 { font-size: 36px; font-weight: 900; color: #000; }
+h1 + p { margin: 4px 0 32px; font-size: 28px; }
+/* Matches "Prompt bar" in the Figma file, with an image button and no voice. */
 .prompt {
-  display: flex; align-items: center; gap: 8px; width: min(640px, 100%); height: 60px; padding: 0 8px 0 24px; border: 2px solid transparent; border-radius: 34px;
+  width: min(640px, 100%); padding: 8px; border: 2px solid transparent; border-radius: 30px; text-align: left;
   background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #010916, #3167d3 33%, #59baff 66%, #fff) border-box;
   box-shadow: 0 0 40px #51afe680, 0 0 20px #355ff266;
 }
-.prompt input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: none; font: 16px 'DM Sans', sans-serif; color: #000; }
-.prompt input::placeholder { color: var(--quiet); opacity: 1; }
-.prompt:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
-.prompt button { width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-content: center; background: #c8c8c8; color: #fff; }
-#myriad footer { padding: 20px; text-align: center; color: #5e5e5e; }
+.prompt:has(#ask:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.row { display: flex; align-items: flex-end; gap: 8px; }
+#ask { flex: 1; min-width: 0; height: 40px; padding: 8px 0; border: 0; outline: 0; resize: none; background: none; font: 16px/24px 'DM Sans', sans-serif; color: #000; }
+#ask::placeholder { color: var(--quiet); opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
+#ask.swap::placeholder { opacity: 0; }
+.prompt button { position: relative; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-content: center; background: none; color: #000; cursor: pointer; }
+.prompt button::after { content: ''; position: absolute; inset: -2px; } /* 44px touch target */
+.prompt button:disabled { cursor: default; }
+.prompt .ico { width: 20px; height: 20px; }
+#send, #listen-done { background: var(--hero); color: #fff; }
+.prompt #talk { width: auto; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 20px; background: var(--pale); color: #065af3; font: 500 14px/20px 'DM Sans', sans-serif; white-space: nowrap; }
+.prompt #talk:hover { background: #d7ebff; }
+#listen { align-items: center; }
+#listen-time { min-width: 32px; font: 500 14px 'DM Sans', sans-serif; }
+.wave { flex: 1; display: flex; align-items: center; justify-content: center; gap: 3px; height: 32px; overflow: hidden; }
+.wave i { flex: none; width: 3px; border-radius: 2px; background: var(--blue); animation: wave 1.2s ease-in-out infinite; }
+@keyframes wave { 50% { transform: scaleY(.35); } }
+#voice { width: 320px; max-width: 100%; display: flex; flex-direction: column; align-items: center; padding: 24px; border-radius: 20px; background: #fff; box-shadow: 0 1px 32px #75757540; }
+#voice p { font: 15px/20px 'DM Sans', sans-serif; color: #000; }
+#voice #voice-status { margin: 24px 0 6px; font: 600 12px/16px 'DM Sans', sans-serif; letter-spacing: 1px; color: #6b6b6b; }
+#voice .wave { flex: none; margin: 24px 0; }
+.orb { width: 96px; height: 96px; display: grid; place-content: center; border-radius: 50%; background: var(--hero); color: #fff; box-shadow: 0 0 40px #51afe680, 0 0 20px #355ff266; animation: orb 2.4s ease-in-out infinite; }
+.orb .ico { width: 40px; height: 40px; }
+@keyframes orb { 50% { transform: scale(1.05); } }
+.voice-controls { display: flex; gap: 16px; }
+.voice-controls button { width: 44px; height: 44px; display: grid; place-content: center; border: 0; border-radius: 50%; background: none; color: #000; cursor: pointer; }
+.voice-controls .ico { width: 20px; height: 20px; }
+#voice-mic { background: #fcdadb; color: #c4161c; }
+.muted #voice-mic { background: #ececec; color: #000; }
+.muted .wave i { background: #b5b5b5; }
+.muted .wave i, .muted .orb { animation: none; }
+#add:disabled { opacity: .4; }
+.thinking #ask { color: var(--text); animation: think 1.6s ease-in-out infinite; }
+.thinking #send { background: #000; }
+.thinking #send .ico { width: 10px; height: 10px; border-radius: 2px; -webkit-mask: none; mask: none; }
+@keyframes think { 50% { opacity: .5; } }
+#shots { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+#shots li { display: flex; align-items: center; gap: 8px; max-width: 100%; height: 50px; padding: 0 4px 0 8px; border: 1px solid var(--line); border-radius: 20px; color: #000; font-weight: 700; }
+#shots img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+#shots span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#shots small { display: block; font-size: 12px; font-weight: 400; color: var(--text); }
+#shots .ico { width: 16px; height: 16px; }
+#note { min-height: 20px; margin: 12px 0; color: #b3151a; }
+#myriad footer { padding: 20px 16px; text-align: center; color: #5e5e5e; line-height: 1.5; }
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1180px) {
@@ -188,8 +229,14 @@ h1 { font-size: 40px; font-weight: 900; color: #000; text-wrap: balance; }
   .cards article { flex-basis: 300px; }
   .thumb { flex-basis: 84px; height: 84px; }
   .thumb .pic { zoom: 1.4; }
-  h1 { font-size: 30px; }
-  #myriad header { padding: 8px 16px; }
-  #myriad-logo { width: 170px; margin-left: -38px; }
+  h1 { font-size: 32px; }
+  h1 + p { font-size: 24px; }
+  #myriad header { padding: 8px 16px 8px 4px; }
+  #myriad-logo { width: 127px; margin-left: -25px; }
+  #myriad footer { font-size: 12px; }
+  /* Text on top, buttons below, so the grey suggestion fits */
+  #row { flex-wrap: wrap; }
+  #ask { order: -1; flex-basis: 100%; padding-inline: 12px; }
+  #add { margin-right: auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

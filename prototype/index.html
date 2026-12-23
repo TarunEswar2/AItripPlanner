@@ -109,19 +109,47 @@
 <!-- myriad. First screen only, the planning journey continues from here. -->
 <div id="myriad" hidden>
   <header>
+    <a class="back" href="#" aria-label="Back to MakeMyTrip" title="Back to MakeMyTrip"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i></a>
     <div class="logo" id="myriad-logo"></div>
-    <a class="back" href="#">Back to MakeMyTrip</a>
   </header>
   <main>
-    <h1 tabindex="-1">Who’s going, and where?</h1>
-    <p>Tell me what you know so far. You can sort out the rest with your friends.</p>
-    <form class="prompt" onsubmit="return false">
-      <label class="sr" for="ask">Describe your group trip</label>
-      <input id="ask" autocomplete="off" placeholder="Where to next?">
-      <button disabled aria-label="Send"><i class="ico" style="--i:url(assets/arrow-up.svg)"></i></button>
+    <h1 tabindex="-1">Hi, I’m myriad</h1>
+    <p>Let’s plan a trip together</p>
+    <!-- States follow "Prompt bar" in the Figma file: idle, typing, attached, listening, thinking. -->
+    <form class="prompt" id="prompt">
+      <ul id="shots" aria-label="Attached images" hidden></ul>
+      <div class="row" id="row">
+        <button type="button" id="add" aria-label="Attach an image" title="Attach an image"><i class="ico" style="--i:url(assets/paperclip.svg)"></i></button>
+        <input type="file" id="files" accept="image/*" multiple hidden>
+        <label class="sr" for="ask">Describe your group trip</label>
+        <textarea id="ask" rows="1" autocomplete="off" placeholder="Let’s plan a trip to Chennai for 5 people"></textarea>
+        <button type="button" id="mic" aria-label="Dictate" title="Dictate"><i class="ico" style="--i:url(assets/mic.svg)"></i></button>
+        <button type="button" id="talk"><i class="ico" style="--i:url(assets/sound-wave.svg)"></i>Talk with myriad</button>
+        <button id="send" aria-label="Send" hidden><i class="ico" style="--i:url(assets/arrow-up.svg)"></i></button>
+      </div>
+      <div class="row" id="listen" hidden>
+        <button type="button" id="listen-cancel" aria-label="Cancel dictation"><i class="ico" style="--i:url(assets/close.svg)"></i></button>
+        <div class="wave" aria-hidden="true"></div>
+        <time id="listen-time">0:00</time>
+        <button type="button" id="listen-done" aria-label="Use what I said"><i class="ico" style="--i:url(assets/tick.svg)"></i></button>
+      </div>
     </form>
+    <!-- "Voice mode" in the Figma file -->
+    <section id="voice" aria-label="Talk with myriad" hidden>
+      <div class="orb"><i class="ico" style="--i:url(assets/sparkles.svg)"></i></div>
+      <p id="voice-status" role="status"></p>
+      <p>Where is your group thinking of going?</p>
+      <div class="wave" aria-hidden="true"></div>
+      <div class="voice-controls">
+        <button type="button" id="voice-mic" aria-label="Mute" aria-pressed="false"><i class="ico" style="--i:url(assets/mic.svg)"></i></button>
+        <button type="button" id="voice-close" aria-label="Stop talking"><i class="ico" style="--i:url(assets/close.svg)"></i></button>
+      </div>
+    </section>
+    <p id="note" role="status"></p>
   </main>
-  <footer>Student design concept. Not affiliated with or endorsed by MakeMyTrip.</footer>
+  <footer>
+    <p>myriad is designed for the Group Coordinator persona.</p>
+  </footer>
 </div>
 
 <!-- The logo switch plays here, over both screens. -->
@@ -152,6 +180,7 @@
   let run = 0; // goes up on every screen change, so an interrupted switch stops itself
 
   function show(name) {
+    if (name === 'home' && mode) stop(); // before hiding, the bar can't be measured once hidden
     $('home').hidden = name !== 'home';
     $('myriad').hidden = name !== 'myriad';
     document.title = name === 'myriad' ? 'myriad (student concept)' : 'MakeMyTrip home (student concept)';
@@ -193,6 +222,157 @@
     $('home').inert = false;
     for (const el of [stage, stageLogo]) el.getAnimations().forEach(a => a.cancel());
   }
+
+  /* ---------- Prompt bar ---------- */
+  const [ask, send] = ['ask', 'send'].map($);
+  let images = [];
+  let mode = ''; // '' (typing), 'thinking', 'listening' or 'talking'
+  let typed = ''; // what was in the bar when it was sent, so Stop can give it back
+  let clock;
+
+  for (const el of document.querySelectorAll('.wave'))
+    el.innerHTML = [6,22,22,11,8,10,15,6,22,27,14,14,17,9,6,15,22,14,16,26,18,7,9,10,10,14,27,22,7,20,16,7,8,17,19,8,24,25,12,11]
+      .map((height, i) => `<i style="height:${height}px;animation-delay:${-(i * 7 % 12) / 10}s"></i>`).join('');
+
+  function render() {
+    const empty = !ask.value.trim() && !images.length;
+    const thinking = mode === 'thinking';
+    $('prompt').classList.toggle('thinking', thinking);
+    $('prompt').hidden = mode === 'talking';
+    $('voice').hidden = mode !== 'talking';
+    $('row').hidden = mode === 'listening';
+    $('listen').hidden = mode !== 'listening';
+    ask.readOnly = $('add').disabled = thinking;
+    $('mic').hidden = thinking;
+    // "Talk with myriad" is offered only before typing, then Send takes its place.
+    $('talk').hidden = !empty || thinking;
+    send.hidden = empty && !thinking;
+    send.ariaLabel = thinking ? 'Stop' : 'Send';
+    $('shots').hidden = !images.length || !!mode;
+    ask.style.height = 'auto';
+    ask.style.height = Math.min(ask.scrollHeight, 136) + 'px';
+  }
+
+  // Back to typing from any other state.
+  function stop() {
+    if (mode === 'thinking') ask.value = typed;
+    clearInterval(clock);
+    mode = '';
+    render();
+  }
+
+  // shortcut: dictation and voice are scripted and never open the microphone, wire up speech recognition if this becomes real
+  $('mic').addEventListener('click', () => {
+    let seconds = 0;
+    mode = 'listening';
+    $('note').textContent = '';
+    $('listen-time').textContent = '0:00';
+    clock = setInterval(() => { seconds++; $('listen-time').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }, 1000);
+    render();
+    $('listen-done').focus();
+  });
+  $('listen-cancel').addEventListener('click', () => { stop(); $('mic').focus(); });
+  $('listen-done').addEventListener('click', () => {
+    ask.value = `${ask.value.trim()} ${ideas[0]}`.trim();
+    stop();
+    ask.focus();
+  });
+
+  function mute(on) {
+    $('voice').classList.toggle('muted', on);
+    $('voice-mic').ariaPressed = on;
+    $('voice-mic').firstChild.style.setProperty('--i', `url(assets/${on ? 'mic-off' : 'mic'}.svg)`);
+    $('voice-status').textContent = on ? 'Muted' : 'Listening…';
+  }
+  $('talk').addEventListener('click', () => {
+    mode = 'talking';
+    $('note').textContent = '';
+    render();
+    mute(false);
+    $('voice-mic').focus();
+  });
+  $('voice-mic').addEventListener('click', () => mute($('voice-mic').ariaPressed !== 'true'));
+  $('voice-close').addEventListener('click', () => { stop(); $('talk').focus(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mode === 'listening') $('listen-cancel').click();
+    if (e.key === 'Escape' && mode === 'talking') $('voice-close').click();
+  });
+
+  $('prompt').addEventListener('submit', e => {
+    e.preventDefault();
+    if (mode === 'thinking') { stop(); ask.focus(); return; }
+    if (send.hidden) return;
+    typed = ask.value;
+    mode = 'thinking';
+    ask.value = 'Planning your trip…';
+    $('note').textContent = '';
+    render();
+    send.focus();
+    // shortcut: waits here until Stop, replace with the first scripted reply once it is designed
+  });
+  ask.addEventListener('input', render);
+  ask.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (!mode) $('prompt').requestSubmit();
+  });
+
+  $('add').addEventListener('click', () => $('files').click());
+  $('files').addEventListener('change', e => {
+    const picked = [...e.target.files];
+    const ok = picked.filter(f => f.type.startsWith('image/'));
+    $('note').textContent = ok.length < picked.length ? 'Only images can be attached.' : '';
+    ok.forEach(addImage);
+    e.target.value = ''; // lets the same image be picked again after it is removed
+    render();
+    ask.focus();
+  });
+
+  function addImage(file) {
+    const li = document.createElement('li');
+    const img = new Image();
+    img.src = URL.createObjectURL(file); // stays in the browser, nothing is uploaded
+    img.alt = '';
+    const name = document.createElement('span');
+    name.textContent = file.name;
+    const kind = document.createElement('small');
+    kind.textContent = 'Photo';
+    name.append(kind);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.ariaLabel = `Remove ${file.name}`;
+    remove.innerHTML = '<i class="ico" style="--i:url(assets/close.svg)"></i>';
+    remove.addEventListener('click', () => {
+      URL.revokeObjectURL(img.src);
+      images = images.filter(i => i !== li);
+      li.remove();
+      render();
+      ask.focus();
+    });
+    li.append(img, name, remove);
+    images.push(li);
+    $('shots').append(li);
+  }
+
+  // Grey suggestions inside the empty bar, in this order. They keep changing until something is typed.
+  const ideas = [
+    ask.placeholder,
+    'Find me a stay in Goa',
+    'Plan a weekend in Pondicherry for 4',
+    'Kerala for 6 under ₹15,000 each',
+    'Find dates that work for all of us',
+    'A quiet beach stay for 8 friends',
+    'Vegetarian-friendly stays in Jaipur',
+    'Two of us join a day later, plan around it',
+  ];
+  setInterval(() => {
+    if ($('myriad').hidden || ask.value) return;
+    ask.classList.add('swap'); // fades the old one out
+    setTimeout(() => {
+      ask.placeholder = ideas[(ideas.indexOf(ask.placeholder) + 1) % ideas.length];
+      ask.classList.remove('swap');
+    }, 250);
+  }, 3000);
 
   // The address holds the screen, so the browser's Back button and a shared #myriad link both work.
   const inMyriad = () => location.hash === '#myriad';
