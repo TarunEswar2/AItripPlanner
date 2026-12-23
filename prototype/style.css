@@ -31,23 +31,25 @@ h1:focus { outline: none; }
 .account .login { background: var(--hero); border: 0; border-radius: 4px; height: 40px; padding-inline: 16px; }
 .account .lang { background: #ffffff26; border: 0; border-radius: 4px; height: 40px; margin-left: 6px; }
 
-/* The ad. Matches "myriad ad / Desktop 1440" and "Mobile 440" on the Design Page in Figma. */
+/* The ad. Matches "myriad ad / Desktop 1440 / Polished" and "Mobile 440 / Polished" on the Design Page in Figma. */
 .ad {
-  display: flex; align-items: center; margin: 12px 0 32px; padding: 16px; border-radius: 76px; background: #fff; cursor: pointer;
+  display: flex; align-items: center; position: relative; margin: 12px 0 60px; padding: 16px 16px 48px; border-radius: 16px; background: #fff; cursor: pointer;
   box-shadow: 0 0 0 6px #ffffff2e, 0 24px 48px #0009; transition: translate .3s, box-shadow .3s; animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards;
 }
 .ad:hover { translate: 0 -4px; box-shadow: 0 0 0 8px #ffffff40, 0 32px 60px #000b; }
 @keyframes rise { from { translate: 0 32px; } }
 .ad:focus-visible { outline-color: #fff; outline-offset: 8px; }
-.ad-copy { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-left: 40px; }
+.ad-copy { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-left: 40px; }
 .ad-logo { width: 132px; }
 .ad-logo svg { display: block; }
-.ad strong { color: var(--ink); font-size: 32px; line-height: 38px; font-weight: 900; }
+.ad strong { color: var(--ink); font-size: 36px; line-height: 1.2; font-weight: 900; }
+.ad em { color: var(--red); font-style: normal; }
+.ad small { display: block; margin-top: 8px; font-size: 24px; }
 /* Same corner as the "my" tile in the logo: 22.5% of the height */
 .ad-photo { flex: 0 0 60%; height: 268px; border-radius: 60px; background: url(assets/plane-window.jpg) 49% 38.7% / 115.4% auto; transition: background-size .6s; }
 .ad:hover .ad-photo { background-size: 121% auto; }
 .cta {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 216px; height: 44px; margin: 10px; border-radius: 34px; background: var(--hero); color: #fff; font: 700 24px/44px Lato, sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 10px; position: absolute; left: 50%; bottom: 0; translate: -50% 50%; width: min(575px, 100% - 64px); height: 44px; border-radius: 34px; box-shadow: 0 0 0 7px #fff; white-space: nowrap; text-transform: uppercase; background: var(--hero); color: #fff; font: 700 24px/44px Lato, sans-serif;
   outline: 3px solid var(--red); outline-offset: 7px; animation: blink 1.2s ease-in-out infinite;
 }
 .cta .ico { width: 24px; height: 24px; transition: translate .2s; }
@@ -171,8 +173,11 @@ h1 { font-size: 40px; font-weight: 900; color: #000; text-wrap: balance; }
   .chip, .protect, .quick li { flex: none; }
 }
 @media (max-width: 760px) {
-  .ad { flex-direction: column; align-items: stretch; margin-top: 8px; border-radius: 52px; }
-  .ad-copy { padding: 16px 0 28px 16px; }
+  .ad { flex-direction: column; align-items: stretch; margin-top: 8px; }
+  .ad-copy { gap: 20px; padding: 16px 0 16px 16px; }
+  .ad strong { font-size: 32px; }
+  .cta { font-size: clamp(12px, 5vw - 4px, 18px); font-weight: 900; }
+  .cta .ico { width: 20px; height: 20px; }
   .ad-logo { width: 120px; }
   .ad-photo { flex: none; height: 190px; border-radius: 43px; background-size: 161.4% auto; background-position: 82% 39%; }
   .ad:hover .ad-photo { background-size: 168% auto; }
