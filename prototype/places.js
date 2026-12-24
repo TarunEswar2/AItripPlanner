@@ -1,15 +1,11 @@
-// Scenes 1 and 2 of the story: three beaches, a page for each, the friends' poll, Riya's vote and the dates.
+// The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), scenes 3 to 5 in group.js.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, PICTURES, SCRIPT, WEEKEND, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my19loxm';
+import { FRIENDS, PICTURES, SCRIPT, WEEKEND, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1cm2tk';
+import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1cm2tk';
+import { STOPS } from './stays.js?v=my1cm2tk';
+import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1cm2tk';
 
-const rupees = n => `₹${n.toLocaleString('en-IN')}`;
-
-// Photo number: what it shows, and which part stays in view when it is cropped.
-export const PHOTOS = {
-  2: ['Rocky shore with a long pier', 90], 3: ['Yellow café with a bicycle outside', 68], 4: ['Wooden walkway to a beach', 50],
-  5: ['Curved beach and cliffs from above', 34], 6: ['People on a beach at sunset', 73], 7: ['Footpath over green hills', 50],
-  8: ['Busy beach with palms, shacks and kayaks', 60], 9: ['Beach hut with wooden chairs', 50], 10: ['Street of colourful old houses', 54],
-};
+// near: name, how to get there, km, minutes on a normal day, minutes in the worst crowds, crowd out of 5. Measured from the main beach.
 export const PLACES = [
   { id: 'chennai', name: 'Chennai and Pondicherry', recommended: true,
     kind: 'City beaches and a French town', rating: ['Very Good', 4.3, '1,284'], line: 'Cafés, old villas, calm mornings',
@@ -18,7 +14,8 @@ export const PLACES = [
     caution: 'Strong sea currents. Swim only where lifeguards are.',
     reviews: [['Easy for mixed groups', 'Cafés for some, beach for others'], ['Promenade gets packed', 'Worst on Saturday evenings'], ['Pondicherry is a 3 hour drive', 'Plan it as a full day']],
     costs: [3500, 1400, 600, 2000],
-    near: [['Chennai', 'Kapaleeshwarar Temple', 'Old Mylapore, best at dusk'], ['On the way', 'Mahabalipuram', 'Shore temple by the sea'], ['Pondicherry', 'French Quarter', 'Cafés and villas, on foot'], ['Pondicherry', 'Auroville', 'Book the Matrimandir ahead']] },
+    near: [['Kapaleeshwarar Temple', 'car', 3, 12, 35, 4], ['Mahabalipuram', 'car', 55, 80, 130, 4], ['French Quarter', 'car', 150, 180, 240, 4]],
+    said: [['Beach at sunrise, filter coffee after. Easy with a mixed group.', 'MakeMyTrip', 'Nov 2026', 5], ['Skip the promenade on Saturday evening. You can’t move.', 'Reddit', 'Oct 2026']] },
   { id: 'gokarna', name: 'Gokarna', 
     kind: 'Quiet coves and cliff walks', rating: ['Excellent', 4.5, '862'], line: 'Closest to your photo, long drive in',
     from: 8000, to: 13000, fit: 'Only just fits ₹8,000', tag: 'Only just fits ₹8,000', photos: [5, 6, 7],
@@ -26,7 +23,8 @@ export const PLACES = [
     caution: 'Long drive from the nearest airport, 3 hours or more.',
     reviews: [['Quiet, even on weekends', 'Best early in the morning'], ['Little to do late at night', 'Most cafés close early'], ['The cliff trail is dark', 'Carry a torch, go in pairs']],
     costs: [3000, 2400, 500, 2100],
-    near: [['Gokarna', 'Om Beach', 'Two curved bays, side by side'], ['Gokarna', 'Half Moon Beach', 'By cliff trail or boat'], ['Old town', 'Mahabaleshwar Temple', 'Dress modestly'], ['A short drive', 'Mirjan Fort', 'Mossy walls, good at sunset']] },
+    near: [['Om Beach', 'car', 6, 15, 30, 3], ['Half Moon Beach', 'walk', 2, 40, 45, 1], ['Mirjan Fort', 'car', 22, 35, 50, 2]],
+    said: [['Quiet even on a weekend. Go early.', 'MakeMyTrip', 'Nov 2026', 5], ['The cliff trail has no lights. Carry a torch.', 'Reddit', 'Sep 2026']] },
   { id: 'goa', name: 'Goa', 
     kind: 'Palms, shacks and late nights', rating: ['Very Good', 4.4, '2,310'], line: 'Palolem, on the calmer south side',
     from: 10000, to: 16000, fit: 'Starts above your ₹8,000', tag: 'Starts ₹2,000 above', photos: [8, 9, 10],
@@ -34,42 +32,38 @@ export const PLACES = [
     caution: 'The lowest cost is ₹2,000 over your budget.',
     reviews: [['Something for everyone', 'Beach by day, music by night'], ['Prices jump on weekends', 'Shacks and scooters too'], ['Palolem is far from the airport', 'Over an hour by cab']],
     costs: [5500, 1500, 800, 2200],
-    near: [['South Goa', 'Cabo de Rama Fort', 'Sea views near Palolem'], ['South Goa', 'Butterfly Beach', 'By boat from Palolem'], ['South Goa', 'Agonda Beach', 'Quieter, a short drive away'], ['Panjim', 'Fontainhas', 'Old Latin Quarter, a day out']] },
+    near: [['Agonda Beach', 'car', 9, 20, 35, 2], ['Cabo de Rama Fort', 'car', 25, 45, 65, 3], ['Fontainhas', 'car', 70, 100, 150, 4]],
+    said: [['Calm water, good for people who can’t swim well.', 'MakeMyTrip', 'Oct 2026', 4], ['Weekend prices are double. Go midweek if you can.', 'Reddit', 'Nov 2026']] },
 ];
-// What the first screen shows on the left: one or more from each place.
-const NEARBY = [...PLACES[0].near.slice(0, 3), PLACES[1].near[1], ['Goa', ...PLACES[2].near[0].slice(1)]];
+// What the first screen shows on the left: the closest sight and one review from each place.
+const FIRST_LOOK = { title: 'Near each beach', list: PLACES.map(place => place.near[0]), quotes: PLACES.map((place, i) => place.said[i % 2]) };
 
 // `tell` shows a short message, `moved` runs after every scene change, `restart` goes back to the start, `wait` shortens a pause in faster mode.
 export function mountPlaces({ tell, moved, restart, wait }) {
   const $ = id => document.getElementById(id);
   const FIRST = day(2027, 0, 1), SPAN = 6; // the calendar runs from January to June 2027
   let view, base, open, place, dates, landed, mine, winner, timer;
-  // view: three, listing, poll, votes, pair or set. base: where a listing goes back to.
-  const clear = () => { clearTimeout(timer); [view, base, open, place, dates, landed, mine, winner] = ['three', 'three', , , [], 0, , ,]; };
-  clear();
-
+  let edge = false; // the edge case of this scene is showing
+  // view: three, listing, poll, votes, pair or set, then the ones in group.js. base: where a listing goes back to.
+  const clear = () => { clearTimeout(timer); [view, base, open, place, dates, landed, mine, winner] = ['three', 'three', , , [], 0, , ,]; edge = false; Object.assign(g, fresh()); };
   const by = id => PLACES.find(each => each.id === id);
-  const photo = (n, alt = '') => `<img src="assets/place-${n}.jpg" alt="${alt}" style="object-position:50% ${PHOTOS[n][1]}%">`;
   const range = place => `${rupees(place.from)} to ${rupees(place.to)}`;
-  const rating = ([word, score, count], full) => `<p class="rating">${word} <b>${score}</b>${full ? `<small>${count} reviews</small>` : ''}</p>`;
-  const rows = list => `<dl class="rows">${list.map(([a, b, on]) => `<div><dt>${a}</dt><dd${on ? ` class="${on}"` : ''}>${b}</dd></div>`).join('')}</dl>`;
-  const costs = place => rows([...['Stay, 2 nights', 'Car, fuel and tolls', 'Local rides', 'Food'].map((name, i) => [name, rupees(place.costs[i])]), ['Flights', 'Not included', 'later']]);
-  const near = list => list.map(([where, name, note]) => `<p><small>${where}</small><b>${name}</b><small>${note}</small></p>`).join('');
-  const band = (title, note) => `<h2 class="band" tabindex="-1">${title} <small>${note}</small></h2>`;
-  const button = (act, label, kind = 'book') => `<button type="button" class="${kind}" data-do="${act}">${label}</button>`;
-  const face = initials => `<i class="face${initials ? '' : ' empty'}" aria-hidden="true">${initials || '?'}</i>`;
+  const costs = place => rows([...[['Stay, 2 nights', 'bed'], ['Car with driver', 'car'], ['Local rides', 'map-pin'], ['Food', 'food']].map(([name, icon], i) => [name, rupees(place.costs[i]), '', icon]), ['Flights', 'Excluded', 'later', 'plane']]);
+  const g = fresh();
+  const group = groupViews(g, { view: () => view, dates: () => spell(...dates) });
+  clear();
   const count = n => n === 1 ? '1 vote' : n ? `${n} votes` : 'No votes yet';
 
   const cards = votes => `<div class="trio">${PLACES.map(place => {
-    const list = votes?.[place.id];
+    const list = votes?.[place.id]; // how many, never who
     return `<article class="card">
-      <span class="shot">${photo(place.photos[0])}${!votes && place.recommended ? '<b class="badge">Recommended</b>' : ''}${list ? `<span class="faces">${list.map(([initials]) => face(initials)).join('')}</span>` : ''}</span>
+      <span class="shot">${photo(place.photos[0])}${!votes && place.recommended ? '<b class="badge">Recommended</b>' : ''}${list ? `<b class="badge votes">${ico('users')}${list}</b>` : ''}</span>
       <small>${place.kind}</small>
       <h3><button type="button" class="pick" data-place="${place.id}">${place.name}</button></h3>
       ${rating(place.rating)}
       <p>${place.line}</p>
-      <strong>${range(place)} each</strong>
-      <small class="fit${(list ? list.length > 1 : place.fits) ? ' yes' : ''}">${list ? count(list.length) + (list.length ? `: ${list.map(([, name]) => name).join(', ')}` : '') : place.fit}</small></article>`;
+      <strong>${range(place)} each</strong><small>Excluding flights</small>
+      <small class="fit${(votes ? list > 1 : place.fits) ? ' yes' : ''}">${votes ? count(list) : place.fit}</small></article>`;
   }).join('')}</div>`;
 
   const listing = place => `<button type="button" class="all" data-place=""><i class="ico" style="--i:url(assets/arrow-left.svg)"></i>${base === 'votes' ? 'Back to the votes' : 'All three beaches'}</button>
@@ -86,14 +80,15 @@ export function mountPlaces({ tell, moved, restart, wait }) {
       </div>
       <section class="box narrow-only"><h3>Lowest cost each</h3>${costs(place)}</section>
       <div class="said-by">${['Liked', 'Didn’t like', 'Watch out'].map((name, i) => `<p><small>${name}</small><b>${place.reviews[i][0]}</b><small>${place.reviews[i][1]}</small></p>`).join('')}</div>
-      <section class="box narrow-only"><h3>Nearby attractions</h3>${rows(place.near.map(([where, name]) => [name, where]))}</section>
-    </article>`;
+      </article>${narrow({ title: `Near ${place.name}`, list: place.near, quotes: place.said })}`;
+  // Phones have no left column, so the same list closes the page.
+  const narrow = what => `<section class="box narrow-only">${around(what)}</section>`;
 
   const VIEWS = {
-    three: () => band('Three beaches like yours', '<span class="wide-only">Rough cost for the weekend, flights</span><span class="narrow-only">Flights</span> not included') + cards(),
+    three: () => band('Three beaches like yours', '<span class="wide-only">Rough cost for the weekend, excluding</span><span class="narrow-only">Excluding</span> flights') + cards() + narrow(FIRST_LOOK),
     listing: () => listing(open),
-    poll: () => `<p class="bubble">${SCRIPT}</p><section class="poll">
-      <small>What your friends will see</small><h2 tabindex="-1">Where should the six of us go?</h2><p>One weekend, about ₹8,000 each. No account needed.</p>
+    poll: () => `${bubble(SCRIPT)}<section class="poll">
+      <small>What your friends will see</small><h2 tabindex="-1">Where should the six of us go?</h2><p>One weekend, about ₹8,000 each, excluding flights. No names, no sign-in.</p>
       <ul>${PLACES.map(place => `<li>${photo(place.photos[0])}<span><b>${place.name}</b>${range(place)} each</span><i class="dot"></i></li>`).join('')}</ul>
       <label>Your message<input type="text" maxlength="120" value="cant decide, which one do you all like?"></label></section>`,
     votes: () => {
@@ -102,78 +97,109 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     },
     pair: () => `${band('Which feels more like your trip?', `${winner ? 2 : 1} of 2`)}<div class="pair-of">${pair(winner).map(id => `<button type="button" data-vote="${id}">${photo(PICTURES[id][0])}<b>${PICTURES[id][1]}</b></button>`).join('')}</div>${button('unsure', 'Not sure', 'line unsure')}`,
     set: () => {
-      const { votes } = tally(mine, landed), list = votes[place.id], stay = nights(...dates);
+      const { votes, total } = tally(mine, landed), stay = nights(...dates);
       return `${band('Place and dates set', 'Nothing is booked yet')}<article class="so-far">
         <div class="main-shot">${photo(place.photos[0], PHOTOS[place.photos[0]][0])}</div>
         <div class="about"><h2>${place.name}</h2>
           <p class="fact"><i class="ico" style="--i:url(assets/calendar.svg)"></i>${spell(...dates)}, ${stay} night${stay > 1 ? 's' : ''}</p>
           <p class="fact"><i class="ico" style="--i:url(assets/users.svg)"></i>6 adults</p>
-          <strong>${range(place)} each${stay === 2 ? '' : ', for 2 nights'}</strong>
-          ${mine ? `<p class="fact">${list.map(([initials]) => face(initials)).join('')}${list.length} of 4 votes</p><p>Two friends can still vote.</p>` : ''}
+          <strong>${range(place)} each, excluding flights${stay === 2 ? '' : ', for 2 nights'}</strong>
+          ${mine ? `<p class="fact">${ico('users')}${votes[place.id]} of ${total} votes. Two friends can still vote.</p>` : ''}
           <div class="pair">${button('place', 'Change place', 'line')}${button('dates', 'Change dates', 'line')}</div></div></article>`;
     },
   };
 
   // The right panel: small line, title, line, then what goes below. Phones get the button in a strip instead.
   const side = (small, title, line, rest) => `<div><small>${small}</small><h3 class="big">${title}</h3><p>${line}</p>${rest}`;
-  const voters = () => `<div><h3>Who voted</h3><ul class="voters">${[...FRIENDS.slice(0, landed).map(([initials, name, id]) => [initials, name, by(id).name]), ...(mine ? [['Ri', 'You', by(mine).name]] : []), ...Array(5 - landed).fill(['', 'A friend', 'Not voted yet'])]
-    .map(([initials, name, what]) => `<li>${face(initials)}<span><b>${name}</b>${what}</span></li>`).join('')}</ul></div>`;
+  const voters = () => { const n = landed + (mine ? 1 : 0); return `<div><h3>Votes so far</h3><p class="count">${answers(n, 6)}</p><p>${n} of 6, counting yours. No names, no sign-in.</p></div>`; };
   const waiting = () => landed < FRIENDS.length;
   const SIDES = {
     three: () => `${side('Your trip', 'No place picked yet', 'Open one to see photos, reviews and cost', '</div>')}
-      <div><h3>Still open</h3>${rows([['Place', 'Pick one', 'next'], ['Which weekend', 'Next', 'later'], ['Who’s coming, from where', 'Later', 'later'], ['Stay', 'Later', 'later']])}</div>
+      <div><h3>Still open</h3>${rows([['Place', 'Pick one', 'next'], ['Which weekend', 'Next', 'later'], ['The group', 'Later', 'later'], ['Stay', 'Later', 'later']])}</div>
       ${button('ask', 'Ask my friends')}`,
     listing: () => `${side('Your trip', open.name, 'One weekend, 6 adults', `<strong>${range(open)} each</strong></div>`)}${next()}<div><h3>What ${rupees(open.from)} covers</h3>${costs(open)}</div>`,
-    poll: () => `${side('Your poll', 'Ask your five friends', 'You send it. myriad messages no one.', '</div>')}${button('share', 'Share poll')}<div><h3>Who voted</h3><p class="faces-row">${face('').repeat(5)}</p><p>0 of 5. Names show up as friends vote.</p></div>`,
-    votes: () => `${side('Your poll', mine ? 'Four votes are in' : waiting() ? 'Waiting for votes' : 'Three votes are in', 'Names show up as friends vote', '</div>')}${votesButton()}${voters()}`,
+    poll: () => `${side('Your poll', 'Ask your five friends', 'You send it. myriad messages no one.', '</div>')}${button('share', 'Share poll')}${voters()}`,
+    votes: () => `${side('Your poll', mine ? 'Four votes are in' : waiting() ? 'Waiting for votes' : 'Three votes are in', 'You see counts, never names', '</div>')}${votesButton()}${voters()}`,
     pair: () => side('Your poll', 'Your turn to vote', 'Two pictures at a time', '</div>') + voters(),
     set: () => `${side('Your trip', place.name, `${spell(...dates).replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /g, '')}, 6 adults`, '</div>')}
-      <div><h3>What’s left</h3>${rows([['Place', 'Set', 'later'], ['Dates', 'Set', 'later'], ['Who’s coming, from where', 'Next'], ['Stay', 'Later', 'later']])}</div>${button('again', 'Start again')}`,
+      <div><h3>What’s left</h3>${rows([['Place', 'Set', 'later'], ['Dates', 'Set', 'later'], ['The group', 'Next'], ['Stay', 'Later', 'later']])}</div>${button('food', 'Next, the group')}`,
   };
   const votesButton = () => mine ? button('dates', 'Pick dates') : button('vote', 'Add my vote').replace('>', waiting() ? ' disabled>' : '>');
   // On a beach's own page: ask friends first, or carry on with the vote it was opened from.
   const next = () => base === 'votes' ? votesButton() : button('ask', 'Ask my friends');
   // The strip above the prompt bar on phones: bold line, small line, button.
   const BARS = {
-    listing: () => [range(open), 'Each, flights not included', next()],
+    listing: () => [range(open), 'Each, excluding flights', next()],
     poll: () => ['Let them pick', 'You send it yourself', button('share', 'Share poll')],
     votes: () => mine ? ['Next, the dates', 'You can change them later', votesButton()] : waiting() ? ['Waiting', 'Votes show up here', votesButton()] : ['Your turn', 'Two taps, that’s it', votesButton()],
-    set: () => ['That’s the plan so far', 'Nothing is booked', button('again', 'Start again')],
+    set: () => ['Place and dates', 'Nothing is booked', button('food', 'Next, the group')],
   };
   const HINTS = {
     three: 'Open the one that feels right. Can’t pick? Ask your friends.',
     listing: 'Like it? Ask your friends, or go back and compare.',
     poll: 'Fair. Let them pick with you.',
     pair: 'Go with your gut. Two taps make your vote.',
-    set: 'That’s the where and the when. Next, who’s coming from where.',
+    set: 'That’s the where and the when. Next, the six of you.',
   };
 
+  Object.assign(VIEWS, group.VIEWS);
+  Object.assign(SIDES, group.SIDES);
+  Object.assign(BARS, group.BARS);
+  Object.assign(HINTS, group.HINTS);
+  const grouped = () => view in group.VIEWS;
+  // Views that end with the left column's list on phones.
+  const LISTED = ['stays', 'stay', 'locked'];
+
   function strip(cost) {
-    const done = view === 'set';
+    const done = view === 'set' || grouped();
+    const each = ['tight', 'budget'].includes(view) || (grouped() && g.stop) ? rupees(group.limit()) : 'About ₹8,000';
     $('trip-place').textContent = done ? place.name : 'Like your photo';
     $('trip-dates').textContent = done ? spell(...dates, true) : 'One weekend';
+    $('trip-budget').textContent = each;
     $('trip-cost').textContent = cost;
     $('trip').classList.toggle('done', done);
     $('trip-short').innerHTML = done ? `<b>${place.name}</b> <span>${spell(...dates, true)}, 6 adults</span>` : '<b>A beach</b> <span>One weekend, 6 adults</span> <strong>₹8,000 each</strong>';
   }
-  function draw() {
-    const about = view === 'set' ? place : view === 'listing' && open;
-    $('place-body').innerHTML = VIEWS[view]();
-    $('places').classList.toggle('one', !['three', 'votes'].includes(view));
-    $('near').innerHTML = `<h3>${about ? `Near ${about.name}` : 'Nearby attractions'}</h3>${near(about ? about.near : NEARBY)}`;
+  // The left column. It follows the open place, and from the budget on, the stay: another stay means other activities.
+  function leftSide() {
+    if (['budget', 'stays', 'stay', 'spoll', 'friend', 'svotes', 'locked', 'group', 'look'].includes(view)) {
+      const stay = view === 'budget' ? group.at(STOPS[g.stop].stay) : group.stay();
+      return { title: `Around the ${stay.short}`, list: stay.around, quotes: stay.said.slice(0, view === 'stay' ? 1 : 2) };
+    }
+    const about = view === 'set' || grouped() ? place : view === 'listing' && open;
+    return about ? { title: `Near ${about.name}`, list: about.near, quotes: about.said } : FIRST_LOOK;
+  }
+  // Everything around the middle.
+  function sides() {
+    $('near').innerHTML = around(leftSide());
     $('place-side').innerHTML = SIDES[view]();
-    const bar = BARS[view]?.();
+    if (edge) $('place-side').querySelector('.book')?.remove(); // the edge screen has its own way on
+    const bar = !edge && BARS[view]?.();
     $('place-bar').hidden = !bar;
     if (bar) $('place-bar').innerHTML = `<p><b>${bar[0]}</b>${bar[1]}</p>${bar[2]}`;
-    strip(about ? `From ${rupees(about.from)}` : `${rupees(PLACES[0].from)} and up`);
+    const about = view === 'set' ? place : view === 'listing' && open;
+    strip(grouped() ? rupees(['stays', 'stay', 'spoll', 'friend', 'svotes', 'locked'].includes(view) ? group.stay().each : group.limit()) : about ? `From ${rupees(about.from)}` : `${rupees(PLACES[0].from)} and up`);
     $('hint-text').textContent = HINTS[view] ?? (mine ? 'Pick the dates, or open a beach again.' : waiting() ? 'Votes show up here as they come in.' : 'Three votes are in. Your turn.');
     moved();
+  }
+  function draw() {
+    $('place-body').innerHTML = edge ? group.EDGES[view]() : VIEWS[view]() + (LISTED.includes(view) ? narrow(leftSide()) : '');
+    $('places').classList.toggle('one', !['three', 'votes'].includes(view));
+    if (view === 'budget' && !edge) group.money($);
+    sides();
+  }
+  // Draws again after something changed by itself or by a tap. Whatever had the focus keeps it.
+  function redraw() {
+    const el = document.activeElement, inside = $('places').contains(el), at = inside && Object.entries(el.dataset)[0];
+    draw();
+    if (inside) ((at && $('place-body').querySelector(`[data-${at[0]}="${at[1]}"]`)) || $('place-body').querySelector('h2')).focus({ preventScroll: true });
   }
   function show(next, id) {
     clearTimeout(timer);
     const last = view === 'listing' && open;
     if (view === 'votes' && next === 'listing') landed = FRIENDS.length; // the rest vote while she reads
     view = next;
+    edge = false;
     open = by(id);
     if (view === 'three' || view === 'votes') base = view;
     tell('');
@@ -182,13 +208,25 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     // Going back lands on the card that was open.
     ((last && $('place-body').querySelector(`[data-place=${last.id}]`)) || $('place-body').querySelector('h2')).focus();
     if (view === 'votes' && waiting()) timer = setTimeout(land, wait(1500));
+    run();
   }
-  // One friend's vote arrives. Whatever had the focus keeps it.
+  // Scenes that move by themselves: the thinking steps, and six anonymous answers.
+  function run() {
+    clearTimeout(timer);
+    if (view in THINK) {
+      const [steps, next] = THINK[view];
+      timer = setTimeout(() => {
+        if (g.n === steps.length) return show(next);
+        g.n++;
+        redraw();
+        run();
+      }, wait(g.n === steps.length ? 700 : 1400));
+    } else if (['group', 'svotes'].includes(view) && g.came < 6) timer = setTimeout(() => { g.came++; redraw(); run(); }, wait(700));
+  }
+  // One friend's vote arrives.
   function land() {
     landed++;
-    const at = document.activeElement?.dataset?.place, inside = $('places').contains(document.activeElement);
-    draw();
-    if (inside) $('place-body').querySelector(at ? `[data-place=${at}]` : 'h2').focus({ preventScroll: true });
+    redraw();
     if (waiting()) timer = setTimeout(land, wait(1500));
   }
   function vote(id) {
@@ -239,9 +277,31 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   }
   function shut() {
     $('dates').close();
+    $('food').close();
     dockScenes($('scene-dock'));
   }
-  $('dates').addEventListener('close', () => { if (!$('dates').open) { dockScenes($('scene-dock')); moved(); } });
+  for (const id of ['dates', 'food']) $(id).addEventListener('close', () => { if (!$('dates').open && !$('food').open) { dockScenes($('scene-dock')); moved(); } });
+
+  /* The veg and non-veg card. */
+  function food() {
+    $('food-body').innerHTML = foodCard(g);
+    $('food-done').disabled = g.veg + g.non < 6;
+    if ($('food').open) return;
+    $('food').showModal();
+    dockScenes($('food'));
+    moved();
+  }
+  $('food-body').addEventListener('click', e => {
+    const what = e.target.closest('[data-food]')?.dataset.food;
+    if (!what) return;
+    const [id, by] = what.split(' ');
+    g[id] += Number(by);
+    food();
+    const same = $('food-body').querySelector(`[data-food="${what}"]`);
+    (same.disabled ? $('food-done').disabled ? $('food-body').querySelector('button:enabled') : $('food-done') : same).focus();
+  });
+  for (const id of ['food-done', 'food-skip']) $(id).addEventListener('click', () => { shut(); show('rooms'); });
+  $('food-close').addEventListener('click', shut);
   $('months').addEventListener('click', e => {
     const time = Number(e.target.closest('[data-day]')?.dataset.day);
     if (!time) return;
@@ -266,8 +326,46 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     dates: () => calendar(view === 'listing' ? open : view === 'set' ? place : by(tally(mine).lead)),
     place: () => show(base),
     again: restart,
+    food,
+    tight: () => { [g.n, g.stop] = [0, 0]; show('tight'); },
+    skip: () => show(THINK[view][1]),
+    budget: () => show('budget'),
+    use: () => { if (!g.stop) return what(); g.came = 0; show('group'); },
+    lower: () => { [g.stop, g.came] = [1, 0]; show('group'); },
+    look: () => { g.n = 0; show('look'); },
+    retry: () => { g.n = 0; show('look'); },
+    stays: () => show('stays'),
+    pool: () => { g.pool = !g.pool; redraw(); },
+    safe: () => { g.asked = true; redraw(); },
+    spoll: () => show('spoll'),
+    send: () => { g.vote = ''; show('friend'); tell('Nothing is really sent. This is a friend’s view.'); },
+    results: () => { g.came = 0; show('svotes'); },
+    lock: () => { g.pick = 'home'; show('locked'); },
+    edge: () => what(),
   };
+  function what() {
+    edge = !edge;
+    if (edge) clearTimeout(timer); else run();
+    draw();
+    $('places').scrollTo(0, 0);
+    $('place-body').querySelector('h2').focus();
+  }
+  $('place-body').addEventListener('input', e => {
+    if (e.target.id !== 'money') return;
+    g.stop = Number(e.target.value);
+    group.money($);
+    sides();
+  });
   $('place-body').addEventListener('click', e => {
+    const { room, stay, open: look, friend } = e.target.closest('button')?.dataset ?? {};
+    if (room) {
+      const [name, id] = room.split(' ');
+      if (id === 'unsaid') { g.unsaid[name] = true; delete g.rooms[name]; } else g.rooms[name] = id;
+      return redraw();
+    }
+    if (stay) { g.pick = stay; return redraw(); }
+    if (look) { [g.pick, g.asked] = [look, false]; return show('stay'); }
+    if (friend) { g.vote = friend; draw(); return $('place-body').querySelector('h2').focus(); }
     const go = e.target.closest('[data-place]'), thumb = e.target.closest('[data-photo]'), picture = e.target.closest('[data-vote]');
     if (go) return go.dataset.place ? show('listing', go.dataset.place) : show(base);
     if (picture) return vote(picture.dataset.vote);
@@ -290,22 +388,32 @@ export function mountPlaces({ tell, moved, restart, wait }) {
 
   return {
     // The scene on screen, as its number in SCENES.
-    at: () => $('dates').open ? 8 : { three: 2, listing: base === 'three' ? 3 : mine ? 7 : 5, poll: 4, votes: mine ? 7 : 5, pair: winner ? 7 : 6, set: 9 }[view],
+    at: () => $('dates').open ? 8 : $('food').open ? 10 : { three: 2, listing: base === 'three' ? 3 : mine ? 7 : 5, poll: 4, votes: mine ? 7 : 5, pair: winner ? 7 : 6, set: 9, rooms: 11, tight: 12, budget: 13, group: 14, look: 15, stays: 16, stay: 17, spoll: 18, friend: 19, svotes: 20, locked: 21 }[view],
     // Jumps to a scene as the script has it, whatever happened before.
     go(i, back) {
+      const held = i > 9 && { ...g }; // the group's own answers survive a step
       shut();
       menu(false);
       clear();
       if (i > 5 || back) landed = FRIENDS.length;
       if (i === 7) winner = 'chennai';
       if (i > 7) [base, mine] = ['votes', 'chennai'];
-      if (i === 9) [place, dates] = [PLACES[0], WEEKEND];
-      show({ 2: 'three', 3: 'listing', 4: 'poll', 5: 'votes', 6: 'pair', 7: 'pair', 8: 'votes', 9: 'set' }[i], i === 3 && 'chennai');
+      if (i > 8) [place, dates] = [PLACES[0], WEEKEND];
+      if (i > 9) Object.assign(g, { veg: held.veg, non: held.non, rooms: held.rooms, unsaid: held.unsaid });
+      if (i > 11 || (i === 11 && back)) told(g);
+      if (i === 10 || i === 11) [g.veg, g.non] = [2, 4];
+      if (i > 13) g.stop = 2;
+      if (back) g.came = 6;
+      if (i === 17) g.asked = true;
+      show({ 2: 'three', 3: 'listing', 4: 'poll', 5: 'votes', 6: 'pair', 7: 'pair', 8: 'votes', 9: 'set', 10: 'set', 11: 'rooms', 12: 'tight', 13: 'budget', 14: 'group', 15: 'look', 16: 'stays', 17: 'stay', 18: 'spoll', 19: 'friend', 20: 'svotes', 21: 'locked' }[i], i === 3 && 'chennai');
       if (i === 8) calendar(PLACES[0], WEEKEND);
+      if (i === 10) food();
     },
+    what,
+    odd: () => edge,
     // A new request: the strip goes back to what the photo and the words said.
     reset() { clear(); strip('Not yet'); },
     close() { clearTimeout(timer); shut(); menu(false); },
-    escape() { if ($('plan-menu').ariaExpanded === 'true') { menu(false); $('plan-menu').focus(); } else if (view === 'listing') show(base); else if (view === 'poll' || view === 'pair') show(base); },
+    escape() { if ($('plan-menu').ariaExpanded === 'true') { menu(false); $('plan-menu').focus(); } else if (view === 'listing') show(base); else if (view === 'poll' || view === 'pair') show(base); else if (edge) what(); else if (view === 'stay') show('stays'); },
   };
 }

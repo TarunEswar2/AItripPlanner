@@ -1,11 +1,15 @@
-// Scene 2 rules: the friends' poll, Riya's vote on picture pairs, and the dates. Names and votes are made up.
-export const FRIENDS = [['Ar', 'Arjun', 'chennai'], ['An', 'Ananya', 'chennai'], ['Ka', 'Kabir', 'goa']]; // two of the five never vote
+// Scene 2 rules: the friends' poll, Riya's vote on picture pairs, and the dates. Votes are made up and have no names.
+export const FRIENDS = ['chennai', 'chennai', 'goa']; // two of the five never vote
 export const SCRIPT = 'idk, they all look nice, ill ask my friends';
 // The story in order. `say` is what Riya says there: whatever is typed or spoken, the demo uses this line.
 // It leads to the next scene, or to `to`. The arrows visit every scene.
+// `what` names its edge case, shown by the "What if" button.
 const REQUEST = 'i wanna plan a trip somewhere like this? one weekend, maybe around 8k each for 6 people. not sure yet';
+export const ROOM_LINE = 'we would prefer girls in one room and boys in the other. riya, ananya, meera, arjun, kabir, dev';
+export const MONEY = 'some of them are tight on money. can we do 6k each without flights?';
+export const WISHES = 'kabir wants a resort but arjun said 8k. can you find something that works for everyone?';
 export const SCENES = [
-  { name: 'Start', say: REQUEST },
+  { name: 'Start', say: REQUEST, what: 'myriad doesn’t understand' },
   { name: 'The request', say: REQUEST },
   { name: 'Three beaches', say: SCRIPT, to: 4 },
   { name: 'One beach up close', say: SCRIPT },
@@ -14,7 +18,19 @@ export const SCENES = [
   { name: 'Your vote, 1 of 2', say: 'cafés and quiet streets' },
   { name: 'Your vote, 2 of 2', say: 'cafés and quiet streets' },
   { name: 'Pick dates', say: '5 to 7 february' },
-  { name: 'Place and dates set', say: 'start again', to: 0 },
+  { name: 'Place and dates set', say: 'ok, now the group' },
+  { name: 'Who eats what?', say: '2 veg, 4 non veg' },
+  { name: 'Who shares a room?', say: MONEY },
+  { name: 'Checking ₹6,000', say: MONEY },
+  { name: 'What the money buys', say: 'lets go with 8k', what: 'she stays at ₹6,000' },
+  { name: 'Okay for everyone?', say: WISHES, what: 'someone says no' },
+  { name: 'Checking stays', say: WISHES, what: 'the check fails' },
+  { name: 'Three stays', say: 'is it okay to walk back to the homestay at night?', what: 'nothing fits' },
+  { name: 'Is it safe?', say: 'i cant pick' },
+  { name: 'Let them vote', say: 'share it' },
+  { name: 'A friend votes', say: 'homestay' },
+  { name: 'Five to one', say: 'lock the homestay', what: 'two like none of these' },
+  { name: 'Stay locked', say: 'start again', to: 0 },
 ];
 export const WEEKEND = [Date.UTC(2027, 1, 5), Date.UTC(2027, 1, 7)]; // the dates the arrows fill in
 
@@ -25,11 +41,10 @@ export const pair = first => first ? [first, 'gokarna'] : ['chennai', 'goa'];
 
 // Votes per place and who leads. A tie goes to Chennai and Pondicherry, the only one that fits the budget.
 export function tally(mine, landed = FRIENDS.length) {
-  const votes = { chennai: [], gokarna: [], goa: [] };
-  for (const [initials, name, id] of FRIENDS.slice(0, landed)) votes[id].push([initials, name]);
-  if (mine) votes[mine].push(['Ri', 'you']);
-  const most = Math.max(...Object.values(votes).map(list => list.length));
-  const top = Object.keys(votes).filter(id => votes[id].length === most);
+  const votes = { chennai: 0, gokarna: 0, goa: 0 };
+  for (const id of [...FRIENDS.slice(0, landed), ...(mine ? [mine] : [])]) votes[id]++;
+  const most = Math.max(...Object.values(votes));
+  const top = Object.keys(votes).filter(id => votes[id] === most);
   return { votes, lead: top[0], tie: top.length > 1, most, total: landed + (mine ? 1 : 0) };
 }
 
