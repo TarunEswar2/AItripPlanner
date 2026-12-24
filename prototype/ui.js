@@ -1,5 +1,5 @@
 // Small pieces the story screens share: photos, stars, crowd meter, travel times and review sources.
-import { CROWD, spellTime } from './stays.js?v=my1fwhwz';
+import { CROWD, spellTime } from './stays.js?v=my1g6bv0';
 
 export const rupees = n => `₹${n.toLocaleString('en-IN')}`;
 // Photo number: what it shows, and which part stays in view when it is cropped.

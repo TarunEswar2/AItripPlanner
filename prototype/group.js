@@ -1,7 +1,7 @@
 // Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js. The rest is in trip.js.
-import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1fwhwz';
-import { at } from './poll.js?v=my1fwhwz';
-import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1fwhwz';
+import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1g6bv0';
+import { at } from './poll.js?v=my1g6bv0';
+import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1g6bv0';
 
 export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: false, things: [], n: 0, city: {}, who: 'Ananya', diet: '' });
 // The group as the story has it at a scene. Whatever was tapped, the next scene starts from this.
@@ -116,7 +116,7 @@ export function groupViews(g, trip) {
   const left = () => {
     const done = v => [v, ''], now = at(trip.view());
     return `<div><h3>So far</h3>${rows([
-      ['Food', ...done(now > at('smaller') ? '1 veg, 4 non-veg' : food()), 'food'],
+      ['Food', ...done(now >= at('dropout') ? '1 veg, 4 non-veg' : food()), 'food'],
       ['Rooms', ...(placed() ? done('Girls and boys') : ['Next', 'later']), 'bed'],
       ['Budget', ...(['rooms', 'swap', 'tight', 'six', 'budget'].includes(trip.view()) ? ['Next', 'later'] : done(rupees(limit()))), 'star'],
       ['Stay', ...(now >= at('locked') ? done('Locked') : ['Open', 'later']), 'lock'],

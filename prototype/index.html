@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1fwhwz">
+<link rel="stylesheet" href="style.css?v=my1g6bv0">
 </head>
 <body>
 
@@ -232,17 +232,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1fwhwz';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1fwhwz';
-  import { mountPlaces } from './places.js?v=my1fwhwz';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1fwhwz';
-  import { eachAt, planBody, tryCost } from './plan.js?v=my1fwhwz';
-  import { rupees } from './ui.js?v=my1fwhwz';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1g6bv0';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1g6bv0';
+  import { mountPlaces } from './places.js?v=my1g6bv0';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1g6bv0';
+  import { eachAt, planBody, tryCost } from './plan.js?v=my1g6bv0';
+  import { rupees } from './ui.js?v=my1g6bv0';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1fwhwz', '../myriad-mascot/myriad-mascot.json?v=my1fwhwz'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1g6bv0', '../myriad-mascot/myriad-mascot.json?v=my1g6bv0'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);

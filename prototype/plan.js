@@ -1,7 +1,7 @@
 // The plan so far: what is decided at a step, who is in, and what else each part could be.
-import { SCENES, at } from './poll.js?v=my1fwhwz';
-import { CARS, COST, THINGS, shared } from './trip.js?v=my1fwhwz';
-import { answers, ico, rupees } from './ui.js?v=my1fwhwz';
+import { SCENES, at } from './poll.js?v=my1g6bv0';
+import { CARS, COST, THINGS, shared } from './trip.js?v=my1g6bv0';
+import { answers, ico, rupees } from './ui.js?v=my1g6bv0';
 
 // Shared cost each, once there is a stay.
 export const eachAt = i => i < at('locked') ? 0 : i < at('acts') ? COST.driver : i < at('dropout') ? COST.rental : i < at('early') ? COST.five : COST.small;
