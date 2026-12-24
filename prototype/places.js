@@ -1,11 +1,11 @@
 // The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), 3 to 5 in group.js, 6 to 10 in trip.js.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, PICTURES, SCENES, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1g6bv0';
-import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1g6bv0';
-import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1g6bv0';
-import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1g6bv0';
-import { changed } from './plan.js?v=my1g6bv0';
-import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1g6bv0';
+import { FRIENDS, NEWS, PICTURES, SCENES, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1gs7y9';
+import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1gs7y9';
+import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1gs7y9';
+import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1gs7y9';
+import { changed } from './plan.js?v=my1gs7y9';
+import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1gs7y9';
 
 // near: name, how to get there, km, minutes on a normal day, minutes in the worst crowds, crowd out of 5. Measured from the main beach.
 export const PLACES = [
@@ -42,7 +42,7 @@ const FIRST_LOOK = { title: 'Near each beach', list: PLACES.map(place => place.n
 
 // `tell` shows a short message, `moved` runs after every scene change, `restart` goes back to the start, `wait` shortens a pause in faster mode, `stop` keeps to the steps of the short route,
 // `line` is what Riya says at a step, `plan` opens the plan so far.
-export function mountPlaces({ tell, moved, restart, wait, stop, line, plan }) {
+export function mountPlaces({ tell, moved, restart, wait, stop, line, plan, hers, sharing, booking }) {
   const $ = id => document.getElementById(id);
   const FIRST = day(2027, 0, 1), SPAN = 6; // the calendar runs from January to June 2027
   let view, base, open, place, dates, landed, mine, winner, timer;
@@ -333,7 +333,10 @@ export function mountPlaces({ tell, moved, restart, wait, stop, line, plan }) {
   // The demo has one story. A different choice is fine to try, but the next scene follows the script, and says so.
   const story = what => tell(`This demo follows Riya’s story, so it goes on with ${what}.`);
   const to = id => go(at(id));
-  const on = (id, same, what) => { to(id); if (!same) story(what); };
+  const on = (id, same, what) => {
+    if (id === after() && NEWS.includes(view)) hers(); else to(id);
+    if (!same) story(what);
+  };
   const after = () => SCENES[where() + 1].id;
   const ACTS = {
     ask: () => to('poll'),
@@ -360,6 +363,8 @@ export function mountPlaces({ tell, moved, restart, wait, stop, line, plan }) {
     vote6: () => on(after(), false, 'Riya deciding by herself. A vote would show counts, never names'),
     ask6: () => on('who', ['walk', 'french', 'cycling', 'pool'].every(id => g.things.includes(id)) && g.things.length === 4, 'the walk, the French Quarter, cycling and the pool'),
     plan,
+    sharing,
+    booking,
     tellall: () => tell('Nothing is really sent in this demo.'),
     pool: () => { g.pool = !g.pool; redraw(); },
     safe: () => { g.asked = true; redraw(); },

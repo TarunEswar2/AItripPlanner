@@ -79,6 +79,8 @@ export const SHORT = {
   smaller: 'take the smaller car. meera also has to leave on sunday at noon. what does each of us pay?', final: 'book the homestay', book: 'start again',
 };
 // For whoever is watching: what is going on at each step, and why Riya says what she says. Shown in the bubble.
+// At these steps the next thing is news only Riya has. No button may jump there: it puts her words in the prompt, for her to send.
+export const NEWS = ['rooms', 'locked', 'dinner', 'easier', 'approved', 'smaller'];
 export const WHY = {
   start: 'Riya wants a weekend away with five friends. She has no plan yet, so she starts with a loose question.',
   vague: '“Somewhere nice” is too little to go on. myriad asks for one real thing: a place, a photo or a budget.',
@@ -115,14 +117,14 @@ export const WHY = {
   save: 'She asks for a cheaper way. Driving themselves saves ₹400 each.',
   acts: 'No activities are planned yet. myriad only suggests what’s near, and Riya adds what she likes.',
   who: 'She asked the group about her four picks. These are their answers, as counts.',
-  days: 'Her picks are now laid out over three days. Each one shows how many are in.',
+  days: 'The main screen. Her picks, laid out over three days, with photos, reviews and how many are in.',
   dinner: 'She asks about Friday dinner. The food she told myriad earlier decides the places.',
   easier: 'Three friends told Riya cycling is too much, and she passed it on. Only that one slot changes.',
   lanes: 'She said two friends want time alone. Four go to pottery, two are free, and they meet for dinner.',
   marathon: 'She asks if she missed anything. A marathon shuts the road that morning.',
   rain: 'She asks about rain. Only the outdoor part needs a backup.',
   ready: 'She shared the plan and everyone said yes. myriad checks the prices again before she approves.',
-  approved: 'Approved, but not booked. Then Dev calls Riya, and she has to tell myriad.',
+  approved: 'Approved, but nothing is booked. If anything changes now, only Riya can tell myriad.',
   dropout: 'Riya says Dev can’t come. myriad pauses the booking and marks only what that touches.',
   smaller: 'She asked to get back under ₹8,000. With five people, a smaller car does it.',
   early: 'She also said Meera leaves on Sunday at noon. Only Meera’s flight and cost change.',

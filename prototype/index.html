@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1g6bv0">
+<link rel="stylesheet" href="style.css?v=my1gs7y9">
 </head>
 <body>
 
@@ -214,11 +214,16 @@
   <div id="log-body"></div>
 </dialog>
 
-<!-- The plan so far. One card for each part, with who is in and what else it could be. From plan.js. -->
-<dialog id="plan" class="sheet drawer" aria-labelledby="plan-title">
-  <header><div><h2 id="plan-title">The plan so far</h2><p>Tap a card to see who’s in and what else it could be.</p></div><button type="button" id="plan-close" class="shut" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
+<!-- The plan so far, on the whole screen: day by day, with photos, reviews, who is in and other options. From plan.js. -->
+<dialog id="plan" class="sheet" aria-labelledby="plan-title">
+  <header><button type="button" id="plan-close"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i>Back to chat</button><h2 id="plan-title">The plan so far</h2></header>
   <div id="plan-body"></div>
-  <footer id="plan-cost" role="status"></footer>
+  <footer id="plan-foot"><div id="plan-cost" role="status"></div><button type="button" id="plan-share" class="line"><i class="ico" style="--i:url(assets/users.svg)"></i>Share</button><button type="button" id="plan-book" class="book">Book</button></footer>
+</dialog>
+<!-- Share or book, on top of the plan or the chat. -->
+<dialog id="do" class="sheet" aria-labelledby="do-title">
+  <header><h2 id="do-title"></h2><button type="button" id="do-close" class="shut" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
+  <div id="do-body"></div>
 </dialog>
 
 <!-- Scene 3: who eats what. Filled by places.js. -->
@@ -232,17 +237,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1g6bv0';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1g6bv0';
-  import { mountPlaces } from './places.js?v=my1g6bv0';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1g6bv0';
-  import { eachAt, planBody, tryCost } from './plan.js?v=my1g6bv0';
-  import { rupees } from './ui.js?v=my1g6bv0';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1gs7y9';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1gs7y9';
+  import { mountPlaces } from './places.js?v=my1gs7y9';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1gs7y9';
+  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1gs7y9';
+  import { rupees } from './ui.js?v=my1gs7y9';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1g6bv0', '../myriad-mascot/myriad-mascot.json?v=my1g6bv0'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1gs7y9', '../myriad-mascot/myriad-mascot.json?v=my1gs7y9'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -476,7 +481,9 @@
     $('note').textContent = text;
     noteTimer = setTimeout(() => { $('note').textContent = ''; }, 6000);
   }
-  const places = mountPlaces({ tell, moved, restart: () => go(0), wait, stop: stopAt, line, plan: openPlan });
+  const places = mountPlaces({ tell, moved, restart: () => go(0), wait, stop: stopAt, line, plan: openPlan, hers, sharing: () => openDo('share'), booking: () => openDo('book') });
+  // What happens next is Riya's news, so her words wait in the prompt until they are sent.
+  function hers() { ask.value = line(where()); render(); ask.focus(); tell('Got it. If anything changes, tell me here.'); }
   const where = () => planned ? places.at() : at(!$('work').hidden ? 'request' : lost ? 'vague' : 'start');
   // The step picker, grouped by scene. The short route lists only its own steps, and the one on screen.
   function listSteps(now) {
@@ -493,7 +500,8 @@
     $('scene-back').disabled = i === 0;
     $('scene-next').disabled = i === SCENES.length - 1;
     ask.placeholder = line(i);
-    if (i !== explained) { explained = i; $('why-text').textContent = WHY[SCENES[i].id]; explain($('explain').ariaPressed === 'true'); }
+    if (i !== explained) { const on = i > explained; explained = i; if (on && SCENES[i].id === 'days') setTimeout(openPlan); // the weekend opens as the full plan
+      $('why-text').textContent = WHY[SCENES[i].id]; explain($('explain').ariaPressed === 'true'); }
     $('voice-ask').textContent = `“${line(i)}”`;
     own.seek(SCENES[i].id === 'book' ? 0 : 1); // the last scene is MakeMyTrip again
     $('myriad').classList.toggle('home-again', SCENES[i].id === 'book');
@@ -538,20 +546,49 @@
     if (card) { $('log').close(); go(Number(card.dataset.scene), true); }
   });
   /* ---------- The plan so far ---------- */
-  let tried = {}; // options tapped in the plan. Closing it puts everything back
+  let day = 0, tried = {}; // options tapped in the plan. Closing it puts everything back
   function drawPlan(open) {
     const i = where(), each = tryCost(i, tried), extra = each - eachAt(i), trying = Object.keys(tried).length;
-    $('plan-body').innerHTML = planBody(i, stopAt(i - 1, true), tried, open);
+    $('plan-body').innerHTML = planBody(i, stopAt(i - 1, true), tried, open, day);
     $('plan-cost').innerHTML = `<p><b>${eachAt(i) ? `${rupees(each)} each` : 'About ₹8,000 each'}</b>Excluding flights${extra ? `, ${rupees(Math.abs(extra))} ${extra > 0 ? 'more' : 'less'}` : ''}</p>${trying ? '<small>Only a try-out. The story goes on with the plan as it was.</small>' : ''}`;
   }
-  function openPlan() { tried = {}; drawPlan(); $('plan').showModal(); $('plan-body').scrollTo(0, 0); }
+  function openPlan() {
+    tried = {}; day = 0;
+    $('plan').classList.remove('still');
+    drawPlan();
+    if (!$('plan').open) $('plan').showModal();
+    $('plan-body').scrollTo(0, 0);
+    $('plan-foot').before($('why')); // the explaining bubble comes along
+  }
+  $('plan').addEventListener('close', () => $('dock').after($('why')));
+  // Share and Book, from the plan or from the chat.
+  function openDo(kind, sent) {
+    $('do-title').textContent = kind === 'share' ? 'Share the plan' : 'Book the trip';
+    $('do-body').innerHTML = kind === 'share' ? shareBody(where(), sent) : bookBody(where());
+    if (!$('do').open) $('do').showModal();
+  }
+  $('plan-share').addEventListener('click', () => openDo('share'));
+  $('plan-book').addEventListener('click', () => openDo('book'));
+  $('do-close').addEventListener('click', () => $('do').close());
+  $('do').addEventListener('click', e => {
+    if (e.target === $('do')) return $('do').close(); // a tap outside
+    if (e.target.closest('[data-sent]')) openDo('share', true);
+    if (e.target.closest('[data-book]')) { $('do').close(); $('plan').close(); go(at('book')); }
+  });
   $('trip-plan').addEventListener('click', openPlan);
   $('plan-close').addEventListener('click', () => $('plan').close());
   $('plan').addEventListener('click', e => {
-    if (e.target === $('plan')) return $('plan').close(); // a tap outside
-    const { scene, try: what } = e.target.closest('button')?.dataset ?? {};
+    const { scene, try: what, day: to } = e.target.closest('button')?.dataset ?? {};
     if (scene) { $('plan').close(); go(Number(scene), true); }
+    if (to) {
+      day = Number(to);
+      $('plan').classList.remove('still');
+      drawPlan();
+      $('plan-body').scrollTo(0, 0);
+      return $('plan-body').querySelector(`[data-day="${to}"]`).focus();
+    }
     if (!what) return;
+    $('plan').classList.add('still'); // no entrance again for a card that only changes
     const [id, n] = what.split(' ');
     if (n < 0) delete tried[id]; else tried[id] = Number(n);
     drawPlan(id);
@@ -663,7 +700,7 @@
     else if (e.key === 'Escape' && planned && !mode && !document.querySelector('dialog[open]')) places.escape();
   });
   // Left and right keys, and a sideways swipe on phones, turn the scenes too.
-  const reading = () => $('log').open || $('plan').open;
+  const reading = () => $('log').open || $('plan').open || $('do').open;
   const turning = () => !$('myriad').hidden && stage.hidden;
   addEventListener('keydown', e => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];

@@ -1,7 +1,7 @@
 // Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js. The rest is in trip.js.
-import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1g6bv0';
-import { at } from './poll.js?v=my1g6bv0';
-import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1g6bv0';
+import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1gs7y9';
+import { at } from './poll.js?v=my1gs7y9';
+import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1gs7y9';
 
 export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: false, things: [], n: 0, city: {}, who: 'Ananya', diet: '' });
 // The group as the story has it at a scene. Whatever was tapped, the next scene starts from this.
@@ -142,7 +142,7 @@ export function groupViews(g, trip) {
     stay: side('Your stay', () => stay().name, cost, () => button('next', `Choose the ${stay().short}`)),
     beach: side('Your stay', () => stay().name, cost, () => button('next', 'Choose this one')),
     decide: side('Your stay', () => stay().name, cost, none),
-    locked: side('Your trip', () => stay().name, cost, () => button('next', 'I told the group')),
+    locked: side('Your trip', () => stay().name, cost, () => button('sharing', 'Share with the group')),
     unhappy: side('Your trip', () => stay().name, cost, () => button('next', 'Keep it') + button('else:keeping this stay', 'See the stays again', 'line')),
   };
   const BARS = {
@@ -155,7 +155,7 @@ export function groupViews(g, trip) {
     stays: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
     stay: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
     beach: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
-    locked: () => ['Stay locked', 'Nothing is paid', button('next', 'I told them')],
+    locked: () => ['Stay locked', 'Nothing is paid', button('sharing', 'Share')],
     unhappy: () => ['Nothing is paid', 'You can still change it', button('next', 'Keep it')],
   };
   const HINTS = {

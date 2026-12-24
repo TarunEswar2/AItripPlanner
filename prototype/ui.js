@@ -1,5 +1,5 @@
 // Small pieces the story screens share: photos, stars, crowd meter, travel times and review sources.
-import { CROWD, spellTime } from './stays.js?v=my1g6bv0';
+import { CROWD, spellTime } from './stays.js?v=my1gs7y9';
 
 export const rupees = n => `₹${n.toLocaleString('en-IN')}`;
 // Photo number: what it shows, and which part stays in view when it is cropped.
@@ -9,6 +9,7 @@ export const PHOTOS = {
   8: ['Busy beach with palms, shacks and kayaks', 60], 9: ['Beach hut with wooden chairs', 50], 10: ['Street of colourful old houses', 54],
   11: ['Homestay, front', 50], 12: ['Homestay, bedroom', 50], 13: ['Homestay, garden', 50], 14: ['Hotel, front', 50], 15: ['Hotel, bedroom', 50], 16: ['Hotel, breakfast', 50],
   17: ['Resort, pool', 50], 18: ['Resort, bedroom', 50], 19: ['Resort, beach', 50], 20: ['Beach homestay, wooden cottages under palms', 50],
+  21: ['Coast road from a car window', 62], 22: ['Rice, curries and fried fish on a steel plate', 50], 23: ['Clay pots stacked in the sun', 50], 24: ['Boats at sunset', 70],
 };
 export const photo = (n, alt = '') => `<img src="assets/place-${n}.jpg" alt="${alt}" style="object-position:50% ${PHOTOS[n][1]}%">`;
 

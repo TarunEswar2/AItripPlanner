@@ -1,8 +1,8 @@
 // Scenes 6 to 10: flights, what each person pays, the weekend, approval, and the change of plan at the end.
 // Everything here is made up. Distances and times are estimates.
-import { spellTime } from './stays.js?v=my1g6bv0';
-import { at } from './poll.js?v=my1g6bv0';
-import { PHOTOS, answers, band, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1g6bv0';
+import { spellTime } from './stays.js?v=my1gs7y9';
+import { at } from './poll.js?v=my1gs7y9';
+import { PHOTOS, answers, band, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1gs7y9';
 
 const time = (hour, min) => (hour + 12) * 60 + min; // afternoon times, as minutes in the day
 export const clock = min => `${(Math.floor(min / 60) + 11) % 12 + 1}:${String(min % 60).padStart(2, '0')} ${min < 720 ? 'am' : 'pm'}`;
@@ -142,7 +142,7 @@ export function tripViews(g, { view, side }) {
     },
     message: () => `${band('One message for everyone', 'You sent it, I never do')}<div class="ways">
       <section class="box"><h3>${ico('file')}What changed</h3>${rows([['People', '<s>6</s> 5', '', 'users'], ['Car', '<s>7 seats</s> 5 seats', '', 'car'], ['Each, excluding flights', `<s>${rupees(COST.rental)}</s> ${rupees(COST.small)}`, '', 'star'], ['With pottery', rupees(COST.small + POTTERY), 'later', 'heart'], ['Sunday', 'Meera leaves at noon', 'later', 'clock']])}</section>
-      <section class="box now"><h3>${ico('users')}Is that okay for you?</h3><p class="count">${answers(4, 4)}</p><p>4 of 4 friends said yes on the link you sent. It’s ₹600 more each, so the question went with it.</p>${button('tellall', 'Share it again', 'line')}</section></div>`,
+      <section class="box now"><h3>${ico('users')}Is that okay for you?</h3><p class="count">${answers(4, 4)}</p><p>4 of 4 friends said yes on the link you sent. It’s ₹600 more each, so the question went with it.</p>${button('sharing', 'Share it again', 'line')}</section></div>`,
     book: () => `<article class="so-far hotel"><div class="main-shot">${photo(20, PHOTOS[20][0])}</div><div class="about"><small class="fact">${ico('map-pin')}Thiruvanmiyur, Chennai</small><h2 tabindex="-1">Homestay on the beach</h2>${rating(['Very Good', 4.3, '96'], true)}
       <p class="fact">${ico('calendar')}Fri 5 to Sun 7 February, 2 nights</p><p class="fact">${ico('bed')}2 rooms</p><p class="fact">${ico('users')}5 adults</p><strong>${rupees(STAY)} for the stay</strong><small>${rupees(STAY / 5)} each</small></div></article>
       ${idea('check', 'All filled in from your plan', 'You’re back on MakeMyTrip. Paying isn’t part of this demo.')}
@@ -165,7 +165,7 @@ export function tripViews(g, { view, side }) {
     marathon: side('Your weekend', () => 'Saturday morning', () => 'One road is closed', none),
     rain: side('Your weekend', () => 'Saturday, plan B', () => 'Kept behind the plan until you need it', () => button('next', 'Switch to the café') + other('the covered café', 'Keep the beach')),
     ready: side('Your plan', () => `${rupees(COST.rental)} each`, () => 'Excluding flights. Approving pays nothing.', next('Approve plan')),
-    approved: side('Your plan', () => 'Approved', cost, () => button('next', 'Something came up') + button('else:a call from Dev', 'Book the homestay', 'line') + button('tellall', 'Share the list', 'line')),
+    approved: side('Your plan', () => 'Approved', cost, () => button('booking', 'Book the homestay') + button('sharing', 'Share the plan', 'line')),
     dropout: side('Your plan', () => 'Booking paused', cost, next('Fix it')),
     smaller: side('Your plan', () => 'Five of you', cost, none),
     early: side('Your plan', () => 'Meera’s flight home', () => `${clock(EARLY.leaves)} on Sunday`, () => button('next', 'Take the earlier flight') + other('the earlier flight', 'Keep the old one')),
@@ -184,7 +184,7 @@ export function tripViews(g, { view, side }) {
     lanes: () => ['Two groups', 'Dinner together at 7:30', button('next', 'Looks good')],
     rain: () => ['Plan B', 'Covered, 5 min away', button('next', 'Switch')],
     ready: () => [`${rupees(COST.rental)} each`, 'Excluding flights', button('next', 'Approve plan')],
-    approved: () => ['Approved', 'Nothing is paid', button('next', 'Something came up')],
+    approved: () => ['Approved', 'Nothing is paid', button('booking', 'Book')],
     dropout: () => [`${rupees(COST.five)} each`, `${rupees(COST.five - 8000)} over`, button('next', 'Fix it')],
     early: () => ['Meera, 2:30 pm', '₹500 more for her', button('next', 'Take it')],
     final: () => [`${rupees(COST.small)} each`, 'Plus your own flights', button('next', 'Tell everyone')],
