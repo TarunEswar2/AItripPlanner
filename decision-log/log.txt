@@ -1157,4 +1157,20 @@ Entries D-001 to D-011 are **backfilled** from the session so far, written after
 **Alternatives dropped:** None.
 **Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser. No subagents.
 
+### D-149 | Phase: Present | Tag: [ME]
+**Decision:** The user research summary is a separate tab on the hosted site.
+**Source:** Your requests: "add it to the host link" and "in a seperate tab".
+**AI offered:** The page: who you spoke to, what you learned, quotes, how it shaped the design, and limits. The wording is AI's, from your saved notes. You have not reviewed the page yet.
+**Evidence:** The consolidated notes from R1, R2 and R3. Quotes are reconstructed, not word for word.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read only), built-in browser. No subagents.
+
+### D-150 | Phase: Present | Tag: [ME]
+**Decision:** A "Working with AI" tab shows what was accepted, changed and rejected, with visuals and simple words.
+**Source:** Your request, with a screenshot of the submission form's question.
+**AI offered:** The layout, the choice of six examples (three for discovery, three for the solution), the small drawings, and a bar that counts the decisions in this log. You have not reviewed the page yet.
+**Evidence:** The examples come from D-050, D-035, D-030, D-094, D-078 and D-123. No user evidence.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; dataviz skill, built-in browser. No subagents.
+
 ---

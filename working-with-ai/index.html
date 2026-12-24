@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Working with AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+  :root { --mine: #0c58b4; --changed: #00a38d; --accepted: #d99a00; --rejected: #d92d20; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f8fd; color: #4a4a4a; font: 16px/24px Lato, "Segoe UI", system-ui, sans-serif; }
+  main { width: min(1040px, 100% - 32px); margin: auto; padding: 32px 0; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  header img { flex: none; width: 98px; height: 87px; }
+  h1 { margin: 0 0 8px; color: #000; font-size: 28px; line-height: 34px; font-weight: 900; }
+  h2 { margin: 40px 0 4px; color: #000; font-size: 20px; line-height: 26px; font-weight: 900; }
+  h3 { margin: 0; color: #000; font-size: 17px; line-height: 24px; font-weight: 700; }
+  p { margin: 0; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  a { color: #0c58b4; font-weight: 700; }
+  :focus-visible { outline: 2px solid #1f2933; outline-offset: 2px; }
+  .card { min-width: 0; padding: 16px 20px; border: 1px solid #e0e8f0; border-radius: 12px; background: #fff; }
+  .tag { display: flex; align-items: center; gap: 8px; color: #000; font-weight: 700; }
+  .tag::before { content: attr(data-mark); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: 15px; text-align: center; }
+  .accepted { --c: var(--accepted); } .changed { --c: var(--changed); } .rejected { --c: var(--rejected); }
+  .accepted .tag::before { color: #000; }
+
+  /* How we worked */
+  .flow { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 40px; margin-top: 16px; }
+  .flow > li { position: relative; }
+  .flow > li + li::before { content: "→"; position: absolute; top: calc(50% - 12px); left: -30px; color: #0c58b4; font-size: 22px; }
+  .outcomes { display: grid; gap: 6px; margin-top: 8px; }
+
+  /* Examples */
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .art { display: flex; align-items: center; justify-content: center; gap: 10px; height: 116px; margin: 12px 0; padding: 12px; border-radius: 8px; background: #eaf5ff; color: #000; font-size: 13px; line-height: 16px; text-align: center; }
+  .art .arrow { color: #0c58b4; font-size: 20px; }
+  .box { padding: 8px 10px; border: 1px solid #c9d6e4; border-radius: 8px; background: #fff; }
+  .old { border-style: dashed; color: #5e5e5e; text-decoration: line-through; }
+  .who { margin-top: 10px; font-size: 14px; line-height: 20px; }
+  .who b { display: block; color: #000; }
+  .cols { display: flex; gap: 3px; height: 62px; padding: 5px; border: 1px solid #c9d6e4; border-radius: 6px; background: #fff; }
+  .cols i { width: 13px; border-radius: 2px; background: #8cc4f5; }
+  .lines { display: grid; gap: 5px; width: 62px; } .lines i { height: 4px; border-radius: 2px; background: #a9b4bf; } .lines i:last-child { width: 60%; }
+  .pics { display: flex; gap: 5px; } .pics img { width: 34px; height: 46px; border-radius: 5px; object-fit: cover; }
+  .steps { display: flex; gap: 4px; } .steps i { width: 14px; height: 14px; border-radius: 50%; background: #0c58b4; } .steps .edge { background: #d99a00; }
+
+  /* Count */
+  #bar { display: flex; gap: 2px; height: 28px; margin: 16px 0; }
+  #bar i { min-width: 6px; background: var(--c); }
+  #bar i:first-child { border-radius: 4px 0 0 4px; } #bar i:last-child { border-radius: 0 4px 4px 0; }
+  #count { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  #count li { padding-left: 20px; position: relative; }
+  #count li::before { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+  #count b { color: #000; }
+  .note { margin-top: 12px; font-size: 14px; line-height: 20px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+
+  @media (max-width: 800px) {
+    .flow, .three, .two { grid-template-columns: minmax(0, 1fr); }
+    .flow > li + li::before { content: "↓"; top: -32px; left: calc(50% - 8px); }
+    #count { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Working with AI</h1>
+      <p>AI gave me options. I decided what stayed.</p>
+    </div>
+    <img src="../prototype/assets/myriad-hi.svg" alt="">
+  </header>
+
+  <h2>How we worked</h2>
+  <ol class="flow">
+    <li class="card"><h3>I set the direction</h3><p>I held the talks, set the main ideas and told AI what to work on.</p></li>
+    <li class="card"><h3>AI offered something</h3><p>A finding, a layout, a flow or working code.</p></li>
+    <li class="card"><h3>I made the call</h3>
+      <ul class="outcomes">
+        <li class="accepted"><span class="tag" data-mark="✓">Accepted</span></li>
+        <li class="changed"><span class="tag" data-mark="↻">Changed</span></li>
+        <li class="rejected"><span class="tag" data-mark="×">Rejected</span></li>
+      </ul></li>
+  </ol>
+
+  <h2>Discovery: finding the problem</h2>
+  <p>AI compared my notes from three conversations. I checked its reading against what I knew.</p>
+  <ul class="three">
+    <li class="card accepted"><p class="tag" data-mark="✓">Accepted</p>
+      <div class="art" aria-hidden="true"><span class="box">Short trip</span><span class="arrow">+</span><span class="box">Crowds</span><span class="arrow">→</span><span class="box">Less time</span></div>
+      <h3>Crowds eat into a short trip</h3>
+      <p class="who"><b>AI offered</b>A new pain point for the persona.</p><p class="who"><b>I kept it</b>It matched what R2 told me.</p></li>
+    <li class="card changed"><p class="tag" data-mark="↻">Changed</p>
+      <div class="art" aria-hidden="true"><span class="box old">Need</span><span class="arrow">→</span><span class="box"><b>Want</b></span></div>
+      <h3>One stay for the whole trip</h3>
+      <p class="who"><b>AI offered</b>One base stay as something Riya needs.</p><p class="who"><b>I changed it</b>It is a preference. A trip can work without it.</p></li>
+    <li class="card rejected"><p class="tag" data-mark="×">Rejected</p>
+      <div class="art" aria-hidden="true"><span class="box old">Not planners?</span><span class="arrow">→</span><span class="box"><b>Both plan trips</b></span></div>
+      <h3>Doubts about who I spoke to</h3>
+      <p class="who"><b>AI offered</b>That R1 and R2 may not organize trips.</p><p class="who"><b>I said no</b>I know both of them, and they have.</p></li>
+  </ul>
+
+  <h2>Solution: designing the answer</h2>
+  <p>AI drew and coded versions quickly, so I could try an idea before judging it.</p>
+  <ul class="three">
+    <li class="card accepted"><p class="tag" data-mark="✓">Accepted</p>
+      <div class="art" aria-hidden="true"><span class="cols"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cols"><i></i><i></i><i></i><i></i></span></div>
+      <h3>A grid for both screens</h3>
+      <p class="who"><b>AI offered</b>Six columns on desktop and four on mobile.</p><p class="who"><b>I kept it</b>Two equal cards fit side by side on a phone.</p></li>
+    <li class="card changed"><p class="tag" data-mark="↻">Changed</p>
+      <div class="art" aria-hidden="true"><span class="box old lines"><i></i><i></i><i></i></span><span class="arrow">→</span><span class="pics"><img src="../prototype/assets/place-1.jpg" alt=""><img src="../prototype/assets/place-2.jpg" alt=""><img src="../prototype/assets/place-3.jpg" alt=""></span></div>
+      <h3>One plans, friends join in</h3>
+      <p class="who"><b>AI offered</b>This direction, out of three.</p><p class="who"><b>I changed it</b>Replies are pictures and controls you can touch, not text.</p></li>
+    <li class="card rejected"><p class="tag" data-mark="×">Rejected</p>
+      <div class="art" aria-hidden="true"><span class="box old">What if?</span><span class="arrow">→</span><span class="steps"><i></i><i></i><i class="edge"></i><i></i><i class="edge"></i></span></div>
+      <h3>Edge cases behind a button</h3>
+      <p class="who"><b>AI offered</b>A “What if?” button for things that go wrong.</p><p class="who"><b>I said no</b>It was confusing, so they are now steps in the story.</p></li>
+  </ul>
+
+  <h2>What AI made better</h2>
+  <div class="two">
+    <div class="card"><h3>My discovery</h3><p>It put three sets of notes side by side. I could see what people shared, and where they disagreed.</p></div>
+    <div class="card"><h3>My solution</h3><p>It turned ideas into a working prototype. Using it showed me when myriad seemed to know things Riya had never said, so I fixed that.</p></div>
+  </div>
+
+  <h2>Who made the decisions</h2>
+  <p id="total">Every decision is in the log, tagged by who made it.</p>
+  <div id="bar" role="img" aria-label="Share of decisions by who made them. The numbers follow."></div>
+  <ul id="count"></ul>
+  <p class="note">A few accepted ideas still need my full review. <a href="../#decisions" target="_top">See the decision log</a></p>
+</main>
+<script type="module">
+  import { parse } from '../decision-log/log.js?v=my1mx61t';
+
+  const WHO = [['ME', 'My own call', 'mine'], ['AI→ME', 'AI’s idea, I changed it', 'changed'], ['AI', 'AI’s idea, accepted', 'accepted'], ['AI✗', 'AI’s idea, rejected', 'rejected']];
+  try {
+    const reply = await fetch('../decision-log/log.txt', { cache: 'no-cache' });
+    if (!reply.ok) throw Error(reply.status);
+    const entries = parse(await reply.text());
+    const rows = WHO.map(([tag, name, color]) => ({ name, color, n: entries.filter(e => e.tag === tag).length }));
+    document.getElementById('total').textContent = `${entries.length} decisions are in the log, each tagged by who made it.`;
+    document.getElementById('bar').innerHTML = rows.map(r => `<i style="flex: ${r.n} 0 0; --c: var(--${r.color})" title="${r.name}: ${r.n}"></i>`).join('');
+    document.getElementById('count').innerHTML = rows.map(r => `<li style="--c: var(--${r.color})"><b>${r.n}</b><br>${r.name}</li>`).join('');
+  } catch (error) {
+    console.error(error);
+    document.getElementById('bar').remove();
+  }
+</script>
+</body>
+</html>
