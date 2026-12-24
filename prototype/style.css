@@ -18,6 +18,7 @@ b { font-weight: 900; color: var(--ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 h1:focus { outline: none; }
+#myriad:not(.planned, .asking) #story-title { display: none; } /* the greeting is the heading there */
 
 /* ---------- MakeMyTrip home ---------- */
 #home { cursor: default; }
@@ -225,6 +226,7 @@ h1 + p { margin: 4px 0 32px; font-size: 28px; }
 #scenes { display: flex; align-items: center; justify-content: center; gap: 2px; color: var(--text); font-size: 12px; line-height: 16px; }
 #scenes button { position: relative; height: 28px; min-width: 28px; display: grid; place-content: center; border: 0; border-radius: 14px; background: none; color: #065af3; cursor: pointer; }
 #scenes button::after { content: ''; position: absolute; inset: -8px; } /* 44px touch target */
+#scenes :is(#fast, #explain)::after { inset: -12px -3px; }
 #scenes button .ico { width: 14px; height: 14px; }
 #scenes button:hover:enabled { background: var(--pale); }
 #scenes button:disabled { color: #9b9b9b; cursor: default; }
@@ -654,6 +656,8 @@ b.fit.yes { color: #007e7d; }
 .home-again .back { visibility: hidden; }
 /* Chat history */
 #history { display: flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 12px; border: 1px solid #cce8ff; border-radius: 18px; background: #fff; color: #0c58b4; font: 700 13px/16px Lato, sans-serif; white-space: nowrap; cursor: pointer; }
+#history { position: relative; }
+#history::after { content: ''; position: absolute; inset: -5px; } /* 44px touch target */
 #history:hover { background: var(--pale); }
 #history .ico { width: 16px; height: 16px; }
 .drawer { max-height: 86dvh; padding-bottom: 0; }
@@ -717,7 +721,8 @@ b.fit.yes { color: #007e7d; }
 .day-tabs button { position: relative; height: 64px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #16233a; color: #fff; font: 12px/15px Lato, sans-serif; text-align: left; cursor: pointer; }
 .day-tabs img { opacity: .55; transition: opacity .2s, transform .4s; }
 .day-tabs button:hover img { transform: scale(1.06); }
-.day-tabs span { position: absolute; left: 8px; bottom: 7px; text-shadow: 0 1px 3px #000c; }
+.day-tabs button::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 20%, #000b); }
+.day-tabs span { position: absolute; z-index: 1; left: 8px; bottom: 7px; text-shadow: 0 1px 3px #000c; }
 .day-tabs b { display: block; color: #fff; font-size: 13px; line-height: 16px; }
 .day-tabs [aria-pressed=true] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
 .day-tabs [aria-pressed=true] img { opacity: .8; }
@@ -804,7 +809,7 @@ b.fit.yes { color: #007e7d; }
 #why[hidden] { display: none; }
 #why b { display: block; color: #9cd4ff; font-size: 12px; line-height: 16px; }
 #why p { flex: 1; }
-#why-close { width: 36px; height: 36px; flex: none; margin-top: -4px; display: grid; place-content: center; border: 0; background: none; color: #fff; cursor: pointer; }
+#why-close { width: 44px; height: 44px; flex: none; margin: -8px -4px -4px; display: grid; place-content: center; border: 0; background: none; color: #fff; cursor: pointer; }
 #why-close .ico { width: 14px; height: 14px; }
 @keyframes why { from { opacity: 0; transform: translateY(12px); } }
 .planned #why { position: relative; grid-area: cards; place-self: end center; left: auto; right: auto; bottom: auto; margin: 0 12px 10px; }
@@ -913,6 +918,6 @@ b.fit.yes { color: #007e7d; }
   .answer .said { flex-direction: row; }
   .answer .said li { flex: 1; }
 }
-@media (max-width: 760px), (min-width: 1100px) and (max-width: 1430px) { #trip #history { width: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; position: relative; } #trip #history::after { content: ''; position: absolute; inset: -4px; } }
+@media (max-width: 760px), (min-width: 1100px) and (max-width: 1430px) { #trip #history { width: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; } }
 @media (max-width: 400px) { .filter button { padding: 0 10px; } #scene-name { max-width: 128px; } #scenes :is(#fast, #explain) { padding: 0 8px; } #food-body section { padding: 16px 6px; } #food-body section div { gap: 4px; } #food-body h3 { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

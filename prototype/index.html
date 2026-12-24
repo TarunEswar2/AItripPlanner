@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1jtw25">
+<link rel="stylesheet" href="style.css?v=my1kk1tj">
 </head>
 <body>
 
@@ -29,6 +29,7 @@
     </header>
 
     <main class="wrap">
+      <h1 class="sr">MakeMyTrip</h1>
       <a class="ad" href="#myriad">
         <span class="ad-copy">
           <span class="ad-logo" role="img" aria-label="myriad"></span>
@@ -95,7 +96,7 @@
     </main>
   </div>
 
-  <section class="offers wrap">
+  <section class="offers wrap" aria-label="Offers">
     <div class="offers-head">
       <h2>Offers</h2>
       <ul><li class="on">All Offers</li><li>Bank Offers</li><li>Flights</li><li>Hotels</li><li>Holidays</li><li>Trains</li><li>Cabs</li><li>Bus</li></ul>
@@ -113,6 +114,7 @@
 <!-- myriad: the first screen, then the scenes. -->
 <div id="myriad" hidden>
   <header>
+    <h1 class="sr" id="story-title">Your trip with myriad</h1>
     <a class="back" href="#" aria-label="Back to MakeMyTrip" title="Back to MakeMyTrip"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i></a>
     <div class="logo" id="myriad-logo"></div>
     <button type="button" id="plan-menu" aria-expanded="false" aria-controls="place-side" aria-label="Menu"><i class="ico" style="--i:url(assets/menu.svg)"></i></button>
@@ -147,7 +149,7 @@
       <p class="sr" id="working" role="status"></p>
     </section>
     <!-- The scenes in the Figma file. Shown once the work is done, filled by places.js. -->
-    <section id="near" class="spot" aria-label="Nearby, and what people say"></section>
+    <section id="near" class="spot" tabindex="0" aria-label="Nearby, and what people say"></section>
     <section id="places" class="spot" tabindex="0" aria-label="Places"><div id="place-body"></div></section>
     <div id="place-bar" class="spot" hidden></div>
     <aside id="place-side" class="spot" aria-label="Your trip"></aside>
@@ -240,17 +242,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1jtw25';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1jtw25';
-  import { mountPlaces } from './places.js?v=my1jtw25';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1jtw25';
-  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1jtw25';
-  import { rupees } from './ui.js?v=my1jtw25';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1kk1tj';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1kk1tj';
+  import { mountPlaces } from './places.js?v=my1kk1tj';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1kk1tj';
+  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1kk1tj';
+  import { rupees } from './ui.js?v=my1kk1tj';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1jtw25', '../myriad-mascot/myriad-mascot.json?v=my1jtw25'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1kk1tj', '../myriad-mascot/myriad-mascot.json?v=my1kk1tj'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -305,7 +307,7 @@
     if (id !== run) return;
     reset();
     greet();
-    document.querySelector('#myriad h1').focus();
+    document.querySelector('#hello h1').focus();
   }
 
   function reset() {
@@ -724,7 +726,12 @@
   $('prompt').addEventListener('submit', e => {
     e.preventDefault();
     if (mode === 'thinking') { stop(); ask.focus(); return; }
+    const typed = ask.value.trim(), own = !typed || photo || typed === line(where());
     say();
+    if (own) return;
+    // Her line replaced what was typed, so say so. Before the places are up, the note may already hold myriad's answer.
+    const why = 'This demo follows Riya’s story, so it used her words instead of yours.';
+    if (planned) tell(why); else $('note').textContent = `${$('note').textContent} ${why}`.trim();
   });
   function request() {
     mode = 'thinking';

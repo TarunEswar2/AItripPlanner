@@ -1,9 +1,9 @@
 // The plan so far: what is decided at a step, who is in, and what else each part could be.
-import { SCENES, at } from './poll.js?v=my1jtw25';
-import { CARS, COST, FINAL, NEXT, PEOPLE, THINGS, clock, shared } from './trip.js?v=my1jtw25';
-import { PLACES } from './places.js?v=my1jtw25';
-import { answers, crowd, ico, photo, rating, rupees, stars } from './ui.js?v=my1jtw25';
-import { spellTime, stayBy } from './stays.js?v=my1jtw25';
+import { SCENES, at } from './poll.js?v=my1kk1tj';
+import { CARS, COST, FINAL, NEXT, PEOPLE, THINGS, clock, shared } from './trip.js?v=my1kk1tj';
+import { PLACES } from './places.js?v=my1kk1tj';
+import { answers, crowd, ico, photo, rating, rupees, stars } from './ui.js?v=my1kk1tj';
+import { spellTime, stayBy } from './stays.js?v=my1kk1tj';
 
 // Shared cost each, once there is a stay.
 export const eachAt = i => i < at('locked') ? 0 : i < at('acts') ? COST.driver : i < at('dropout') ? COST.rental : i < at('early') ? COST.five : COST.small;
@@ -24,10 +24,10 @@ export function planAt(i) {
     add('car', 2, 'car', car[0], on('acts') ? 'One of you drives' : 'To Pondicherry and back', [all, all], car[2], [['Car with a driver', CARS.driver], ['Rental car, 7 seats', CARS.big], ['Rental car, 5 seats', CARS.small]]
       .filter(([name]) => name !== car[0] && (all === 5 || !/5 seats/.test(name))).map(([name, cost]) => [name, 'Shared by everyone', shared(all, cost) - shared(all, car[1])]), later ? '10:30 am' : '8:00 am');
   }
-  if (on('easier')) add('dinner', 1, 'food', 'Friday dinner, Veranda kitchen', '0.2 km from the stay', [all, all], 'dinner', [['Lighthouse grill', '2 km by car', 0]], '9:15 pm');
+  if (on('easier')) add('dinner', 1, 'food', 'Friday dinner, Veranda kitchen', `0.2 km from the stay${all === 6 ? '. Dev joins about 10' : ''}`, [all, all], 'dinner', [['Lighthouse grill', '2 km by car', 0]], '9:15 pm');
   if (on('who')) for (const { id, name, when, icon, price, yes } of THINGS.filter(({ yes }) => yes)) {
-    const swapped = id === 'cycling' && on('lanes');
-    add(id, when.startsWith('Fri') ? 1 : when.startsWith('Sat') ? 2 : 3, swapped ? 'heart' : icon, swapped ? 'Pottery class' : name, `${when}${price ? `, ${rupees(price)} only if you’re in` : ', free'}`, [all === 6 ? swapped ? 4 : yes : Math.min(all, yes === 6 ? 5 : 3), all], swapped ? 'easier' : 'acts',
+    const swapped = id === 'cycling' && on('lanes'), missed = id === 'walk' && on('days') && all === 6; // Dev is still in the air
+    add(id, when.startsWith('Fri') ? 1 : when.startsWith('Sat') ? 2 : 3, swapped ? 'heart' : icon, swapped ? 'Pottery class' : name, `${when}${price ? `, ${rupees(price)} only if you’re in` : ', free'}${missed ? '. Dev lands later' : ''}`, [all === 6 ? swapped ? 4 : missed ? 5 : yes : Math.min(all, yes === 6 ? 5 : 3), all], swapped ? 'easier' : 'acts',
       { walk: [['Dinner on the sand', 'Same evening', 0]], french: [['Boat ride at sunset', '8 km, ₹350 if you’re in', 0]], cycling: [...(swapped ? [['Cycling', '12 km, ₹300 if you’re in', 0]] : [['Pottery class', 'You sit, ₹300 if you’re in', 0]]), ['Food walk', '1.5 km, ₹250 if you’re in', 0], ['Free time', 'Nothing planned', 0]], pool: [['Beach instead', 'Free', 0], ['DakshinaChitra museum', '18 km, ₹200 if you’re in', 0]] }[id], { walk: '8:15 pm', french: later ? '2:30 pm' : '12:30 pm', cycling: '4:00 pm', pool: '12:30 pm' }[id]);
   }
   if (on('totals')) add('home', 3, 'plane', 'Flights home', on('early') ? 'Meera’s cab is at noon, everyone else’s at 3:30 pm' : 'Everyone shares a cab at 3:30 pm', [all, all], 'flights', [['Fly after 9 pm', 'About ₹700 more on each own fare', 0]], '3:30 pm');
