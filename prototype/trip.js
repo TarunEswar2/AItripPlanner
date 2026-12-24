@@ -1,8 +1,8 @@
 // Scenes 6 to 10: flights, what each person pays, the weekend, approval, and the change of plan at the end.
 // Everything here is made up. Distances and times are estimates.
-import { spellTime } from './stays.js?v=my1gs7y9';
-import { at } from './poll.js?v=my1gs7y9';
-import { PHOTOS, answers, band, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1gs7y9';
+import { spellTime } from './stays.js?v=my1h1fug';
+import { at } from './poll.js?v=my1h1fug';
+import { PHOTOS, answers, band, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1h1fug';
 
 const time = (hour, min) => (hour + 12) * 60 + min; // afternoon times, as minutes in the day
 export const clock = min => `${(Math.floor(min / 60) + 11) % 12 + 1}:${String(min % 60).padStart(2, '0')} ${min < 720 ? 'am' : 'pm'}`;
@@ -100,7 +100,8 @@ export function tripViews(g, { view, side }) {
     who: () => `${band('Your friends answered', 'Counts, never names')}<div class="ways">${THINGS.filter(({ yes }) => yes).map(({ name, when, icon, price, yes }) =>
       `<section class="box"><h3>${ico(icon)}${name}</h3><p>${when}, ${paid(price).toLowerCase()}</p><p class="count">${answers(yes, 6)}</p><b>${yes} of 6 are in</b></section>`).join('')}</div>
       ${idea('info', 'Nobody has to join', 'Paid things cost only the people who are in.')}`,
-    days: () => `${band(`Your weekend, ${rupees(COST.rental)} each`, 'excluding flights')}<div class="ways three days">${DAYS.map(([day, title, list]) => `<section class="box"><h3>${day}</h3><p>${title}</p><ol>${list.map(([when, what, note, icon, kind]) => `<li>${ico(icon)}<span><small>${when}</small><b>${what}</b><small>${note}</small>${kind === 'fixed' ? `<small class="pin">${ico('lock')}Fixed</small>` : kind ? `<small class="pin extra">${kind}</small>` : ''}</span></li>`).join('')}</ol></section>`).join('')}</div>`,
+    days: () => `${band(`Your weekend, ${rupees(COST.rental)} each`, 'excluding flights')}
+      <section class="guide"><span class="shot">${photo(10)}${photo(6)}${photo(17)}</span><div><h3>Your plan is ready. Have a look</h3><p>Photos, reviews and who’s in, day by day. You can try other options there.</p>${button('plan', 'Open the plan')}</div></section><div class="ways three days">${DAYS.map(([day, title, list]) => `<section class="box"><h3>${day}</h3><p>${title}</p><ol>${list.map(([when, what, note, icon, kind]) => `<li>${ico(icon)}<span><small>${when}</small><b>${what}</b><small>${note}</small>${kind === 'fixed' ? `<small class="pin">${ico('lock')}Fixed</small>` : kind ? `<small class="pin extra">${kind}</small>` : ''}</span></li>`).join('')}</ol></section>`).join('')}</div>`,
     dinner: () => `${band('Friday dinner, for one veg and four non-veg', 'Both places serve both')}<p class="filter" role="group" aria-label="Show dishes">${[['', 'All dishes'], ['veg', 'Only veg'], ['nonveg', 'Only non-veg']].map(([id, label]) => `<button type="button" data-diet="${id}" aria-pressed="${g.diet === id}">${label}</button>`).join('')}</p>
       <div class="ways">${DINNERS.map(({ name, recommended, how: [by, km, quick, worst], score, menu }) => `<section class="box${recommended ? ' now' : ''}"><h3>${ico('food')}${name}</h3>${recommended ? tag : ''}${rating(score)}<p class="fact">${ico(by)}${km} km, ${spellTime(quick)}, ${spellTime(worst)} when packed</p>
       ${rows(menu.filter(([kind]) => !g.diet || kind === g.diet).map(([kind, dish, cost]) => [`<i class="${kind}" role="img" aria-label="${kind === 'veg' ? 'Veg' : 'Non-veg'}"></i>${dish}`, rupees(cost)]))}${recommended ? button('next', 'Keep this one') : other('the Veranda kitchen', 'Swap to this')}</section>`).join('')}</div>`,
@@ -158,7 +159,7 @@ export function tripViews(g, { view, side }) {
     save: side('Your cost', () => `${rupees(COST.rental)} each`, () => 'With the rental car, excluding flights', () => totals(COST.rental)),
     acts: side('Your weekend', () => g.things.length ? `${g.things.length} added` : 'Nothing added yet', () => 'You pick, then your friends say if they’re in', () => button('ask6', 'Ask who’s in')),
     who: side('Your weekend', () => 'Four things to do', () => 'With how many are in for each', next('Put them into days')),
-    days: side('Your weekend', () => 'Three days', cost, next('Looks good')),
+    days: side('Your weekend', () => 'Three days', cost, () => button('next', 'Looks good', 'line')),
     dinner: side('Your weekend', () => 'Friday dinner', () => 'One veg, four non-veg, one open', none),
     easier: side('Your weekend', () => 'Saturday, 4 pm', () => 'Cycling comes out', none),
     lanes: side('Your weekend', () => 'Two groups', () => 'Together again at 7:30 pm', next('Looks good')),
@@ -193,7 +194,7 @@ export function tripViews(g, { view, side }) {
   };
   const HINTS = {
     cities: 'Change any city. I’ll line the flights up again.', flights: 'The shaded part is when five of you land.', soldout: 'Only Meera’s flight changes.', totals: 'Tap a name to see what they pay.', save: 'One change, and all six totals drop.',
-    acts: 'Add what sounds good. You can change it later.', who: 'Three for cycling, so it stays optional.', days: 'Every time counts the slowest traffic.', dinner: 'The veg count from earlier is used here.', easier: 'One piece changes, not the whole day.', lanes: 'Room to split up, and a time to meet.', marathon: 'Easy to miss when you plan by hand.', rain: 'Each day has one backup.',
+    acts: 'Add what sounds good. You can change it later.', who: 'Three for cycling, so it stays optional.', days: 'The Plan button is always there, at every step.', dinner: 'The veg count from earlier is used here.', easier: 'One piece changes, not the whole day.', lanes: 'Room to split up, and a time to meet.', marathon: 'Easy to miss when you plan by hand.', rain: 'Each day has one backup.',
     ready: 'Checked prices and guesses are marked.', approved: 'If anything changes before you book, just tell me.', dropout: 'Only the marked parts changed.', smaller: 'You see the price before you agree.', early: 'Her flight, her cost. Yours stays.', final: 'Tap a name. Each friend only sees their own.', message: 'One update, not twenty messages.', book: 'From one photo to a booking page.',
   };
   return { VIEWS, SIDES, BARS, HINTS, each };

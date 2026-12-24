@@ -117,7 +117,7 @@ export const WHY = {
   save: 'She asks for a cheaper way. Driving themselves saves ₹400 each.',
   acts: 'No activities are planned yet. myriad only suggests what’s near, and Riya adds what she likes.',
   who: 'She asked the group about her four picks. These are their answers, as counts.',
-  days: 'The main screen. Her picks, laid out over three days, with photos, reviews and how many are in.',
+  days: 'Her picks are laid out over three days. myriad points her to the full plan. Open it to see photos, reviews and who’s in.',
   dinner: 'She asks about Friday dinner. The food she told myriad earlier decides the places.',
   easier: 'Three friends told Riya cycling is too much, and she passed it on. Only that one slot changes.',
   lanes: 'She said two friends want time alone. Four go to pottery, two are free, and they meet for dinner.',

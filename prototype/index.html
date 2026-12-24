@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1gs7y9">
+<link rel="stylesheet" href="style.css?v=my1h1fug">
 </head>
 <body>
 
@@ -237,17 +237,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1gs7y9';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1gs7y9';
-  import { mountPlaces } from './places.js?v=my1gs7y9';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1gs7y9';
-  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1gs7y9';
-  import { rupees } from './ui.js?v=my1gs7y9';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1h1fug';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1h1fug';
+  import { mountPlaces } from './places.js?v=my1h1fug';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1h1fug';
+  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1h1fug';
+  import { rupees } from './ui.js?v=my1h1fug';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1gs7y9', '../myriad-mascot/myriad-mascot.json?v=my1gs7y9'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1h1fug', '../myriad-mascot/myriad-mascot.json?v=my1h1fug'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -500,7 +500,8 @@
     $('scene-back').disabled = i === 0;
     $('scene-next').disabled = i === SCENES.length - 1;
     ask.placeholder = line(i);
-    if (i !== explained) { const on = i > explained; explained = i; if (on && SCENES[i].id === 'days') setTimeout(openPlan); // the weekend opens as the full plan
+    if (i !== explained) { explained = i;
+      $('myriad').classList.toggle('see-plan', SCENES[i].id === 'days'); // the Plan button glows until it is opened
       $('why-text').textContent = WHY[SCENES[i].id]; explain($('explain').ariaPressed === 'true'); }
     $('voice-ask').textContent = `“${line(i)}”`;
     own.seek(SCENES[i].id === 'book' ? 0 : 1); // the last scene is MakeMyTrip again
@@ -554,6 +555,7 @@
   }
   function openPlan() {
     tried = {}; day = 0;
+    $('myriad').classList.remove('see-plan');
     $('plan').classList.remove('still');
     drawPlan();
     if (!$('plan').open) $('plan').showModal();

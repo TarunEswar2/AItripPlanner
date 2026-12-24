@@ -1,7 +1,7 @@
 // Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js. The rest is in trip.js.
-import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1gs7y9';
-import { at } from './poll.js?v=my1gs7y9';
-import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1gs7y9';
+import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1h1fug';
+import { at } from './poll.js?v=my1h1fug';
+import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1h1fug';
 
 export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: false, things: [], n: 0, city: {}, who: 'Ananya', diet: '' });
 // The group as the story has it at a scene. Whatever was tapped, the next scene starts from this.

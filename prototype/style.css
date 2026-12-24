@@ -761,6 +761,14 @@ b.fit.yes { color: #007e7d; }
 .no-plan .ico { width: 22px; height: 22px; flex: none; color: #0c58b4; }
 .no-plan b { display: block; color: #000; font-size: 16px; line-height: 20px; }
 .open-list { margin-top: 16px; font-size: 13px; line-height: 18px; }
+/* Step 7.3 points to the plan */
+.guide { display: flex; flex-direction: column; margin: 16px 0; border: 1px solid var(--blue); border-radius: 14px; overflow: hidden; background: #f3f9ff; }
+.guide .shot { display: grid; grid-template: 100% / 2fr 1fr 1fr; gap: 3px; height: 130px; border-radius: 0; }
+.guide .shot img { min-width: 0; min-height: 0; }
+.guide > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px 16px; }
+.guide h3 { color: #000; font-size: 18px; line-height: 22px; font-weight: 900; }
+.see-plan :is(.plan-open, #trip-plan) { animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px #008cff40; } }
 /* Share and book */
 #do-body { display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 19px; }
 #do .book { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -854,6 +862,9 @@ b.fit.yes { color: #007e7d; }
   .planned #why { position: fixed; right: 16px; bottom: 16px; width: 288px; margin: 0; }
   .planned #why::before { content: ''; position: absolute; left: -7px; bottom: 22px; border: 8px solid #0000; border-left-width: 0; border-right-color: #16233a; }
   .planned #place-side { padding-bottom: 170px; }
+  .guide { flex-direction: row; }
+  .guide .shot { flex: 1; height: 170px; }
+  .guide > div { flex: 1; justify-content: center; padding: 20px; }
   #plan-body { padding-top: 20px; }
   .plan-cover { height: 320px; grid-template-columns: 2fr 1fr 1fr; }
   #plan .plan-cover img ~ img { display: block; }
