@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exploration: session game</title>
+<base href="../prototype/"> <!-- borrows the prototype's photos, icons and styles -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=my1hfza3">
+<style>
+  body { min-height: 100dvh; background: linear-gradient(#eaf5ff, #fff 60%); }
+  #game { width: min(880px, 100% - 32px); margin: auto; padding: 24px 0 32px; display: grid; gap: 20px; }
+  .g-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .g-room { display: flex; gap: 6px; }
+  .g-room li { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 900; }
+  .g-room .lead { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
+  .g-room .away { background: #fff; color: #5e5e5e; border: 2px dashed #8a949c; }
+  #game h1 { color: #000; font-size: 28px; line-height: 34px; font-weight: 900; }
+  #game p { font-size: 16px; line-height: 22px; }
+  .g-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g-card { position: relative; display: block; overflow: hidden; padding: 0; border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--text); font: inherit; text-align: left; transition: translate .2s, opacity .3s; }
+  button.g-card { cursor: pointer; }
+  button.g-card:hover { translate: 0 -4px; border-color: var(--blue); }
+  .g-card.won { border-color: #007e7d; box-shadow: 0 0 0 4px #007e7d33; }
+  .g-card.lost { opacity: .55; }
+  .g-card img { display: block; width: 100%; height: 240px; object-fit: cover; }
+  .g-card > span { display: grid; gap: 4px; padding: 12px 14px 14px; font-size: 14px; line-height: 18px; }
+  .g-card b { font-size: 18px; line-height: 22px; }
+  .g-card .g-over { color: #a33b00; font-weight: 700; }
+  .g-votes { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+  .g-votes i { width: 24px; height: 24px; border-radius: 50%; background: #007e7d; }
+  .g-votes i.mine { background: var(--blue); }
+  .g-votes i.new { animation: land .35s backwards; }
+  @keyframes land { from { translate: 0 -60px; opacity: 0; } }
+  .g-say { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 48px; }
+  .g-say p { flex: 1 1 240px; color: #000; }
+  .g-say button { min-height: 44px; padding: 0 20px; border: 1px solid #0069bf; border-radius: 8px; background: #fff; color: #0069bf; font: 700 15px Lato, sans-serif; cursor: pointer; }
+  .g-say button.main { background: #0069bf; color: #fff; }
+  .g-trip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .g-trip .g-card img { height: 160px; }
+  @media (max-width: 600px) {
+    #game h1 { font-size: 24px; line-height: 30px; }
+    .g-cards { gap: 10px; }
+    .g-say p { flex-basis: 100%; }
+    .g-card img { height: 190px; }
+    .g-trip { grid-template-columns: 1fr; }
+    .g-trip .g-card { display: grid; grid-template-columns: 120px 1fr; }
+    .g-trip .g-card img { height: 100%; min-height: 84px; max-height: 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .g-votes i.new { animation: none; } }
+</style>
+</head>
+<body>
+<main id="game"></main>
+<script type="module">
+  import { photo, rupees } from './ui.js?v=my1hfza3';
+  import { ROUNDS, count, winner, cost } from '../exploration/game.js?v=my1hfza3';
+
+  const game = document.getElementById('game'), FRIENDS = ['Riya', 'Ananya', 'Meera', 'Arjun', 'Kabir', 'Dev'];
+  const wait = ms => new Promise(done => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+  let picks, mine, votes, won;
+
+  const say = (text, ...buttons) => `<div class="g-say"><p role="status">${text}</p>${buttons.map(([act, label], i) => `<button type="button" data-act="${act}"${i ? '' : ' class="main"'}>${label}</button>`).join('')}</div>`;
+  const dots = card => votes.map((v, i) => v === card ? `<i class="${i ? '' : 'mine'}${i === votes.length - 1 && won == null ? ' new' : ''}"></i>` : '').join('');
+  const words = ([name, , line, price, over]) => `<b>${name}</b>${line}<span>${rupees(price)} each</span>${over ? `<span class="g-over">Over ${over} private limits</span>` : ''}`;
+
+  // stage: pick (choose a card), show (votes are in), tie (the lead chooses)
+  function draw(stage, text, ...buttons) {
+    const round = ROUNDS[picks.length], focused = document.activeElement?.dataset.card;
+    const away = 'late' in round && votes.length < FRIENDS.length;
+    game.innerHTML = `<div class="g-top"><p>Round ${picks.length + 1} of ${ROUNDS.length}. So far <b>${rupees(cost(picks))} each</b>, excluding flights</p>
+      <ul class="g-room" aria-label="In the room">${FRIENDS.map((f, i) => `<li class="${i ? away && i === 5 ? 'away' : '' : 'lead'}" title="${f}${i ? away && i === 5 ? ', not here yet' : '' : ', session lead'}">${f[0]}</li>`).join('')}</ul></div>
+      <h1 tabindex="-1">${round.ask}</h1>
+      <div class="g-cards">${round.cards.map((c, i) => {
+        const tag = stage === 'show' ? 'div' : 'button', state = won == null ? '' : won === i ? ' won' : ' lost';
+        return `<${tag} class="g-card${state}"${tag === 'button' ? ` type="button" data-card="${i}"` : ''}>${photo(c[1])}<span>${words(c)}<span class="g-votes" role="img" aria-label="${count(votes)[i]} votes">${dots(i)}</span></span></${tag}>`;
+      }).join('')}</div>${say(text, ...buttons)}`;
+    if (stage !== 'show' || focused) game.querySelector('h1').focus({ preventScroll: true });
+  }
+  const start = () => {
+    picks = []; mine = []; votes = [];
+    game.innerHTML = `<div class="g-top"><p>Exploration, not the final design</p></div><h1>Plan the trip in one room, together</h1>
+      <p>You are Riya, the session lead. You vote on three things, and five friends vote with you. Votes stay anonymous. If it’s a tie, you decide.</p>
+      <div class="g-trip">${ROUNDS.map(r => `<div class="g-card">${photo(r.cards[0][1])}<span><b>${r.ask}</b></span></div>`).join('')}</div>${say('Three rounds, about a minute.', ['next', 'Start the session'])}`;
+  };
+  const next = () => {
+    if (picks.length === ROUNDS.length) return end();
+    votes = []; won = null;
+    draw('pick', 'Tap the one you want.');
+  };
+  async function vote(card) {
+    const round = ROUNDS[picks.length];
+    mine.push(card); votes = [card];
+    for (const v of round.votes) { draw('show', 'The room is voting.'); await wait(450); votes = [...votes, v]; }
+    if ('late' in round) return draw('show', 'Everyone is waiting. Dev isn’t here yet.', ['wait', 'Wait for Dev'], ['settle', 'Go on without Dev']);
+    settle();
+  }
+  async function late() {
+    draw('show', 'Still waiting for Dev.');
+    await wait(2500);
+    votes = [...votes, ROUNDS[picks.length].late];
+    settle();
+  }
+  function settle(card = winner(votes)) {
+    if (card == null) return draw('tie', 'It’s a tie. You’re the lead, so tap the one to go with.');
+    won = card;
+    const round = ROUNDS[picks.length], [a, b] = count(votes);
+    draw('show', `<b>${round.cards[card][0]}</b> it is, ${a === b ? 'your call' : `${Math.max(a, b)} to ${Math.min(a, b)}`}.`, ['next', picks.length + 1 === ROUNDS.length ? 'See the trip' : 'Next round']);
+    picks = [...picks, card];
+  }
+  function end() {
+    const same = picks.filter((p, i) => p === mine[i]).length;
+    game.innerHTML = `<div class="g-top"><p>Session over</p></div><h1 tabindex="-1">The room made a trip, ${rupees(cost(picks))} each</h1>
+      <p>Excluding flights. The room agreed with you ${same} of ${ROUNDS.length} times.</p>
+      <div class="g-trip">${picks.map((p, i) => `<div class="g-card">${photo(ROUNDS[i].cards[p][1])}<span>${words(ROUNDS[i].cards[p])}</span></div>`).join('')}</div>
+      <p><b>What this explores:</b> deciding live is quick and fun, but everyone has to be there. One missing friend holds up the room. That’s why the main prototype lets Riya plan and friends answer in their own time.</p>
+      ${say('Sample prices and votes, made up for this demo.', ['start', 'Play again'])}`;
+    game.querySelector('h1').focus({ preventScroll: true });
+  }
+  const acts = { start, next, wait: late, settle: () => settle() };
+  game.addEventListener('click', ({ target }) => {
+    const el = target.closest('[data-act], [data-card]');
+    if (!el) return;
+    if (el.dataset.act) acts[el.dataset.act]();
+    else if (votes.length) settle(+el.dataset.card);
+    else vote(+el.dataset.card);
+  });
+  start();
+</script>
+</body>
+</html>
