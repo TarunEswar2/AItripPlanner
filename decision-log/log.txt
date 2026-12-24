@@ -1,0 +1,1160 @@
+# Decision log: MakeMyTrip AI Travel Agent
+
+Rules live in `CLAUDE.md`. Tags: `[ME]` your call, `[AI]` AI proposed and you accepted as is, `[AI→ME]` AI proposed and you changed it, `[AI✗]` AI proposed and you rejected it. No timestamps, because you work in bursts. Order is by ID.
+
+**Agent for every entry unless stated:** Claude Code desktop app, Sonnet 5.5 (`claude-sonnet-5-5`). No subagents were used so far.
+
+Entries D-001 to D-011 are **backfilled** from the session so far, written afterwards, not logged as they happened. Evidence refers to findings in `RESEARCH_SYNTHESIS.md`, which are AI-made counts from reading the transcripts and have not been independently re-checked by you.
+
+---
+
+### D-001 | Phase: Research | Tag: [ME]
+**Decision:** Use the existing transcripts as research data for this assignment.
+**Source:** You asked how the data could be used.
+**AI offered:** Read the brief and all 7 transcripts, and mapped them onto the brief's considerations (`RESEARCH_SYNTHESIS.md`).
+**Evidence:** Transcripts themselves.
+**Notes:** AI flagged limits: n=7, leading questions, garbled speech-to-text, no real booking.
+
+### D-002 | Phase: Research | Tag: [AI]
+**Decision:** Treat the transcripts as supporting evidence, not as the brief's "3 relevant users"; add real conversations with group coordinators.
+**AI offered:** The recommendation and the reasons (the study was about AI interfaces generally; no one booked or had conflicting dates).
+**Evidence:** `RESEARCH_SYNTHESIS.md`, caveats.
+**Status:** Accepted by not objecting. Confirm if you want it stated this way in the deck. The real conversations have not happened yet.
+
+### D-003 | Phase: Explore | Tag: [ME]
+**Decision:** Design for **MakeMyTrip**, not Cleartrip.
+**AI offered:** Neither platform was recommended. Both home pages were glanced at.
+**Alternatives dropped:** Cleartrip.
+**Reason (yours):** More familiar with MakeMyTrip.
+**Evidence:** Personal familiarity only. No market or user evidence for the choice.
+
+### D-004 | Phase: Explore | Tag: [AI✗]
+**Decision:** Study Cleartrip and MakeMyTrip's design systems and flows now.
+**AI action:** Opened both home pages in the built-in browser and started pulling styles.
+**Your call:** Stopped it ("dont study this is just planning"). The study is deferred.
+**Agent/tools:** Claude Code browser pane tools (`mcp__Claude_Browser__*`). Cleartrip type and colour extraction ran. MakeMyTrip was only opened, nothing extracted.
+**Notes:** The Cleartrip data wasn't used. Don't cite it.
+
+### D-005 | Phase: Explore | Tag: [ME]
+**Decision:** The prototype is a **clickable journey with scripted, simulated AI**, not a working AI.
+**Evidence:** The brief accepts simulated responses, prices and availability.
+
+### D-006 | Phase: Explore | Tag: [AI→ME]
+**Decision:** Journey scope.
+**AI offered:** Core journey is intent to approval; payment excluded; in-trip and post-trip belong in "what I'd do next".
+**Your input:** You described a longer lifecycle (paying, viewing the plan, using it during the trip, trip concluding).
+**Status:** You haven't confirmed which parts to build. Treat as open.
+**Evidence:** The brief ("intent to booking", excludes payments); no evidence for the in-trip phase.
+
+### D-007 | Phase: Explore | Tag: [ME]
+**Decision:** Show how the user thinks and how the AI answers, side by side, in the journey.
+**AI offered:** A two-lane table (user thinks / AI answers) and a "Show thinking" toggle for the prototype plus a journey map for the deck.
+**Status:** Toggle versus deck-only is not decided.
+**Evidence:** Thinking cells draw on `RESEARCH_SYNTHESIS.md` findings 1–6.
+
+### D-008 | Phase: Explore | Tag: [ME]
+**Decision:** The agent can plan **part of a trip**, around what the user already has or locks.
+**AI offered:** Confirmed it fits, with a limit: the brief still needs a multi-part plan (transport, stay, activities).
+**Evidence:** Finding 8 (prior knowledge); Business + Leisure persona in the brief.
+
+### D-009 | Phase: Explore | Tag: [ME]
+**Decision:** Experiment with **adaptive UI**.
+**AI offered:** Two readings, adapting to device or to the person, and the risk to the 12-hour scope.
+**Status:** You haven't said which reading. Open.
+**Evidence:** Finding 3 and the differing reading styles across participants. Automatic adaptation is untested.
+
+### D-010 | Phase: Build | Tag: [ME]
+**Decision:** Host the prototype on **GitHub Pages**.
+**AI offered:** Static-site constraints (relative paths, no history routing, public repo).
+**Alternatives dropped:** Figma prototype link and recorded video were noted, not chosen against.
+
+### D-011 | Phase: Build | Tag: [AI]
+**Decision:** Keep the public site in a **separate local folder** (`AItripPlanner-site`) so the audio, transcripts and research notes aren't pushed.
+**AI action:** Created the folder with a blank `index.html`, pushed to `TarunEswar2/AItripPlanner`, and set that folder's git email to your GitHub no-reply address after GitHub rejected the first push for exposing a private email.
+**Notes:** You supplied the repo; the folder separation and the email change were AI decisions you didn't review beforehand. The Pages setting is still for you to turn on.
+**Agent/tools:** Claude Code Bash tool.
+
+### D-012 | Phase: Present | Tag: [AI→ME]
+**Decision:** Deliverables list and documentation method.
+**AI offered:** The brief's deliverables, and a tagged log with elapsed time per entry.
+**Your change:** Added a 12-hour journey log and the user-thinking layer; **rejected timestamps** because bursts can't be validated. Effort is self-reported instead.
+**Evidence:** The brief asks to stop at 12 hours and show the journey.
+
+### D-013 | Phase: Explore | Tag: [AI→ME]
+**Decision:** The product's business goal is to **sell a hotel, a package or a room**.
+**AI offered:** From the business model research, a conclusion that putting flight and stay together in one flow has a commercial case.
+**Your change:** Made it a clear goal centred on selling the stay, and asked for it on the FigJam board with the business and revenue model conclusions.
+**Evidence:** `reports/MakeMyTrip business model and revenue.md`: hotels and packages are 42% of FY26 Adjusted Margin at a 17.9% take rate, against 7.0% on air. From company releases; not checked against the audited annual report. No user evidence yet that a planning flow raises stay bookings.
+**Alternatives dropped:** None discussed.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; deep-research skill with research and writer subagents; Figma MCP (board write). The card wording on the board, including "Every trip plan should end with a stay", is AI-written.
+
+### D-014 | Phase: Explore | Tag: [AI→ME]
+**Decision:** Primary persona is the **Group Coordinator**. Stretch goal: extend to the **Family Trip Planner** if the solution and time allow.
+**AI offered:** Group Coordinator, with Weekend Escaper as the optional second; a sourced market comparison (`reports/India travel persona market value.md`).
+**Your change:** Family, not Weekend Escaper, is the extension.
+**Your reasoning:** Weekend Escaper and Business + Leisure are solo activities; the two group personas have more moving parts, so a design for them can extend to the solo ones. Business + Leisure already has myBiz inside MakeMyTrip. Family spans a wide age range; a Group Coordinator handles varied preferences and starting points.
+**Evidence:** No persona could be sized financially. Coordination pain comes from a vendor survey. Extending a group design to solo travellers is untested, and no leisure-extension flow was found in myBiz.
+**Alternatives dropped:** Weekend Escaper and Business + Leisure as primary personas.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; deep-research skill with research and writer subagents.
+
+### D-015 | Phase: Research | Tag: [AI]
+**Decision:** Add a revised proto persona (Riya) on the FigJam board, beside the original (Myra).
+**Prompt:** You asked for improvements to your proto persona.
+**AI offered:** Rename (Myra is MakeMyTrip's assistant), turn the local-guide feature into a need, tag each line transcript / brief / assumption, add success and interview questions. The new section's wording is AI-written, built on your scenario.
+**Your change:** Removed all the source tags: seeing something in an earlier session doesn't validate it.
+**Status:** Added for comparison. You haven't said which version replaces which.
+**Evidence:** None validated. The earlier sessions were about AI interfaces with an assigned task, so treat the whole persona as untested.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (read and board write).
+
+### D-016 | Phase: Research | Tag: [AI]
+**Decision:** Apply the persona review fixes to the revised version: unsettled destination and a budget split, goal without nagging, needs instead of features, open interview questions.
+**Prompt:** You asked for an Opus agent to review the proto persona.
+**AI offered:** Review and rewrites. It found the revised version had removed the group conflict by starting with Goa already agreed.
+**Your change:** None. You said to apply the fixes.
+**Evidence:** None validated. The ₹8K figure is a placeholder.
+**Alternatives dropped:** A family variant inside this persona (advised against).
+**Agent/tools:** Opus subagent (review); Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-017 | Phase: Research | Tag: [ME]
+**Decision:** Start the real-user conversations; first one done (R1: 25, working CA, plans in groups of 7–8).
+**Source:** Your call notes on the FigJam board.
+**AI offered:** An Opus review of the notes against the revised persona. You then said to apply its edits (price breakdown and energy levels in needs, drop-out reasons and packed itineraries in pains, polls and agency quotation in today, success allows open parts). That part is `[AI]`.
+**Evidence:** One person, notes rather than a transcript. A signal, not validation. Two conversations left.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (read).
+
+### D-018 | Phase: Research | Tag: [ME]
+**Decision:** Second real-user conversation done (R2: 26, design student, groups of 4–8).
+**Source:** Your notes on the FigJam board.
+**AI offered:** An Opus review: R2 is an adjacent user (budget-led group member, prefers solo), not a proven coordinator. Suggested persona edits are not applied.
+**Evidence:** Notes, not a transcript. Also confirm whether R1 led their group's planning.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (read).
+
+### D-019 | Phase: Research | Tag: [AI]
+**Decision:** Update the revised persona (Riya) with a version merged from your original and the two calls.
+**Prompt:** You asked for the revised persona, then to add it to Figma.
+**AI offered:** Added group choosing, a fixed core with flexibility, a backup, advice from people who've been, Reddit, and generic AI answers.
+**Your change:** None.
+**Evidence:** Two calls as early signals only. Third interview still to do. ₹8K is a placeholder.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-020 | Phase: Explore | Tag: [ME]
+**Decision:** The key difference between the personas: a family trip is likely paid from one pocket; a group trip has several people with different budgets.
+**AI offered:** Implications (per-person price, private budget limits, each person approving). Not yet accepted.
+**Evidence:** Your reasoning. Untested; the first call mentions a pooled wallet, which is several payers into one pot.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-021 | Phase: Explore | Tag: [ME]
+**Decision:** The agent has one main coordinator. How friends give input is still to be explored.
+**AI offered:** A shared link where friends set a budget limit and say yes or no. Not accepted yet.
+**Your reasoning:** Like the one person in a group who stays in contact with the local guide.
+**Your follow-up:** Friends give input by polling.
+**Evidence:** First call notes mention one person in contact with the guide. The brief speaks of one user but doesn't forbid input from others.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-022 | Phase: Explore | Tag: [ME]
+**Decision:** Document MakeMyTrip's visual design system (color, type, spacing, radius, elevation, components) in Figma before designing. This picks up the study deferred in D-004.
+**Source:** You asked for it, with the site and Figma file links.
+**AI offered:** The structure, token grouping and component list. You have not reviewed these yet, so they are not marked accepted.
+**Evidence:** Computed styles and CSS variables read from three live desktop pages (home, Goa hotel listing, Delhi to Goa flight listing). Most color tokens and the type scale use MakeMyTrip's own names. Spacing has no public tokens and was inferred from repeated values.
+**Not verified:** Mobile web, the app, hover and pressed states. Some states (error, checkbox and toggle on, several disabled buttons and tag tones) are extrapolated and marked so in Figma. Small interface icons are stand-ins from Figma's Simple Design System. The logo and product icons are MakeMyTrip's own images, imported from its site after you approved it. Photos are placeholders.
+**Finding:** Myra is live on MakeMyTrip's listing pages, as a chat widget and as "Smart Filters, powered by Myra.Ai". Only its look was recorded, its behavior was not tested.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser (read styles); Figma MCP with the `figma-use` and `figma-generate-library` skills (write). No subagents.
+
+### D-023 | Phase: Explore | Tag: [ME]
+**Decision:** Rebuild MakeMyTrip's home flight search widget in Figma (Page 4), beside your screenshot, using the design system components.
+**Source:** Your screenshot and request.
+**AI offered:** The build. You have not reviewed it yet. Parts with no existing component (search field cells, GST chip, price drop box) were assembled from tokens.
+**Evidence:** Your screenshot. The comparison was by eye and by measured positions, and showed the Fare chip text was too small, so that component was corrected to 13/11 px.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write). No subagents.
+
+### D-024 | Phase: Explore | Tag: [ME]
+**Decision:** The AI travel agent is called **myRiad** (spelling later changed to "myriad", D-025).
+**Source:** Your own idea, no AI input on the name.
+**Your reasoning:** It follows MakeMyTrip's use of "my", and plays on "myriad": out of the myriad trips out there, find the best one for you.
+**Evidence:** MakeMyTrip pattern: the "my" in its logo, myBiz, and Myra (seen on the site, D-022). No user evidence yet.
+**Open:** How myRiad relates to Myra, MakeMyTrip's existing assistant (replaces it, sits beside it, or is a mode of it). AI raised this, not yet decided.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app (logging only).
+
+### D-025 | Phase: Explore | Tag: [AI→ME]
+**Decision:** The name is written **myriad**, all lowercase. The tagline is **"myriad trips. One that's yours."**
+**Source:** Your reply after AI's comments on the name (D-024).
+**AI offered:** Lowercase "riad" after a "my" in the red logo tile, because "myRiad" can read as "my Riad" (a Moroccan guesthouse). Also the line "Myriad trips. One that's yours.", so the name lands on one answer instead of too much choice.
+**Your change:** Lowercase "m" in the tagline, so its first word is also the product name. The red tile treatment is not decided.
+**Evidence:** No evidence yet. Neither the name nor the line has been tested with users or checked for trademarks.
+**Alternatives dropped:** The "myRiad" spelling.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app.
+
+### D-026 | Phase: Explore | Tag: [ME]
+**Decision:** Treat this as an AI interface design problem too. Not everything is conversation: dates go in a calendar. The search-and-filter model gets replaced.
+**AI offered:** Ideas for input and display (editable chips, a tappable plan, source labels). Not yet accepted.
+**Your reasoning:** Picking dates in a calendar is easier than typing them.
+**Evidence:** Your reasoning; the brief asks to go beyond search-and-filter. Not tested with users.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-027 | Phase: Build | Tag: [AI→ME]
+**Decision:** For now, user input is scripted options chosen by tapping tabs. No typed-text matching and no backend.
+**AI offered:** Typed text matched on keywords with a scripted fallback, running in the browser.
+**Your change:** Use scripted options instead, for now.
+**Evidence:** The brief accepts simulated responses. Not tested with users.
+**Alternatives dropped:** Keyword matching (deferred), backend with a real model.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-028 | Phase: Build | Tag: [AI→ME]
+**Decision:** The prototype is one fixed journey that demonstrates the interface. No alternative choices. Replaces the multiple tap options in D-027.
+**AI offered:** 2–4 tappable options per step, each changing the plan.
+**Your change:** One journey only.
+**Evidence:** The brief says to prioritise one well-crafted journey.
+**Alternatives dropped:** Choice-driven options per step.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-029 | Phase: Research | Tag: [ME]
+**Decision:** Write the research persona now, without waiting for the third conversation, and refine the "comprehensive trip" section. Both with Opus agents.
+**Your reasoning:** You don't expect much to change after the third conversation.
+**AI offered:** A research persona from two calls, and a regrouped trip structure that adds stay, budget, dates, return, polls and checks. Added to the board as new sections; content not yet reviewed by you (`[AI]` once accepted).
+**Evidence:** Two calls, neither with a confirmed trip lead. Private budget and safety polls are AI suggestions with no evidence.
+**Agent/tools:** Two Opus subagents; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-030 | Phase: Research | Tag: [AI✗]
+**Decision:** Both R1 and R2 have organised group trips, so both count as coordinators.
+**AI offered:** Treating R2 as an adjacent user and R1's role as unconfirmed (D-018, D-029).
+**Your reasoning:** You know that both have organised trips themselves.
+**Evidence:** Your knowledge of the two people; their notes don't say it. Replaces those readings in D-018 and D-029.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-031 | Phase: Research | Tag: [AI]
+**Decision:** Add quotes reconstructed from the two sets of notes, and an improved scenario, to the research persona.
+**Prompt:** Run the Opus agent again, reconstruct quotes from the documented sentences and improve the scenario.
+**AI offered:** Cleaned-up quotes with their source notes, and a scenario with a trigger, a stake and both edge cases. Added to the board; not yet reviewed by you.
+**Evidence:** Quotes are from written notes, not recordings. The wedding, Goa, group of five and ₹8K are invented scenario details.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-032 | Phase: Research | Tag: [ME]
+**Decision:** The plan has a core that is sorted, with room for people to break out when they need to.
+**AI offered:** Wording fixes and matching the Needs line to it, which you applied to the board (`[AI]`).
+**Your reasoning:** Added it to the research persona scenario yourself.
+**Evidence:** Both conversations mention wanting flexibility; the first mentions different energy levels. Not tested as a design.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (read and board write).
+
+### D-033 | Phase: Explore | Tag: [ME]
+**Decision:** The scenario trip is **Chennai and Pondicherry**, not Goa.
+**AI offered:** Updated the scenario line on the board.
+**Evidence:** Scenario choice; no user evidence. Earlier persona drafts still say Goa.
+**Alternatives dropped:** Goa.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-034 | Phase: Explore | Tag: [AI→ME]
+**Decision:** The base stay is in **Chennai**.
+**AI offered:** Basing the group in Pondicherry, with Chennai as the arrival point.
+**Your change:** Base in Chennai. The scenario now says "staying in Chennai with a day in Pondicherry"; the day visit is an AI reading, not confirmed by you.
+**Evidence:** Scenario choice; no user evidence.
+**Alternatives dropped:** Pondicherry as base.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-035 | Phase: Research | Tag: [AI→ME]
+**Decision:** Split the research persona into needs and wants. A single stay is a preference.
+**AI offered:** Earlier listed one base stay as a need; an Opus agent then proposed four needs and four wants, which you applied.
+**Your change:** A single stay is more a preference than a need, and the lists needed tightening.
+**Evidence:** Only the budget need is backed by both conversations.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-036 | Phase: Explore | Tag: [AI]
+**Decision:** Redraw the comprehensive trip as a mind map and tighten the research persona, in new sections.
+**Prompt:** Draw the comprehensive trip like you did and revisit the persona and tighten it.
+**AI offered:** "Comprehensive trip map" and "Research persona (tight)"; earlier versions kept. Not yet reviewed by you.
+**Evidence:** Same as D-029 to D-035; no new research.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP (board write).
+
+### D-037 | Phase: Explore | Tag: [ME]
+**Decision:** Edits to the trip map and tight persona: late joiner added by coordinator or friends; budget and safety polls no longer marked private; energy level noted as not knowable before the trip; "Individual constraints" added to the poll; "Return bookings"; a loop over trip days; the AI pain now mentions reviews, crowds and current affairs.
+**AI offered:** Kept all edits and fitted them into the layout. Cautions: answers may be under-reported if not private; "current affairs" and crowds as an AI complaint have no support in the project notes (keyword search only).
+**Evidence:** No new research.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-038 | Phase: Explore | Tag: [AI→ME]
+**Decision:** Whether poll answers are private depends on the session and context. "Current affairs" of a place stays in the AI pain.
+**AI offered:** Always keeping budget and safety private; said "current affairs" had no support in the notes.
+**Your change:** Privacy is per session and context. Current affairs follows from R1's note that events and seasons affect crowds and cost.
+**Evidence:** R1's events note supports events mattering; linking it to AI answers is your reading. The AI's earlier keyword search missed this.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-039 | Phase: Explore | Tag: [AI]
+**Decision:** Energy level is removed from the friends' poll.
+**AI offered:** Drop it, since "Pace" and optional activities cover it before the trip. You accepted.
+**Evidence:** Your note that energy level cannot be known before the trip.
+**Alternatives dropped:** Polling energy level.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-040 | Phase: Explore | Tag: [ME]
+**Decision:** Extend the design system, show site screenshots beside rebuilt components, and add icons for AI and voice (mic, enter, attach, speaking, sound waves).
+**Source:** Your request.
+**AI offered:** The component list, the "Site vs rebuild" page (20 pairs, each main difference written under its pair), 48 more icons, and a "myriad AI and voice" set: prompt bar with six states, waveform, attachment chips, attach menu, messages, progress steps, voice mode. You have not reviewed these yet, so they are not marked accepted.
+**Evidence:** MakeMyTrip patterns, captured live at 1280 px and compared by eye. The myriad set is an AI extension with no user evidence. It borrows MakeMyTrip's colors and Myra's chat typeface.
+**Correction:** The design system in D-022 said Lato was the only typeface. Myra's chat panel uses DM Sans. Foundations now says so.
+**Not verified:** Mobile web, the app, hover and pressed states, how Myra behaves (its panel was opened, nothing was sent).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser; Figma MCP with the `figma-use` and `figma-generate-library` skills. Most icons come from Figma's Simple Design System, three from Material Icons. No subagents.
+
+### D-041 | Phase: Explore | Tag: [ME]
+**Decision:** The myriad logo sets "my" in MakeMyTrip's script "my" and "riad" in the same lettering as "make" and "trip", with the tagline from D-025 below.
+**Source:** Your request.
+**AI offered:** Two treatments, each for light and dark backgrounds: "my" in the red tile, and "my" as plain script. You have not chosen between them yet, so neither is marked accepted.
+**Evidence:** MakeMyTrip pattern. "my", r, i and a are the logo's own outlines, read from the SVG on Wikimedia Commons. The logo has no "d", so it is the logo's "p" turned 180 degrees. Checked by eye in a browser render.
+**Not verified:** The name of the logo's typeface. The tagline is in Segoe UI Semibold, not the site's Lato, which is not installed here. Not tested with users or checked for trademarks.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser. No subagents.
+
+### D-042 | Phase: Explore | Tag: [ME]
+**Decision:** The myriad logo goes into the Figma file and becomes part of the design system.
+**Source:** Your request, with the link to the "myriad logos" page.
+**AI offered:** One "myriad logo" component in MMT Components (Treatment: Tile or Script, Background: Light or Dark, Tagline on or off), shown as linked instances on the "myriad logos" page. You have not reviewed it yet, so it is not marked accepted.
+**Evidence:** MakeMyTrip pattern. Colors use the file's existing logo tokens (`logo-red`, `logo-darkBlue`), read from MakeMyTrip's site. They differ slightly from the red and blue in the Wikimedia SVG used for the files in `logos/`.
+**Change from D-041:** The tagline is Lato Bold in Figma, because Figma has Lato. The files in `logos/` still use Segoe UI.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use` and `figma-generate-library` skills. No subagents.
+
+### D-043 | Phase: Explore | Tag: [ME]
+**Decision:** The Figma file is the only home for the design system. The logo SVGs and preview in `logos/` (D-041) are removed.
+**Source:** Your request.
+**AI offered:** Updating the SVGs to match Figma. You chose to remove them instead.
+**Your reasoning:** The design system sits in the Figma file.
+**Evidence:** Not applicable, a working-method choice.
+**Alternatives dropped:** Keeping local SVG copies.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app.
+
+### D-044 | Phase: Explore | Tag: [ME]
+**Decision:** The MakeMyTrip logo turns into the myriad logo: "make" and "tri" disappear, "ria" pops out, and the "p" turns over into the "d".
+**Source:** Your request, first for Figma, then as an HTML page.
+**AI offered:** The starting values for timing, distances, overshoot and easing, letters sliding behind the red tile, and the logo re-centring as it shortens. You have not reviewed these yet, so they are not marked accepted.
+**Evidence:** Builds on D-041, where the "d" is already the logo's "p" turned 180 degrees. End positions and colors come from the Figma component (D-042), the "make" and "trip" outlines from the SVG on Wikimedia Commons. Checked by eye at 12 points of the animation. No user evidence.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read only); built-in browser. No subagents.
+
+### D-045 | Phase: Explore | Tag: [ME]
+**Decision:** Tune the animation in a local page with sliders and a 0 to 1 progress bar. Settings save to JSON, and the final prototype reads that same JSON.
+**Source:** Your request.
+**AI offered:** One shared animation file used by both the page and the prototype, a small Node server with no dependencies, and `start.bat`, in `design-tools/`.
+**Evidence:** Not applicable, a working-method choice.
+**Alternatives dropped:** Animating the logo inside Figma.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser. No subagents.
+
+### D-046 | Phase: Explore | Tag: [AI→ME]
+**Decision:** In the animation page, every parameter runs from 0 to 1 like the main bar, the sequence time is its own field, and any number can be clicked and typed.
+**Source:** Your request, after using the first version (D-045).
+**AI offered:** Sliders in mixed units (logo units, multipliers) with read-only numbers, and duration listed among the settings.
+**Your change:** One 0 to 1 scale for all parameters, typed entry, separate sequence time.
+**Evidence:** No user evidence, a working-method choice. Your saved settings were converted, and the old and new versions gave identical positions at about 100 points.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser. No subagents.
+
+### D-047 | Phase: Explore | Tag: [ME]
+**Decision:** Keep myriad's own components separate from the MakeMyTrip components in Figma.
+**Source:** Your request.
+**AI offered:** A separate "myriad Components" page with the myriad logo, the AI and voice set, and the icons only myriad uses. Myra stays with MakeMyTrip, because it is MakeMyTrip's own assistant. Both sets share the same color, type and spacing foundations. You have not reviewed this yet, so it is not marked accepted.
+**Evidence:** Not applicable, a file organisation choice.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use` and `figma-generate-library` skills. No subagents.
+
+### D-048 | Phase: Research | Tag: [AI]
+**Decision:** Add one research section, a final persona from three conversations, and a section with copies of every persona version.
+**Source:** Your request.
+**AI offered:** Needs split into "heard from two or more people" and "one person or our inference"; scenario marked illustrative; R3 findings added. You have not reviewed this yet, so it is not marked accepted.
+**Evidence:** Three sets of call notes. Most new lines rest on R3 alone; "per person" cost is not in any note.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-049 | Phase: Research | Tag: [ME]
+**Decision:** Keep the scenario separate from the persona. Six friends instead of five; the Saturday friend is unwell and wants to drop out; the first need widened to a plan that fits budget, scheduling and opinions; "see who has missed a message" and the budget-leeway line in the goal removed.
+**Source:** Your own edits on the board.
+**AI offered:** Carried the edits into the final persona, fixed typos, and removed the "Heard from two or more people" subheading, since lines from one person or inference now sat under it.
+**Evidence:** Health is named by R3. The number of friends and the drop-out are invented scenario details.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-050 | Phase: Research | Tag: [AI]
+**Decision:** Add "crowded places eat the little time they have" to the persona's pains.
+**Source:** Your clarifications of R2's note.
+**AI offered:** The line; you accepted it.
+**Evidence:** R2's clarified note; R1 decides places by season.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-051 | Phase: Research | Tag: [ME]
+**Decision:** The persona's main cards hold only repeating patterns; single-conversation points move to Wants or Other behaviours; no 5% or 10% budget preference. The board is tidied, with older versions set apart.
+**Source:** Your request.
+**AI offered:** The sorting of each line and the board layout. You have not reviewed them yet, so they are not marked accepted.
+**Evidence:** Each line checked against the three sets of notes. "Dynamic crowds" and "current affairs" are your reading of R1's note on events (D-034), not something a participant said about AI.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-052 | Phase: Research | Tag: [AI→ME]
+**Decision:** The scenario tells how the trip is planned today, in full sentences, with the girls wanting one room and the boys another.
+**Source:** Your rewrite of the scenario, then your requests.
+**AI offered:** A review and a draft adding persona points (shared calendar, Booking.com, food and energy differences, no backup plan).
+**Your change:** You added the separate rooms and asked for complete sentences.
+**Evidence:** Persona patterns and single-interview points. The rooms, vegetarian, early starts, marathon and drop-out are invented.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-053 | Phase: Explore | Tag: [AI→ME]
+**Decision:** Add a problem statement and a six-stage journey map to the board. You fill in Doing, Feeling (assumed), Pain and Opportunity.
+**Source:** Your request.
+**AI offered:** The problem statement wording, the six stage names and a one-line "what happens" per stage. You have not reviewed these yet, so they are not marked accepted.
+**Your change:** The four rows are yours to write, not the AI's. You added to the problem statement that AI answers don't offer the local expertise people follow and trust (in the consolidated notes, only R1 mentions a local guide).
+**Evidence:** The scenario (D-052) and the persona's repeated pains.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-054 | Phase: Explore | Tag: [ME]
+**Decision:** Keep your journey map as it is and have a second version made beside it.
+**Source:** Your request, after filling in your own map.
+**AI offered:** "Journey map v2 (AI draft)": your points reframed, missed points added, a Touchpoints row and one "How might we" per stage. You have not reviewed it, so it is not marked accepted.
+**Evidence:** Your map, the scenario (D-052) and the persona. Feelings are assumed.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-055 | Phase: Explore | Tag: [ME]
+**Decision:** You completed the journey map; a tightened copy sits beside it in the same format, and the original is unchanged.
+**Source:** Your request.
+**AI offered:** Tighter wording; added points (₹10K against the ₹8K limit, the approval step, the marathon, who books the homestay and car); stage 4 renamed "Agreeing and approving"; payment question reworded. You have not reviewed the copy, so it is not marked accepted.
+**Evidence:** Your map, the scenario, the persona and the brief. Feelings are assumed.
+**Agent/tools:** Two Opus subagents (one edited the copy, one read-only gap check); Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-056 | Phase: Explore | Tag: [ME]
+**Decision:** Booking the stay is the business goal. Everything else supports it and delights the user (events, lesser-known spots, cafés), on the view that excitement drives bookings.
+**Source:** Your reasoning.
+**AI offered:** Tie each delight feature to a stay option (what is near it), so it helps the group choose. Not yet accepted.
+**Evidence:** Stays are MakeMyTrip's largest earner (see the revenue report). R1 raised events. That excitement raises bookings has no evidence yet.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-057 | Phase: Explore | Tag: [ME]
+**Decision:** Write a business plan for the agent and add it to the MakeMyTrip Analysis section of the board.
+**Source:** Your request.
+**AI offered:** "reports/MakeMyTrip travel agent business plan.md" and eight board cards marked company or assumption. The money figures, pilot and targets are AI assumptions that you have not reviewed.
+**Evidence:** MakeMyTrip releases and call transcripts, rival announcements; several outside figures come from search summaries and were not checked at source.
+**Agent/tools:** Deep-research skill with research and writer subagents; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; web search, Figma MCP.
+
+### D-058 | Phase: Explore | Tag: [ME]
+**Decision:** Explore two directions: (A) a common session room with a session chair; (B) one person plans and shares, others change some parts, the stay is locked, and the chair sees who opts into what.
+**Source:** Your ideas.
+**AI offered:** A review of your ideas, a comparison (with a third option, poll-only friends) and a recommendation: B, with a vote on stays before the stay locks. Not yet accepted by you.
+**Evidence:** Persona and scenario on the board. Effect on stay booking and prototype effort are AI judgement. No group discount is confirmed.
+**Agent/tools:** Opus subagent; Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app; Figma MCP.
+
+### D-059 | Phase: Build | Tag: [ME]
+**Decision:** Make a common interface, two basic prototypes (one per direction) and one final prototype. You work on the base elements first.
+**Source:** Your plan.
+**AI offered:** A list of shared and direction-only elements. Not yet accepted.
+**Evidence:** The brief asks for 2 to 3 explored directions.
+**Agent/tools:** Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code desktop app.
+
+### D-060 | Phase: Build | Tag: [AI]
+**Decision:** myriad starts from inside MakeMyTrip. It is not a standalone app.
+**Source:** You asked which it was, then told AI to build the home screen with the switch into myriad.
+**AI offered:** Entry on the MakeMyTrip home page, the logo switch into a full-screen myriad, and a hand-back to MakeMyTrip after approval. Friends open a shared link straight into myriad. You have only confirmed the entry and the switch.
+**Evidence:** The brief asks for the existing platform and its visual language. The logo animation (D-044) needs MakeMyTrip first. No user evidence.
+**Alternatives dropped:** A standalone app.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app.
+
+### D-061 | Phase: Build | Tag: [ME]
+**Decision:** Rebuild the MakeMyTrip home screen without working navigation, highlight myriad on it, advertise it, and make the click into myriad obvious. The logo switch plays on the way in.
+**Source:** Your request.
+**AI offered:** A coded page (`design-tools/prototype/`): a red ad above the search widget showing friends' conflicting messages beside one agreed plan, a highlighted myriad tab, and a simple first myriad screen. The ad's idea, wording and placement are AI's. You have not reviewed them yet, so they are not marked accepted.
+**Evidence:** The live home page at 1440 px (viewed only) and your Figma components. The ad's messages are AI-written, loosely based on the scenario (D-049, D-052), not quotes from participants. Not tested with users.
+**Not the same as the site:** The ad and the myriad tab are additions. The backdrop is a plain gradient, offer photos are replaced by product icons, the GST fare chip is left out and some small icons differ.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read), built-in browser (view the site, check the page); `figma-design-to-code`, `figma-use` and `no-ui-slop` skills. No subagents.
+
+### D-062 | Phase: Build | Tag: [AI→ME]
+**Decision:** The myriad ad is a white card that says only "Introducing myriad, your AI travel planner", with a "Plan a trip" button.
+**Source:** Your review of the first ad (D-061).
+**AI offered:** A red banner with the headline "Get everyone to agree on one trip", friends' conflicting messages, an agreed plan card, and a "Plan a group trip" button.
+**Your change:** White card, one line of text, a shorter button and nothing else. You add your own images, on the "Design Page" in Figma.
+**Evidence:** No user evidence. The highlighted myriad tab from D-061 stays; you have not commented on it.
+**Alternatives dropped:** The red banner and its messages.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (write) with the `figma-use` and `figma-generate-design` skills. No subagents.
+
+### D-063 | Phase: Build | Tag: [ME]
+**Decision:** The ad shows the myriad logo with its tagline, a stock photo of a plane wing at sunset, and the "Plan a trip" button with a blinking stroke so people notice it and click. This replaces the headline in D-062.
+**Source:** Your layout on the Design Page in Figma, and your request.
+**AI offered:** The stroke's look (red, about one blink every 1.2 seconds, steady on hover and for reduced motion), a slightly smaller logo so it clears the card's edge, and the photo running to the right edge. You have not reviewed these yet.
+**Evidence:** No user evidence that a blinking stroke gets more clicks. The photo's source and licence are not recorded.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read), built-in browser. No subagents.
+
+### D-064 | Phase: Build | Tag: [ME]
+**Decision:** As the landing page, it should be visually interesting: the ad card pops, and the photo is cut on a slant.
+**Source:** Your request, after D-063.
+**AI offered:** How it is done: a taller card with a pale halo and deep shadow, a rise on load, a lift on hover, and a red slash along the slanted photo edge. You have not reviewed these yet.
+**Evidence:** No user evidence. The brief asks for a distinctive experience and thoughtful micro-interactions.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser. No subagents.
+
+### D-065 | Phase: Build | Tag: [ME]
+**Decision:** Every design is made for both mobile (440 px) and desktop (1440 px).
+**Source:** Your request. Settles the open question on web or mobile and frame sizes.
+**AI offered:** Earlier, 390 px as the phone base. Not taken.
+**Evidence:** The brief allows web or mobile. No user evidence.
+**Alternatives dropped:** 390 px as the phone base; designing for one size only.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser (check at both widths).
+
+### D-066 | Phase: Build | Tag: [ME]
+**Decision:** In the ad, the plane photo is clipped to the rounded rectangle of the "my" tile in the MakeMyTrip logo. The text is "Introducing myriad / your AI trip planner", the logo is smaller, and "Plan a trip" has an arrow. Designs go into Figma first, then to the live site.
+**Source:** Your request, after seeing D-064.
+**AI offered:** Desktop (1440 px) and mobile (440 px) versions on the Design Page, corners at the tile's own proportion (22.5% of the height), a matching rounded card, and no tagline or red slash. You have not reviewed these yet.
+**Evidence:** MakeMyTrip pattern: the logo tile's shape. No user evidence.
+**Alternatives dropped:** The slanted photo with a red slash (D-064), and the tagline in the ad (D-063).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-067 | Phase: Build | Tag: [ME]
+**Decision:** The ad has a squarer card, "Myriad" in red on a larger first line, a smaller second line, and one wide "Plan a trip with Myriad now" button centred under the card.
+**Source:** Your own edits to the desktop frame in Figma, then your request to polish them there.
+**AI offered:** Polished copies at 1440 px and 440 px on a new row: the button in the active blue style, overlapping the card's bottom edge, with the arrow and blinking stroke kept; 16 px card corners; more space between the lines; a lowercase "your". You have not reviewed these yet.
+**Evidence:** MakeMyTrip pattern: the SEARCH button overlaps the bottom edge of its card. No user evidence.
+**Alternatives dropped:** The short "Plan a trip" button inside the card, and the very round card (both D-066).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills. No subagents.
+
+### D-068 | Phase: Build | Tag: [AI→ME]
+**Decision:** The polished ad goes live with your two changes: "Myriad" is underlined, and the button has no red ring or white gap, so nothing blinks.
+**Source:** Your edits to AI's polished desktop frame in Figma (D-067), then "push it, with the changes i made".
+**AI offered:** The polished frame, with the blinking stroke kept from D-063. AI copied your two changes to the mobile frame.
+**Evidence:** No user evidence.
+**Alternatives dropped:** The blinking red stroke (your request in D-063).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-069 | Phase: Build | Tag: [ME]
+**Decision:** The AI view opens with "Hi, I'm myriad" in bold and "Let's plan a trip together". The prompt bar uses standard AI states and takes image attachments only, with the design system's paperclip. Suggested prompts change in sequence. A small back arrow sits beside the logo, and the disclaimer says myriad is designed for the Group Coordinator persona.
+**Source:** Your request, with your two example suggestions (a trip to Chennai for 5 people, a stay in Goa).
+**AI offered:** Four states (idle, typing, image attached, thinking with Stop), no voice buttons, one tappable suggestion at a time under the bar, changing every 4 seconds, and a message when a file is not an image. You have not reviewed these yet.
+**Evidence:** D-014 set the Group Coordinator as the primary persona; no user evidence for this screen. The states come from the "Prompt bar" component in your Figma file.
+**Alternatives dropped:** "Who's going, and where?" as the opening line, the "Back to MakeMyTrip" text link, and voice, file and link attachments on this screen.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-070 | Phase: Build | Tag: [AI→ME]
+**Decision:** The changing suggestions appear inside the prompt bar as grey placeholder text.
+**Source:** Your correction, with a screenshot, after D-069.
+**AI offered:** A tappable suggestion button under the bar that filled it in.
+**Evidence:** No user evidence.
+**Alternatives dropped:** The suggestion button under the bar, and "Where to next?" as the placeholder.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-071 | Phase: Build | Tag: [ME]
+**Decision:** The prompt bar has a mic, and shows a "Talk with myriad" option before anything is typed.
+**Source:** Your request, after D-070. Reverses the "no voice" part of D-069.
+**AI offered:** The mic opens your "Listening" bar and turns speech into text; "Talk with myriad" opens your "Voice mode" panel with mute and close. Send replaces Talk once there is text or an image. On mobile the text sits above the buttons. Both are scripted and do not use the real microphone. You have not reviewed these yet.
+**Evidence:** No user evidence. The two voice designs come from your "myriad Components" page in Figma.
+**Alternatives dropped:** Talk as an icon with no words.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-072 | Phase: Build | Tag: [ME]
+**Decision:** The AI view drops the "Student design concept. Not affiliated with MakeMyTrip" line, and the prompt bar has more suggestions that keep changing.
+**Source:** Your request, after D-071.
+**AI offered:** Six more suggestions, a change every 3 seconds until something is typed, and keeping the "not affiliated" line on the MakeMyTrip home screen because the site is public. You have not reviewed these yet.
+**Evidence:** The vegetarian suggestion follows a weak signal in `RESEARCH_SYNTHESIS.md` (finding 10, mixed food needs in a group). The others have no user evidence.
+**Alternatives dropped:** Suggestions that stop when the bar is tapped (D-070).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-073 | Phase: Build | Tag: [AI→ME]
+**Decision:** The suggestions in the prompt bar are initial prompts only: things someone would say to start a trip.
+**Source:** Your request, after D-072. AI read "initial prompt suggestions" this way; you have not confirmed that reading.
+**AI offered:** In D-072, a mix that included mid-planning requests. AI replaced two of them and reworded three as first requests.
+**Evidence:** No user evidence.
+**Alternatives dropped:** "Find dates that work for all of us" and "Two of us join a day later, plan around it".
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-074 | Phase: Build | Tag: [ME]
+**Decision:** No working image upload. The paperclip only leads to "Add an image". The disclaimer says the AI follows a scripted story whatever is typed, and pressing Enter always starts it.
+**Source:** Your request, after D-073. You asked AI to tighten the disclaimer wording.
+**AI offered:** "Scripted demo: whatever you type, myriad plays the same story." Enter on an empty bar sends the grey suggestion showing in it. Choosing "Add an image" says it isn't part of this demo. You have not reviewed these yet.
+**Evidence:** The brief asks for a clickable prototype and allows scripted AI. No user evidence.
+**Alternatives dropped:** Real image attachments with thumbnails (D-069).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-075 | Phase: Build | Tag: [ME]
+**Decision:** Clicking into the prompt bar switches it from "Talk with myriad" to Send at once, before anything is typed.
+**Source:** Your request, after D-074. Changes D-071, where the switch happened on the first character.
+**AI offered:** Send on an empty bar sends the grey suggestion showing in it, the same as Enter. Leaving the bar empty brings "Talk with myriad" back. You have not reviewed these yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Switching only once something is typed (D-071).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-076 | Phase: Build | Tag: [ME]
+**Decision:** Myriad the mascot is the glow around the prompt bar. It pops out while thinking, the glow moves with it, and it hides inside the bar when done. It uses MakeMyTrip colors, the colors can be changed, and the blob and the face are two separate layers. It gets its own tab in the design tool.
+**Source:** Your request, with your Figma mascot page as the reference, then "essentially the blob and the face are two diff layers".
+**AI offered:** Reading "MakeMyTrip theme" as blue by default (`#53B2FE` to `#065AF3`), with red and your original purple as presets.
+**Evidence:** No user evidence. Faces and shape follow your mascot page.
+**Alternatives dropped:** The purple as the default color.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read only) with the `figma-design-to-code` skill, built-in browser. No subagents for this decision.
+
+### D-077 | Phase: Build | Tag: [AI→ME]
+**Decision:** Myriad has 22 states, including Listening and Speaking, with a quick toggle that turns the two voice states off.
+**Source:** You asked AI to plan the states and add fun ones, approved the list of 20, then answered "sure but i need a quick toggle to turn it off" to adding voice. AI read "it" as the voice states; you have not confirmed that reading.
+**AI offered:** 20 states without voice, wrongly saying voice had been removed from the bar. A fresh AI reviewer caught that D-071 had brought it back, and AI then proposed the two voice states. Four faces and the thinking pose come from your mascot page, and Dot run comes from the loaders on it. The other states, the sliders and the "Play full story" button are AI's. You have not reviewed the finished animations yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Leaving voice out.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read only) with the `figma-design-to-code` skill, built-in browser. One subagent (EGM implementation-readiness reviewer) reviewed the checklist and returned 10 findings, all fixed before building.
+
+### D-078 | Phase: Explore | Tag: [AI→ME]
+**Decision:** Go with direction B: Riya plans and shares, friends change some parts, the stay is locked. myriad's replies are adaptive UI (images and things to touch), not conventional text replies.
+**Source:** Your request, after comparing the directions in D-058. Settles which reading of adaptive UI (D-009): the reply changes form to suit the question.
+**AI offered:** B was AI's recommendation in D-058. Now also a 16-scene story on the board ("Direction B: the story, scene by scene"), covering each input, the reply, what can be touched, and both screen sizes. It includes a stay vote before the lock and private budget limits, both AI suggestions. You are going to edit it, so none of it is marked accepted.
+**Your change:** Replies must be visual and adaptive, not text.
+**Evidence:** Finding 3 (text-heavy output is a barrier), finding 4 (losing your place), the persona and the scenario. Names, cities, dates, prices and guest quotes are invented. Not tested with users.
+**Alternatives dropped:** Direction A (common session room) and C (poll-only friends) as the main direction.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and board write) with the `figma-use-figjam` skill. No subagents.
+
+### D-079 | Phase: Explore | Tag: [AI→ME]
+**Decision:** Riya starts unsure. The demo opens with a loose request: a beach picture, a weekend, roughly ₹8K.
+**Source:** Your review of the first story draft (D-078).
+**AI offered:** In D-078, an opening line that already named the place, wedding date, group, budgets and rooms. For the revision: ideas that start blurred and sharpen as she decides, a new "Which beach?" scene with picture pairs, "not sure" as an answer, pencilled dates, and the vote as the way out when she can't pick. The story is now 17 scenes. You have not reviewed these yet.
+**Your change:** She was far too sure of what she wants. She needs to be confused.
+**Evidence:** Your journey map notes she is confused about preferences in stage 1 (feelings assumed). The scenario's chat fills with reels and nothing gets decided. Finding 5 (constraints are hard to state). The picture pairs and blurred pieces have no user evidence.
+**Alternatives dropped:** The fully formed opening request.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and board write) with the `figma-use-figjam` skill. No subagents.
+
+### D-080 | Phase: Build | Tag: [ME]
+**Decision:** Myriad never disturbs someone who is writing. Peeking and Image gulp are removed. On the first screen it waves on the left of "Hi, I’m myriad", then goes into the prompt bar. Clicking it while it thinks makes it shake and bobble. Passive animations are separate from working ones and only play when the prompt bar is not being used.
+**Source:** Your request after trying the mascot tool.
+**AI offered:** The two removed states were AI's (D-077). AI chose how to build this: four passive acts (Stroll, Holiday snaps, Takeoff, Beach break), a 6 second wait before they start, an "Idle fun" switch, and the greeting moving up so it is not covered. You have not reviewed these yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Peeking while typing, Image gulp.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use`, `figma-generate-library`, `figma-generate-design` and `figma-design-to-code` skills, built-in browser and headless Edge for checks. No subagents.
+
+### D-081 | Phase: Build | Tag: [ME]
+**Decision:** While Myriad works, the screen shows a thinking line and a history of finished steps, like other AI tools, with each line paired to a mascot state. The states are in Figma.
+**Source:** Your request: "pair it with thinking and working quote every AI has which show the chain of thought or history of task".
+**AI offered:** The wording of every line, the six steps and their order, the history folding to "Worked for 21s" when done, and the request bubble above it. In Figma: a Myriad mascot component (24 states plus Shake), a Task history component built from your Progress step, and four screens at 1440 and 440 px. You have not reviewed these yet.
+**Evidence:** No user evidence for the lines. The steps are scripted: nothing is really searched or checked, and the screen's demo note says so only in general terms.
+**Alternatives dropped:** Ending with a made-up text reply, because replies are going to be visual (D-078) and are not designed yet.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use`, `figma-generate-library`, `figma-generate-design` and `figma-design-to-code` skills, built-in browser and headless Edge for checks. No subagents.
+
+### D-082 | Phase: Build | Tag: [AI→ME]
+**Decision:** Myriad's hi is centred on the two greeting lines. Nothing animates or glows before the hi. When someone interrupts, Myriad sinks cleanly into the bar.
+**Source:** Your review of the first version (D-080).
+**AI offered:** In D-080, a hi that sat too low, a glow that was on from the start, and an interruption that jumped up before diving in. For this version AI chose to keep the glow off until Myriad lands in the bar, so the glow arrives with it. You have not reviewed this version yet.
+**Your change:** Centre it, make interruptions sink cleanly, and hold every animation until the hi.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Reusing the "Dive in" jump for interruptions.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills, headless Edge for checks. No subagents.
+
+### D-083 | Phase: Build | Tag: [ME]
+**Decision:** The eye color can be changed on its own in the design tool, with MakeMyTrip red and other options.
+**Source:** Your request.
+**AI offered:** The other quick choices (navy, yellow), white staying the default, and the mouth and brow keeping a separate color.
+**Evidence:** No user evidence. Red eyes are hard to see on the blue body, and disappear on the red body.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills, headless Edge for checks. No subagents.
+
+### D-084 | Phase: Build | Tag: [ME]
+**Decision:** Snake and ping pong play only when thinking takes too long or the task is big. Normal requests never show them.
+**Source:** Your request.
+**AI offered:** What counts as long or big: a step over 6 seconds, 8 or more people, or a request over 140 characters. Snake plays first, then ping pong, 7 seconds each. Also the ping pong drawing (Myriad is the ball) and the lines "Still on it, there's a lot to check" and "Taking a little longer than usual". You have not reviewed these yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Snake as the normal "Putting the plan together" step.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-library` skills, headless Edge for checks. No subagents.
+
+### D-085 | Phase: Build | Tag: [ME]
+**Decision:** The adaptive UI gets a grid system. You section off the AI interface yourself, on its own Figma page, and Myriad's clearance is marked on it.
+**Source:** Your request.
+**AI offered:** The "Grid system" page, using the finished-work screen with its history folded, at 1440 and 440 px. The clearance size: 208 px above the prompt bar across its full width, and a 156 x 152 px box for the body. You have not reviewed these yet.
+**Evidence:** No user evidence. The clearance was calculated from the mascot's animation code at its saved settings, not measured on a real phone. Confetti goes past it.
+**Alternatives dropped:** None. AI did not propose a grid.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills. No subagents.
+
+### D-086 | Phase: Build | Tag: [ME]
+**Decision:** The waiting games are played by the user and gamified.
+**Source:** Your request, after D-084 made them play by themselves.
+**AI offered:** How it works: the games play by themselves until someone takes over, keys, mouse and swipes all work, a best score is saved, speed rises with the score, and a "Switch game" button. If the plan is ready mid-round, a "See plan" button appears instead of cutting the round off. You have not reviewed these yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Games that only play by themselves (D-084).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills, headless Edge for checks. No subagents.
+
+### D-087 | Phase: Build | Tag: [AI→ME]
+**Decision:** Both games are played on a 10 by 10 grid that Myriad's blob splits into. Myriad is not the ping pong ball.
+**Source:** Your feedback on the first version of ping pong.
+**AI offered:** In D-084, Myriad as the ball with a face, on a wide court. For this version AI chose dots for the grid and a plain red dot for the ball and the snake's food.
+**Your change:** A 10 by 10 grid, the blob splits into it, and no mascot as the ball.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Myriad as the ball. A snake with eyes on a 14 by 6 grid.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills, headless Edge for checks. No subagents.
+
+### D-088 | Phase: Build | Tag: [ME]
+**Decision:** The myriad screen gets a very light, passive, MakeMyTrip-themed background animation, with one effect while Myriad thinks and another while it does not. It is tuned with sliders and colors in the design tool.
+**Source:** Your request, with a blurred gradient mesh image (sky blue and lilac) as reference.
+**AI offered:** The details in D-089.
+**Evidence:** No user evidence.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM Lite workflow (`egm:egm` skill) with one `egm:egm-implementation-readiness` subagent, which reviewed the plan and returned 10 findings, all accepted. Built-in browser and headless Edge for checks.
+
+### D-089 | Phase: Build | Tag: [AI]
+**Decision:** Three soft lights (sky blue, dark blue, a hint of red) drift near the edges while idle, and gather and circle the prompt bar while Myriad thinks. Nothing shows until the hi is over (D-082). The controls sit in the Myriad tab, and how strong the light can get is capped so small grey text stays readable.
+**Source:** AI's plan and checklist, which you approved with "checklist", "goldfish" and "exec". You have not reviewed the finished look or the default values yet.
+**AI offered:** As decided. While building, AI changed three starting values from the approved plan: lights are half of the window's longer side instead of 60% of its width (smaller at 1440 px, about the full width at 440 px), dark blue is fainter than sky blue, and the change between effects takes 2 seconds instead of about 1.
+**Evidence:** No user evidence. Contrast was calculated and measured on the page: at least 4.5:1 for the small grey text in the default colors. Not tried on a real phone.
+**Alternatives dropped:** Purple from the reference image (not a MakeMyTrip color), a separate Background tab, a menu of effects, live blur (heavy on phones).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM Lite workflow (`egm:egm` skill) with one `egm:egm-implementation-readiness` subagent, which reviewed the plan and returned 10 findings, all accepted. Built-in browser and headless Edge for checks.
+
+### D-090 | Phase: Build | Tag: [AI→ME]
+**Decision:** The background has its own tab in the design tool, next to Logo transition and Myriad.
+**Source:** Your request after trying the background controls (D-089).
+**AI offered:** In D-089, a "Background" group inside the Myriad tab. For this version AI chose to share one preview and one settings file between the two tabs, and to make "Reset to defaults" reset only the tab on screen.
+**Your change:** Put it in another tab.
+**Evidence:** No user evidence.
+**Alternatives dropped:** The group inside the Myriad tab.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; headless Edge for checks. No subagents.
+
+### D-091 | Phase: Build | Tag: [ME]
+**Decision:** The adaptive plan view has five zones: trip summary on top, extras or a day-by-day scroll on the left, plan cards in the middle, actions on the right, and the prompt bar. Cards follow Pinterest: fixed width, free height, 6 columns on desktop and 3 or 4 on mobile. Each card can be regenerated or reconsidered alone, the cards scroll, and Myriad stays hidden.
+**Source:** Your sketch and notes on the "Grid system" page in Figma, with Pinterest and MakeMyTrip's day-plan page as references.
+**AI offered:** Nothing before the sketch except the page and Myriad's clearance (D-085).
+**Evidence:** The content comes from MakeMyTrip's own day-plan page. No user evidence for the layout.
+**Alternatives dropped:** None by you. You left 3 or 4 mobile columns open.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills. No subagents.
+
+### D-092 | Phase: Build | Tag: [AI]
+**Decision:** On mobile, Book stays visible above the prompt bar. The other actions go in a menu.
+**Source:** AI's question after reading your sketch. You answered "Keep Book visible".
+**AI offered:** Keeping Book out of the menu, because booking the stay is the business goal (D-056). Your sketch had all the actions in a collapsible hamburger menu.
+**Evidence:** D-056. No user evidence.
+**Alternatives dropped:** Every action inside the menu.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills. No subagents.
+
+### D-093 | Phase: Build | Tag: [AI→ME]
+**Decision:** The stay is fixed in the plan view. Friends are not in the main view. They opt in or change things using the same AI.
+**Source:** Your correction to AI's plan.
+**AI offered:** Votes on the stay card, a warning at Book while votes were open, and a question about who the lock applies to.
+**Your change:** No stay vote and no friends in this view.
+**Evidence:** Follows direction B (D-078). No user evidence.
+**Alternatives dropped:** Voting on the stay in this view. AI then turned your "voting results" into "Who's in", with a friend's change shown as a request Riya accepts or declines. You have not reviewed that.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills. No subagents.
+
+### D-094 | Phase: Build | Tag: [AI]
+**Decision:** The grid is measured and drawn in Figma: 6 columns of 136 px and 4 columns of 90 px, 16 px gaps, small cards 2 columns wide and large cards 4, with 9 layout rules.
+**Source:** Your request to formulate your ideas properly, then "exec" on the plan.
+**AI offered:** 4 mobile columns, because 3 cannot make two equal cards. One block per day, because Pinterest layouts mix up the order. A 91 px summary instead of the 204 px you drew. Days and extras both in the left panel, where you had one or the other. The prompt bar centred under the cards. All sample content is AI's. You have approved the plan but not reviewed the frames yet.
+**Evidence:** Positions, columns, overlaps, text size, the height of the new card and action buttons, and long names were checked in Figma at both sizes. No user evidence, and not tried on a phone.
+**Alternatives dropped:** 3 mobile columns, one Pinterest wall for the whole trip, MakeMyTrip's "Remove" and "Add activity" on the cards.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills. One subagent (EGM implementation-readiness reviewer) reviewed the plan and returned 12 findings: 11 were accepted, one contested.
+
+### D-095 | Phase: Build | Tag: [AI]
+**Decision:** All eight findings from the review of the plan view are dealt with, two of them partly.
+**Source:** Your "review", then "Fix all eight".
+**AI offered:** "Each" on the mobile budget; flight arrival times; "Ask myriad to change the plan" instead of "change anything"; the finished transfer in the desktop full-length view; a corrected D-091, which had credited you with AI's idea of combining days and extras; fuller rules in the note; a darker blue for the outline button labels on these screens (5.6:1 instead of 3.4:1). Partly: the 40 px controls from earlier screens stay as a known gap, and Book keeps MakeMyTrip's button style with its low contrast as an accepted risk.
+**Evidence:** The two outline label contrasts were calculated and the other fixes re-checked in Figma. No user evidence.
+**Alternatives dropped:** Changing the shared button and the 40 px controls here, because other screens use them too.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill, Figma MCP with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills. One general-purpose subagent reviewed the build (read-only) and returned 2 defects, 5 smaller issues and 1 nit.
+
+### D-096 | Phase: Build | Tag: [ME]
+**Decision:** The hosted prototype gets the plan view, everything other sessions had finished but not published, and a simple sample story.
+**Source:** Your request.
+**AI offered:** Published from other sessions: Myriad, the thinking steps, the two games and the background light (D-076 to D-090). You had not reviewed all of those before they went live.
+**Evidence:** The whole story was clicked through in headless Edge at 1440, 440, 1100 and 360 px, then at 1440 and 440 px on the live site. No user evidence, and not tried on a real phone.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read only), built-in browser and headless Edge for checks. No subagents.
+
+### D-097 | Phase: Build | Tag: [AI]
+**Decision:** The sample story: ask for a Goa weekend, watch Myriad work, get the plan, accept Kabir's request to change dinner, then approve the stay.
+**Source:** Your "simple sample story". The details are AI's and you have not reviewed them.
+**AI offered:** The Goa plan from the grid screens (D-094). A second made-up option for each card, with every mix inside the ₹8,000 budget. A changed card says "Asking the group again". The prompt bar changes the selected card and refuses to change the stay. Two parts had no design and were built simply: the open mobile menu, and the approval window after Book, which says nothing is booked or paid for. Every suggestion in the empty prompt bar now fits the Goa plan, replacing Chennai, Kerala and others. The note at the bottom also says names, prices and reviews are made up.
+**Evidence:** No user evidence.
+**Alternatives dropped:** The unsure opening from the 17-scene story (D-079), because you asked for a simple one. It is still the plan for the full story.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read only), built-in browser and headless Edge for checks. No subagents.
+
+### D-098 | Phase: Build | Tag: [AI→ME]
+**Decision:** The background light is easy to see, and starts as Myriad says hi.
+**Source:** You looked at the live site and said the background animation was not present.
+**AI offered:** In D-089, a light that waited until the hi was over and peaked at about 10% strength with the saved settings. It was running, but too faint and too late to notice.
+**Your change:** It has to be noticeable. AI chose how: start with the hi, and raise the strongest setting (now about 23% idle and 20% thinking with the same saved slider values). Small grey text and the green counts were made darker so they stay readable. You have not reviewed the new strength yet.
+**Evidence:** Your own look at the live site. Contrast calculated: small grey text at least 5.95:1 at the strongest setting. Checked in headless Edge at 1440 and 440 px, not on a real phone.
+**Alternatives dropped:** Moving your saved sliders to the maximum, which would still have been faint.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; headless Edge for checks. No subagents.
+
+### D-099 | Phase: Build | Tag: [ME]
+**Decision:** Scene 1 is now: Riya's photo goes to the top, myriad thinks, three beaches come with ratings, one has a recommendation bubble, each opens an Amazon-style listing with two or three photos, nearby attractions sit on the left, and a hint sits above the prompt bar.
+**Source:** Your edited row in the Execute Section of the FigJam board.
+**AI offered:** The earlier version, with blurred pieces and circles to tap (D-078, D-079).
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** Blurred pieces, and choosing between pairs of pictures.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read). No subagents.
+
+### D-100 | Phase: Build | Tag: [AI]
+**Decision:** Scene 1 is split into four steps, and the place is chosen in scene 1 instead of scene 2. The beaches are Chennai and Pondicherry (the pick, "The only one under ₹8,000"), Gokarna and Goa. The hint reads "Open the one that feels right. We'll plan the trip around it."
+**Source:** Your request to "optimize it or accept". **Not reviewed by you yet.**
+**AI offered:** A tightened copy under your row, which is unchanged. The last three columns still described the blurred pieces. Each listing also shows a caution, what travellers disliked, and what the lowest price covers. Chennai's costs come from the story's price table; Gokarna's and Goa's breakdowns, all ratings and all reviews are made up.
+**Evidence:** No user evidence. Place facts (attractions, drive times) are from the model's own knowledge and were not checked against a source.
+**Alternatives dropped:** None shown.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-use-figjam`, `figma-generate-design` skills. No subagents.
+
+### D-101 | Phase: Build | Tag: [ME]
+**Decision:** New UI is made on the Design Page first and moves to the components page only once finalized. Existing components are reused before anything new is made.
+**Source:** Your request.
+**AI offered:** 12 screens (6 at 1440 px, 6 at 440 px) with one new component, "Place listing", waiting for your approval. The bubble reuses Myra bubble, the hint reuses Myra suggestion, and the cards reuse Plan card. 10 stock photos are requested in numbered boxes on the Grid system page.
+**Evidence:** Checked in Figma at both widths. Not built in the hosted prototype.
+**Alternatives dropped:** New components for the bubble, the hint and the place card.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design` skills. No subagents.
+
+### D-102 | Phase: Build | Tag: [AI→ME]
+**Decision:** The recommended beach carries a plain "Recommended" tag. The stock photo request sits on the Stock images page.
+**Source:** Your review of the Scene 1 screens.
+**AI offered:** A bubble saying "My pick for the six of you. The only one under ₹8,000" (D-100), and the photo request on the Grid system page (D-101).
+**Your change:** Just a Recommended tag, without the budget line. Stock pictures go in the stock picture place, which AI took to mean the Stock images page. This replaces the bubble in D-099 and D-100.
+**Evidence:** No user evidence.
+**Alternatives dropped:** The recommendation bubble.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-use-figjam`, `figma-generate-design` skills. No subagents.
+
+### D-103 | Phase: Build | Tag: [ME]
+**Decision:** The 10 photos for Scene 1 are chosen and placed by you.
+**Source:** Your photos in the numbered boxes on the Stock images page.
+**AI offered:** The list of places to find (D-101), how each photo is cropped, and one changed line: "Sand, palms and calm water" became "Open sand and calm water", because Riya's beach photo has no palms.
+**Evidence:** Crops checked in Figma at 1440 and 440 px. AI doubts that photos 4, 7 and 9 show Elliot's Beach, Gokarna and Goa. Where the photos were taken and their licences were not checked.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design` skills. No subagents.
+
+### D-104 | Phase: Build | Tag: [ME]
+**Decision:** The top strip shows a people icon with "6 adults", and its dividing line runs the full width on the thinking screen.
+**Source:** Your review of the Thinking screen at 1440 px.
+**AI offered:** "6 people" without an icon, and a line that stopped at the right panel's edge even though that screen has no panel. On screens with the panel, the line still ends at the panel.
+**Evidence:** No user evidence. Checked in Figma and in the prototype at 1440 and 440 px.
+**Alternatives dropped:** None shown. On mobile the folded strip has the words without the icon.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design` skills. No subagents.
+
+### D-105 | Phase: Build | Tag: [ME]
+**Decision:** Scene 1 goes into the hosted prototype.
+**Source:** "push it to web".
+**AI offered:** Request with photo, thinking, three beaches and a page for each place, with your photos.
+**Evidence:** Clicked through locally at 1440 and 440 px, layout also looked at at 1100 and 360 px, then on the live site at 1440 and 440 px. No user evidence, and not tried on a real phone. Photo licences and place facts were not checked.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP, built-in browser. No subagents.
+
+### D-106 | Phase: Build | Tag: [AI]
+**Decision:** Details the Figma screens did not settle. "Plan this trip" opens the older Goa sample plan for 5 people from any of the three places, with a message saying so. "Add an image" attaches a sample beach photo, and a request sent without one gets it too, with a note. "Show three others" says the demo has only three. Typing a place name opens it.
+**Source:** Needed to make the story clickable. You have not reviewed these yet.
+**AI offered:** As above. This replaces the "no image upload" part of D-074; there is still no real upload.
+**Evidence:** No evidence yet.
+**Alternatives dropped:** Ending the story at the place page, which would have removed the approval step from the live demo.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app. No subagents.
+
+
+### D-107 | Phase: Build | Tag: [AI→ME]
+**Decision:** Scene 2 runs as: can't pick, share a poll, three friends vote, her own vote on picture pairs, pick start and end dates, place and dates set.
+**Source:** Your Scene 2 row in the FigJam: the typed line, the poll, three votes, her voting screen between pairs of pictures, Chennai and Pondicherry, and a pop-up calendar.
+**AI offered:** The words, a tie rule (Chennai and Pondicherry, because it fits ₹8,000), "Not sure" as an answer, that she sends the poll herself and friends need no account, and 5 to 7 February. You have not reviewed these additions yet.
+**Evidence:** Clicked through at 1440 and 440 px, locally and on the live site. No user evidence. Names, votes and prices are made up.
+**Alternatives dropped:** New stock photos. The picture pairs reuse photos 3, 5 and 8, and friends show as initials.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design`, `figma-use-figjam` skills, built-in browser. No subagents.
+
+### D-108 | Phase: Build | Tag: [ME]
+**Decision:** The site shows one scripted story. Anything typed or spoken runs the scripted line of that scene, arrows or a swipe step through the scenes, and "Faster" shortens thinking and waiting. The older Goa plan is removed.
+**Source:** Your review of the live site: "always perform the same prompt", "arrows to move in a scripted scene", "remove any other scene".
+**AI offered:** Ten steps, the left and right keys, and a quarter of the normal wait. This replaces the Goa handover, "Show three others" and typing a place name in D-106, and takes the two waiting games and the stay approval out of the prototype.
+**Evidence:** All ten scenes stepped both ways at 1440 and 440 px, layout also checked at 1100 and 360 px, then on the live site. Swipes were simulated, not tried on a real phone.
+**Alternatives dropped:** Free typing with different answers.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser, Figma MCP. No subagents.
+
+### D-109 | Phase: Build | Tag: [ME]
+**Decision:** The scene arrows and the disclaimer stay small: one line on desktop, two thin lines on phones.
+**Source:** "keep the bottom disclaimer and story steps small".
+**AI offered:** A first version about 85 px high. It is now 36 px on desktop and 48 px on phones, with tap areas kept at 44 px.
+**Evidence:** Measured in the browser. No user evidence.
+**Alternatives dropped:** The larger version.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser, Figma MCP. No subagents.
+
+### D-110 | Phase: Build | Tag: [AI]
+**Decision:** Place listing, Face (a friend's initials) and Scene arrows are final and sit in myriad Components.
+**Source:** "Move them", after AI asked whether the three new pieces should move.
+**AI offered:** The three components, built for Scenes 1 and 2 because nothing in the file covered them.
+**Evidence:** All 74 uses on the Design Page still link to them after the move. No user evidence.
+**Alternatives dropped:** Leaving them on the Design Page for more review.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design` skills. No subagents.
+
+### D-111 | Phase: Build | Tag: [ME]
+**Decision:** All remaining scenes are written first, with edge cases, reviewed once by you on the board, and only then built.
+**Source:** "write all subsequent exec sections", "make sure there are edge cases", "ill review it and then it will just be execute".
+**AI offered:** Scenes 3 to 9 in 20 steps, shortened from 14 scenes of the Direction B story (D-079), plus edge case tables for scenes 1 to 9 (9 with their own screen, the rest as written rules) and five open questions. This copy is an AI draft that you have not reviewed, so it is not marked accepted.
+**Evidence:** Both edge cases in the brief are covered: nothing fits the budget (scene 4) and plans change mid-booking (scene 8). Silent friends, packed plans and checking reviews come from the persona and the sessions. Private budgets are an AI suggestion with no user evidence.
+**Alternatives dropped:** Writing and building one scene at a time.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-use-figjam` skills. No subagents.
+
+### D-112 | Phase: Build | Tag: [AI→ME]
+**Decision:** Scene 3 is about getting to know the group: myriad opens with a veg and non-veg counter in a two-column pop-up, then rooms by girls and boys, then the lower limit of ₹6,000, answered with a budget slider and a rough split. Wishes such as the resort wait for scene 4.
+**Source:** Your review of the first draft of scenes 3 to 9.
+**AI offered:** A first draft where Riya typed everyone's limits, food and wishes in one go and got six friend cards. Your changes replace it. AI added: gender is asked and never guessed from a name, "Rather not say", and the five slider stops with made-up splits.
+**Evidence:** Tight budgets and different food needs come from the persona. No user evidence for the pop-up or the ₹6,000 limit.
+**Alternatives dropped:** The six friend cards with "maybe" notes.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-use-figjam` skills. No subagents.
+
+### D-113 | Phase: Build | Tag: [AI→ME]
+**Decision:** Votes and "no" answers from the group are anonymous, and nobody signs in.
+**Source:** Your review: "keeping voting or nay action from the group anonymous i dont want any sign in".
+**AI offered:** Named faces on votes and a private budget switch. Both are replaced by counts. AI added: friends tap their own name only to see their flight, total cost, or to drop out.
+**Evidence:** No user evidence yet. The live site and the Scene 2 screens still show names until they are rebuilt.
+**Alternatives dropped:** Showing who voted for what, a nudge to one named friend, private budget limits as an option.
+**Agent/tools:** Same as D-112.
+
+### D-114 | Phase: Build | Tag: [AI→ME]
+**Decision:** The story gains: matching flights from six cities with the closest option for the one that can't match, a total cost per person, food with green and red marks, new ideas when an activity is too physical, time apart with four people opted in, a backup and the marathon, and someone leaving early.
+**Source:** Your review of the first draft. Scene 4 is kept ("scene four is good").
+**AI offered:** 26 steps in scenes 3 to 10, with 14 edge cases that get their own screen. The wording, times and prices are an AI draft that you have not reviewed.
+**Evidence:** "Packed plans get half done" and friends in different cities come from the persona and scenario. Flight details are made up.
+**Alternatives dropped:** The full or slow Saturday, and Arjun's dinner suggestion.
+**Agent/tools:** Same as D-112.
+
+### D-115 | Phase: Build | Tag: [ME]
+**Decision:** Riya asks "can u reduce the budget in any way", myriad suggests a rental car instead of a driver, she accepts, and everyone's total drops. Shared budgets say "excluding flights" where it matters.
+**Source:** Your message after the second draft of scenes 3 to 10.
+**AI offered:** Its place in the story (step 6d, right after each person sees their total), the made-up saving (₹7,500 to ₹7,100 each), new prices in scenes 7 to 10, and three edge cases: nobody can drive, asking for even less, a deposit. This wording is an AI draft that you have not reviewed.
+**Evidence:** Cost is the main problem for the persona. No user evidence for the car swap.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-use-figjam` skills. No subagents.
+
+### D-116 | Phase: Build | Tag: [ME]
+**Decision:** Activities are planned by how far they are from the stay and how long the trip takes at the worst crowds. When the stay changes, the activities change with it.
+**Source:** Your two messages: "activities should be planned based on how far away they are from the stay..." and "when stay changes from resort to homestay activities need to change according to stay location" (spelling tidied).
+**AI offered:** The display: a normal time, a "when packed" time and a five-person crowd meter. Also the places, distances and times for each beach and stay. These are AI estimates, not checked against a map.
+**Evidence:** No user evidence yet. Checked on the live site: homestay, hotel and resort each show their own list.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design`, `figma-use-figjam` skills; built-in browser. No subagents.
+
+### D-117 | Phase: Build | Tag: [ME]
+**Decision:** The left column holds MakeMyTrip and Reddit reviews with their source, and stars and icons replace words where possible.
+**Source:** Same message as D-116.
+**AI offered:** All review text, dates and star scores. They are made up and labelled "Sample reviews", and nothing was taken from either site. New Figma components: Crowd meter, Star rating, Nearby place, Review, and a "What if?" option on the scene arrows.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** The old "Nearby attractions" list without distances or sources.
+**Agent/tools:** Same as D-116.
+
+### D-118 | Phase: Build | Tag: [AI]
+**Decision:** Edge cases sit behind a "What if?" button on the scene they belong to, so the main story stays 22 straight steps. (Later replaced by D-123.)
+**Source:** Your request to "make sure there are edge cases" and to build up to scene 5.
+**AI offered:** Five of them in scenes 3 to 5: staying at ₹6,000, one person finds it too much, the connection drops, nothing fits, two people like none of the stays. You have not reviewed these screens yet.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** Edge cases as steps in the main story.
+**Agent/tools:** Same as D-116.
+
+### D-119 | Phase: Build | Tag: [AI→ME]
+**Decision:** The nine stay photos for scenes 3 to 5 are collected from the web in high quality instead of supplied by you.
+**Source:** Your message: "see if u can collect images as well make sure its high quality images and add them to figma".
+**AI offered:** First, a list of photos for you to find. You asked AI to collect them. AI picked nine CC0 photos from the WordPress Photo Directory, 3200 to 5779 px wide at source. A planned street photo became a garden photo because no fitting street photo turned up.
+**Evidence:** Source links are on the Stock images page. The photos stand in for Chennai and were not all taken there.
+**Alternatives dropped:** Openverse and Wikimedia Commons, both too busy to search at the time.
+**Agent/tools:** Same as D-116, plus the WordPress Photo Directory's public search.
+
+### D-120 | Phase: Build | Tag: [ME]
+**Decision:** The left column is split into cards, so each place and each review reads as its own element.
+**Source:** Your message on the "One beach up close" screenshot: "improve card grouping so it feels like different elements on the left" (spelling tidied).
+**AI offered:** The card style, plus icons on the two headings.
+**Evidence:** No user evidence yet. Checked at 1440 and 440.
+**Alternatives dropped:** The plain list with thin lines.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design`, `figma-use-figjam` skills; built-in browser. No subagents.
+
+### D-121 | Phase: Build | Tag: [ME]
+**Decision:** Riya changes the food to 4 non-veg and 1 veg partway through. Whatever anyone taps, the demo goes back to the story.
+**Source:** Same message as D-120.
+**AI offered:** 4 plus 1 is five people, so AI marked the sixth as "still open". It later turns out to be Dev, who drops out. AI also added a short note that says "This demo follows Riya's story" when another choice is tapped.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Same as D-120.
+
+### D-122 | Phase: Build | Tag: [ME]
+**Decision:** After the first homestay Riya asks for one with a beach. Sharing and voting are shown as options, but she decides alone.
+**Source:** Same message as D-120.
+**AI offered:** The details of the second homestay: the same ₹7,500, on the sand, further from the city. The photo (number 20, CC0, WordPress Photo Directory) was picked by AI and shows Malvan, not Chennai.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** The three steps where the group votes on the stay. They are kept in Figma under "Explored, not used".
+**Agent/tools:** Same as D-120, plus the WordPress Photo Directory's public search.
+
+### D-123 | Phase: Build | Tag: [ME]
+**Decision:** The "What if?" button is gone. Edge cases are ordinary steps in the main story. This replaces D-118.
+**Source:** Your message: "see if what if can be integrated into the main scene sequence, I don't want to click what ifs, it's too confusing" (spelling tidied).
+**AI offered:** See D-124 for which ones went in.
+**Evidence:** Your own reaction to the live site. No outside user evidence.
+**Alternatives dropped:** Edge cases behind a button (D-118, proposed by AI).
+**Agent/tools:** Same as D-120.
+
+### D-124 | Phase: Build | Tag: [AI]
+**Decision:** Eight edge cases became story steps: a request that says too little, staying at ₹6,000, one person who finds it too much, a lost connection, a friend who isn't happy with the stay, a sold-out flight, rain, and Meera leaving early.
+**Source:** Follows from D-123. AI chose which ones. You have not reviewed the choice yet.
+**AI offered:** Left out, with the reason on the FigJam board: nothing fits, nobody drives, the marathon runs late, a swap that costs too much, the stay changes after the days are planned, a price change, no fix under ₹8,000, and a different price on the hotel page. Most would contradict the story's own numbers.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** Putting every edge case in the story.
+**Agent/tools:** Same as D-120.
+
+### D-125 | Phase: Build | Tag: [AI→ME]
+**Decision:** All ten scenes are built, 46 steps from the first question to the booking page.
+**Source:** Your message: "execute all". The script for scenes 6 to 10 was drafted by AI and changed with your notes.
+**AI offered:** Flight numbers, fares, times, restaurants, activities and ratings. All are made up. AI also skipped two things in the script: a map, and "show others" for activities.
+**Evidence:** No user evidence yet. Prices are checked by an automatic test, and every step was checked at 1440, 440 and 360 px in an emulated browser, not on a real phone.
+**Alternatives dropped:** None.
+**Agent/tools:** Same as D-120.
+
+### D-126 | Phase: Build | Tag: [ME]
+**Decision:** A chat history shows each main request and its main takeaway as a card.
+**Source:** Same message as D-123.
+**AI offered:** The layout: a History button in the trip strip, a drawer on desktop and a sheet on phones, cards grouped by part of the trip, and a tap that goes back to that step.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Same as D-120.
+
+### D-127 | Phase: Build | Tag: [ME]
+**Decision:** A last cost step (9.4) shows what each of the five friends pays in the end, with their own flights.
+**Source:** Your message: "show final individual budget screens with flights for each".
+**AI offered:** The place in the story (after Meera leaves early, before the message to everyone) and the layout: five names with totals, then the picked person's costs and both flights. All fares and flight numbers are made up.
+**Evidence:** No user evidence yet. The totals, ₹13,500 to ₹16,300, are checked by an automatic test.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design`, `figma-use-figjam` skills; built-in browser. No subagents.
+
+### D-128 | Phase: Build | Tag: [ME]
+**Decision:** Steps are numbered inside their scene, from 1.1 to 10.2, instead of "4 of 46".
+**Source:** Your message: "scene wise separation, not like [this], 1.1 to 9.5, something like that" (spelling tidied).
+**AI offered:** The step name is now also a list, grouped by scene, that jumps to any step. The chat history uses the same numbers.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** One count across the whole story.
+**Agent/tools:** Same as D-127.
+
+### D-129 | Phase: Build | Tag: [ME]
+**Decision:** Reviewers get a shorter route next to the full story.
+**Source:** Your message: "a shorter route for reviewers to view".
+**AI offered:** Which 16 of the 47 steps are in it, and that it starts inside myriad with "Faster" on. You have not reviewed the choice of steps yet.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Same as D-127.
+
+### D-130 | Phase: Build | Tag: [AI→ME]
+**Decision:** The site opens on one page with tabs for the whole project: Prototype, Shorter, Logo transition, Myriad, Background. The bar is small and quiet.
+**Source:** Your messages: "make this the main page flow, add a shorter flow next to it in tabs and debug tools as well so people can check out the entire project" and "make the top navigation much smaller and not distracting" (spelling tidied).
+**AI offered:** First, the tool page's large blue tabs, named "Full story" and "Short route". You made them smaller and renamed them. On the hosted site the tools can be tried but don't save.
+**Evidence:** Your reaction to the first version.
+**Alternatives dropped:** The large tabs.
+**Agent/tools:** Same as D-127.
+
+### D-131 | Phase: Build | Tag: [ME]
+**Decision:** The moving light behind the screen is stronger, about 20%.
+**Source:** Your message: "increase background animation opacity to 20%".
+**AI offered:** The reading of it: the light blue already peaked at 23%, so AI raised the dark blue (from 11%) and the red (from 7%) to 20%. While myriad thinks, all three overlap, so they peak at 18 to 21%.
+**Evidence:** An automatic check shows small grey text stays at 4.53:1 contrast or better in the default colors.
+**Alternatives dropped:** A stronger light while thinking, because small text dropped to 4.30:1.
+**Agent/tools:** Same as D-127, without Figma.
+
+### D-132 | Phase: Build | Tag: [ME]
+**Decision:** A button on the right opens the plan so far. Every part is a card with how many are in, and a card opens to show other options.
+**Source:** Your message: "i want to be able to see the plan until now, add a button on right to do that ... how many people are in each plan and choosing one card so it changes or more options can be seen" (spelling tidied).
+**AI offered:** On phones the button sits in the trip strip. The button names what just changed. Trying an option changes the price, but only as a try-out, so the story's numbers still hold.
+**Evidence:** Your own confusion while using the prototype.
+**Alternatives dropped:** Letting an option change the rest of the story.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design`, `figma-generate-library`, `figma-use-figjam` skills; built-in browser. No subagents.
+
+### D-133 | Phase: Build | Tag: [ME]
+**Decision:** Activities no longer appear by themselves.
+**Source:** Your message: "I don't remember setting activities but towards the end of the scene activities are updating, people are voting and there is so much happening" (spelling tidied).
+**AI offered:** The fix: two new steps. In 7.1 Riya adds four things from a list that starts empty. In 7.2 her friends answer, shown as counts. The story now has 49 steps.
+**Evidence:** Your own confusion while using the prototype.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Same as D-132.
+
+### D-134 | Phase: Build | Tag: [ME]
+**Decision:** myriad only knows what Riya has told it. She says it first, through the whole story.
+**Source:** Your message: "in dev can't come the user has to inform AI first, a lot of times it feels like the AI knows what's going to happen but it doesn't until user provides context, so change this throughout" (spelling tidied).
+**AI offered:** Which steps broke the rule, and new lines for Riya: Dev calling, the friend who finds the stay too far, everyone's cities, three who don't want to cycle, two who want time alone, and when she shared the plan. Her last message now opens every step after the first request.
+**Evidence:** Your own confusion while using the prototype.
+**Alternatives dropped:** Dev tapping "Can't make it" on the shared link, with myriad telling Riya.
+**Agent/tools:** Same as D-132.
+
+### D-135 | Phase: Build | Tag: [ME]
+**Decision:** A bubble on every step explains what is happening, for the person viewing the prototype.
+**Source:** Your message: "add pop up bubbles explaining the scenario of the prompt at each step so the person viewing it understands" (spelling tidied).
+**AI offered:** The text for all 49 steps, a dark color so it doesn't look like part of myriad, a close button for one step, and "Explain" to turn it off. You have not reviewed the texts yet.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Same as D-132.
+
+### D-136 | Phase: Build | Tag: [AI]
+**Decision:** The shorter route grew from 16 to 19 steps.
+**Source:** Follows from D-133 and D-134.
+**AI offered:** Added 7.1, 7.2 and 7.5, so activities have a beginning there too. You have not reviewed this yet.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** Keeping 16 steps, because activities would again appear from nowhere.
+**Agent/tools:** Same as D-132, without Figma.
+
+### D-137 | Phase: Build | Tag: [ME]
+**Decision:** The plan is the main screen. It fills the whole screen, is split by day, shows every part as a photo listing with reviews, and has Share and Book. This replaces the text cards in the side drawer from D-132.
+**Source:** Your messages: "make the plan so far the same listing with the images not text with option, make it occupy the entire screen and show the plan in visual way with all delighter and reviews" and "day wise segregation as well, it's the main screen and a share and book option needs to be there" (spelling tidied).
+**AI offered:** The layout: a photo cover with a progress ring and an "Approved" stamp, day tabs with photos, other options as photos, and each friend's flight times. It opens by itself at step 7.3. Share and Book open small windows; nothing is sent or paid. Before the end of the story, Book offers to skip ahead to the booking step. You have not reviewed this yet.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** The drawer with text cards (D-132).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP, including its HTML import, with the `figma-use`, `figma-generate-design`, `figma-generate-library`, `figma-use-figjam` skills; built-in browser. No subagents.
+
+### D-138 | Phase: Build | Tag: [ME]
+**Decision:** Nothing on screen hints at news myriad can't know. After approval there is no "Something came up" button. Dev's news comes only from Riya's prompt.
+**Source:** Your message, with a screenshot of step 8.2: "the AI doesn't know, don't show this, only show by prompt" (spelling tidied).
+**AI offered:** The same rule for five more steps where a button led straight to news: 3.2, 5.2, 7.4, 7.5 and 9.2. There, Riya's next words now wait in the prompt until they are sent, or the button opens Share.
+**Evidence:** Your review of the prototype.
+**Alternatives dropped:** The "Something came up" and "I told the group" buttons.
+**Agent/tools:** Same as D-137.
+
+### D-139 | Phase: Build | Tag: [AI]
+**Decision:** Four more photos for the plan: a coast road, a rice meal, clay pots and boats at sunset.
+**Source:** Needed for D-137. The car, the dinner, the pottery class and the boat ride had no photo.
+**AI offered:** CC0 photos from the WordPress Photo Directory, the same source as D-119. You have not reviewed them yet.
+**Evidence:** Sources: wordpress.org/photos/photo/3966adbf0b, 8116aa9100, 671691ab0a and 3576aefbbc. They stand in for the places in the story and were not taken there.
+**Alternatives dropped:** Asking you for more stock photos.
+**Agent/tools:** Same as D-137, plus the WordPress Photo Directory's public search.
+
+### D-140 | Phase: Build | Tag: [ME]
+**Decision:** One step guides the viewer to check the plan. This replaces the plan opening by itself at step 7.3 (D-137).
+**Source:** Your message: "in one of the steps guide the user to check the plan".
+**AI offered:** Step 7.3, where the weekend first comes together. A card with photos says "Your plan is ready. Have a look" and opens the plan. The Plan button glows until it is opened, and the bubble and hint point there too. You have not reviewed this yet.
+**Evidence:** No user evidence yet.
+**Alternatives dropped:** The plan opening by itself, which shows it once but not where to find it again.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use`, `figma-generate-design`, `figma-generate-library`, `figma-use-figjam` skills; built-in browser. No subagents.
+
+### D-141 | Phase: Explore | Tag: [ME]
+**Decision:** Add an Exploration tab with a simple game about planning in a live session. It is an exploration, not part of the main prototype.
+**Source:** Your messages: "I need a simple exploration prototype for a session game, see the FigJam board and add one more tab as exploration" and "keep it simple, it's just an exploration" (spelling tidied).
+**AI offered:** The board has the session idea (Direction A: a live room, a session lead and votes) but no game rules, so AI made up the rules. Riya votes on a place, a stay and a Saturday activity, and five friends vote with her without names. A tie is her call. In round two Dev is missing, so the room waits or goes on without Dev. You have not reviewed this yet.
+**Evidence:** The directions table on FigJam: voting is already how groups settle choices, but one missing friend stalls the room. The game itself has not been tested with users.
+**Alternatives dropped:** None offered. Direction A stays dropped as the main direction.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP, including its HTML import, with the `figma-use`, `figma-use-figjam`, `figma-generate-design` skills; built-in browser. No subagents.
+
+### D-142 | Phase: Build | Tag: [ME]
+**Decision:** Myriad the mascot goes on the landing page, which becomes more visually pleasing. It is designed in Figma first.
+**Source:** Your request: "in the landing page add the mascot and make it more visually pleasing, add it in figma first" (spelling tidied). AI read "landing page" as the MakeMyTrip home with the myriad ad, as in D-064.
+**AI offered:** Myriad waving from the edge of the photo, a speech bubble saying "Hi! Where to next?", a larger photo, a pale blue tint on the card, and a soft blue and red glow behind it. The logo, words, photo and button from D-067 stay. You have not reviewed this yet, and it is not on the site.
+**Evidence:** No user evidence.
+**Alternatives dropped:** None offered.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-143 | Phase: Build | Tag: [AI→ME]
+**Decision:** On the landing page, Myriad peeks up from the card's bottom-left corner instead of waving at the edge of the photo.
+**Source:** Your own edit to the desktop frame in Figma, then "see my change and iterate on it".
+**Your change:** You moved Myriad from the photo's edge (D-142) to the bottom-left corner of the card.
+**AI offered:** Built on your version in copies next to it: the text moves up so nothing overlaps, Myriad is a little larger with the whole hand showing, the bubble sits beside Myriad, and the photo is wider and clear. On mobile, Myriad peeks up from the photo's bottom edge, because the button covers the card's edge there. You have not reviewed this yet, and it is not on the site.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Myriad at the edge of the photo on desktop (D-142).
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP with the `figma-use` and `figma-generate-design` skills. No subagents.
+
+### D-144 | Phase: Build | Tag: [ME]
+**Decision:** The landing page with Myriad peeking in (D-143) goes on the site, with Myriad popping up and waving.
+**Source:** You chose "Build it".
+**AI offered:** The motion: Myriad pops up after the card arrives, the bubble follows, and the hand waves, then rests, about every five seconds. Myriad rises a little on hover. All of it stays still for people who turn motion off. Between phone and desktop widths, the card stacks like the phone version. You have not reviewed the motion yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Another look, or more edits in Figma first.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+
+### D-145 | Phase: Build | Tag: [ME]
+**Decision:** The tagline "myriad trips. One that's yours." (D-025) goes under the logo on the landing page. It had been left out of the ad since D-066.
+**Source:** Your request: "add the tag line beneath the logo as well".
+**AI offered:** The tagline built into your logo component in Figma. The logo is larger (180 px wide) so the tagline is readable at 13.5 px, and the card is slightly taller to fit. You have not reviewed this yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** Keeping the logo at its old size, which would make the tagline about 10 px.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; Figma MCP (read and write) with the `figma-use` and `figma-generate-design` skills, built-in browser. No subagents.
+### D-146 | Phase: Build | Tag: [AI→ME]
+**Decision:** The findings of a design and accessibility review of the live prototype are fixed only where the fix doesn't break the intended design.
+**Source:** Your requests: "run the impecabble, accessibibly check, design critic skills on the website and report finidnds", then "fix everything that doesnt break the intended design", with links to the Figma file and the FigJam board.
+**AI offered:** A list of major and minor findings. AI chose which ones go against the design, by comparing each with Figma, the board and this log. You have not reviewed the fixes one by one. They went on the site after you chose "Publish it".
+**Your change:** You limited the fixes to those that respect the design.
+**Fixed:** Arrow keys move between days in the calendar instead of leaving the step. A note says so when typed words are replaced by Riya's line. The budget slider opens at ₹8,000, as in Figma. Dev is no longer counted in Friday's walk, which starts before he lands. Every step has a main heading, the left column can be reached by keyboard, small controls have larger tap areas, and dates on the day tabs are easier to read.
+**Left as designed:** The blue button gradient and MakeMyTrip's link blue (both below the contrast guideline), the explaining bubble on phones, "Almost. I rechecked the prices just now" (the board's script), "8/8 decided", the beach photo you chose, the review source labels, and small text on desktop.
+**Evidence:** Automated accessibility checks and Figma comparison. Checked at 1440 and 440 px in the built-in browser, not with a real phone or screen reader. No user evidence.
+**Alternatives dropped:** Fixing every finding, which would have changed the design.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; the `impeccable`, `accessibility-review`, `design-critique` and `figma-use` skills, axe-core 4.10.2, Figma MCP (read only), built-in browser. No subagents.
+
+### D-147 | Phase: Build | Tag: [AI]
+**Decision:** The Figma plan screens match the site for Friday. The walk says 5 of 6 in and "Dev lands later", and dinner says "Dev joins about 10".
+**Source:** Your reply "Update Figma" to AI's question about the walk count. The dinner line was not in that question. AI added it so both Friday cards match the site.
+**AI offered:** Updating the design file, or leaving it with the old count.
+**Evidence:** The flight script has Dev landing at 9:10 pm, after the 8:15 pm walk. Compared with the site at 1440 and 440 px. No user evidence.
+**Alternatives dropped:** Leaving the design file out of step with the site.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; the `figma-use` and `figma-generate-design` skills, Figma MCP. No subagents.
+
+### D-148 | Phase: Present | Tag: [ME]
+**Decision:** The decision log is a tab on the hosted site.
+**Source:** Your request: "add the decision log as a tab to the hosted webpage".
+**AI offered:** One card per decision with the details folded away, and buttons to filter by who made the decision. The page reads this file, so a new entry shows up after the next publish. AI left out the working notes at the end of the file (open questions, AI example candidates and effort), because they are unfinished and partly out of date. You have not reviewed the page yet.
+**Evidence:** No user evidence.
+**Alternatives dropped:** None.
+**Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; built-in browser. No subagents.
+
+---

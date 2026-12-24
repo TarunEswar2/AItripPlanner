@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Decision log</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f8fd; color: #4a4a4a; font: 16px/24px Lato, "Segoe UI", system-ui, sans-serif; }
+  main { width: min(880px, 100% - 32px); margin: auto; padding: 32px 0; }
+  h1 { margin: 0 0 8px; color: #000; font-size: 28px; line-height: 34px; font-weight: 900; }
+  p { margin: 0; }
+  #filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+  #filter button { min-height: 44px; padding: 0 16px; border: 1px solid #c9d6e4; border-radius: 22px; background: #fff; color: #0c58b4; font: 700 14px/18px Lato, sans-serif; cursor: pointer; }
+  #filter button:hover { background: #eaf5ff; }
+  #filter [aria-pressed=true] { border-color: #0c58b4; background: #0c58b4; color: #fff; }
+  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  li { min-width: 0; padding: 16px 20px; border: 1px solid #e0e8f0; border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; line-height: 20px; }
+  .meta b { color: var(--who); }
+  h2 { margin: 6px 0 0; color: #000; font-size: 17px; line-height: 24px; font-weight: 400; }
+  summary { width: fit-content; margin-bottom: -10px; padding: 10px 0; color: #0c58b4; font-size: 14px; font-weight: 700; cursor: pointer; }
+  dl { margin: 12px 0 0; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 16px; font-size: 15px; line-height: 22px; }
+  dt { color: #000; font-weight: 700; }
+  dd { margin: 0; }
+  code { font: 13px/1 Consolas, monospace; }
+  :focus-visible { outline: 2px solid #1f2933; outline-offset: 2px; }
+  @media (max-width: 600px) { li { padding: 14px 16px; } dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Decision log</h1>
+  <p>Every decision in this project, in order, and who made it. “You” is the designer. The log was written with AI, and entries note where something hasn’t been checked or reviewed.</p>
+  <div id="filter" role="group" aria-label="Show decisions by who made them"></div>
+  <ol><li>Loading the decisions…</li></ol>
+</main>
+<script type="module">
+  import { inline, parse } from './log.js?v=my1mlbfg';
+
+  const WHO = { ME: ['Designer’s own call', '#0c58b4'], AI: ['AI’s idea, accepted', '#4a4a4a'], 'AI→ME': ['AI’s idea, changed', '#007069'], 'AI✗': ['AI’s idea, rejected', '#a33200'] };
+  const filter = document.getElementById('filter'), list = document.querySelector('ol');
+
+  try {
+    const reply = await fetch('log.txt', { cache: 'no-cache' }); // the browser's saved copy may be old
+    if (!reply.ok) throw Error(reply.status);
+    const entries = parse(await reply.text());
+    list.innerHTML = entries.map(({ id, phase, tag, fields: [[, decision], ...rest] }) => `<li id="${id}" data-tag="${tag}" style="--who: ${WHO[tag][1]}">
+      <p class="meta"><span>${id}</span><b>${WHO[tag][0]}</b><span>${phase}</span></p>
+      <h2>${inline(decision)}</h2>
+      ${rest.length ? `<details><summary>Details</summary><dl>${rest.map(([name, text]) => `<dt>${inline(name)}</dt><dd>${inline(text)}</dd>`).join('')}</dl></details>` : ''}</li>`).join('');
+    const show = tag => {
+      for (const li of list.children) li.hidden = tag && li.dataset.tag !== tag;
+      for (const button of filter.children) button.ariaPressed = button.value === tag;
+    };
+    filter.innerHTML = [['', 'All', entries.length], ...Object.entries(WHO).map(([tag, [name]]) => [tag, name, entries.filter(e => e.tag === tag).length])]
+      .map(([tag, name, n]) => `<button type="button" value="${tag}">${name} (${n})</button>`).join('');
+    filter.addEventListener('click', e => e.target.value !== undefined && show(e.target.value));
+    show('');
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = '<li>The decisions didn’t load. Reload the page to try again.</li>';
+  }
+</script>
+</body>
+</html>

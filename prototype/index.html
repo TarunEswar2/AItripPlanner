@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1kk1tj">
+<link rel="stylesheet" href="style.css?v=my1mlbfg">
 </head>
 <body>
 
@@ -242,17 +242,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1kk1tj';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1kk1tj';
-  import { mountPlaces } from './places.js?v=my1kk1tj';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1kk1tj';
-  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1kk1tj';
-  import { rupees } from './ui.js?v=my1kk1tj';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1mlbfg';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1mlbfg';
+  import { mountPlaces } from './places.js?v=my1mlbfg';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1mlbfg';
+  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1mlbfg';
+  import { rupees } from './ui.js?v=my1mlbfg';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1kk1tj', '../myriad-mascot/myriad-mascot.json?v=my1kk1tj'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1mlbfg', '../myriad-mascot/myriad-mascot.json?v=my1mlbfg'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
