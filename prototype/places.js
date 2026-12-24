@@ -1,6 +1,6 @@
 // Scenes 1 and 2 of the story: three beaches, a page for each, the friends' poll, Riya's vote and the dates.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, PICTURES, SCRIPT, WEEKEND, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my19j998';
+import { FRIENDS, PICTURES, SCRIPT, WEEKEND, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my19loxm';
 
 const rupees = n => `₹${n.toLocaleString('en-IN')}`;
 
