@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>User research</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f8fd; color: #4a4a4a; font: 16px/24px Lato, "Segoe UI", system-ui, sans-serif; }
+  main { width: min(880px, 100% - 32px); margin: auto; padding: 32px 0; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  header img { flex: none; width: 98px; height: 87px; }
+  h1 { margin: 0 0 8px; color: #000; font-size: 28px; line-height: 34px; font-weight: 900; }
+  h2 { margin: 32px 0 12px; color: #000; font-size: 20px; line-height: 26px; font-weight: 900; }
+  h3 { margin: 0; color: #000; font-size: 17px; line-height: 24px; font-weight: 700; }
+  p, blockquote { margin: 0; }
+  ul, ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  li { min-width: 0; padding: 16px 20px; border: 1px solid #e0e8f0; border-radius: 12px; background: #fff; }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .who { color: #0c58b4; font-weight: 700; }
+  blockquote { margin-bottom: 8px; color: #000; font-size: 17px; }
+  .led { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 24px; }
+  .led b { color: #000; }
+  .label { display: block; color: #0c58b4; font-size: 14px; line-height: 20px; font-weight: 700; }
+  .note { margin-top: 12px; font-size: 14px; line-height: 20px; }
+  @media (max-width: 600px) { li { padding: 14px 16px; } .three, .led { grid-template-columns: minmax(0, 1fr); } .led { gap: 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>User research</h1>
+      <p>I spoke to three people who organize group trips, to test my assumptions about the Group Coordinator persona.</p>
+    </div>
+    <img src="../prototype/assets/myriad-hi.svg" alt="">
+  </header>
+
+  <h2>Who I spoke to</h2>
+  <ul class="three">
+    <li><p class="who">R1</p><h3>25, chartered accountant</h3><p>Travels with 7 to 8 people, mostly working professionals</p></li>
+    <li><p class="who">R2</p><h3>26, design student</h3><p>Travels with 4 to 8 people, mostly students</p></li>
+    <li><p class="who">R3</p><h3>26</h3><p>Travels with students and working professionals together</p></li>
+  </ul>
+
+  <h2>What I learned</h2>
+  <ol>
+    <li><h3>Cost can break the plan</h3><p>It matters to all three. For R1, it is a major reason friends back out.</p></li>
+    <li><h3>A few people do the work, but the group decides</h3><p>R1 and R3 said one or two people take charge and the group votes. R3 added that some people never see the messages.</p></li>
+    <li><h3>People trust travelers more than AI</h3><p>R2 finds AI answers generic and trusts Reddit more. R3 uses AI, but asks it to take information from Reddit and cite it.</p></li>
+    <li><h3>Plans need room to change</h3><p>R1’s packed itineraries leave half the things undone. R2 wants a backup, and R3 wants flexibility in cities.</p></li>
+    <li><h3>They disagree about the stay</h3><p>R2 wants one base, so there is nothing to carry around. R3 likes staying in different places.</p></li>
+  </ol>
+
+  <h2>In their words</h2>
+  <ul class="three">
+    <li><blockquote>“The itinerary is so packed, but we miss half the things.”</blockquote><p class="who">R1</p></li>
+    <li><blockquote>“I want it to be budget friendly, but people want different things.”</blockquote><p class="who">R2</p></li>
+    <li><blockquote>“Budget, health or not seeing the message are the biggest issues.”</blockquote><p class="who">R3</p></li>
+  </ul>
+  <p class="note">Quotes are reconstructed from my notes, not word for word.</p>
+
+  <h2>How it shaped the design</h2>
+  <ul>
+    <li class="led"><p><span class="label">What I heard</span>Cost makes people back out</p><p><span class="label">What I designed</span><b>A budget slider that shows what the money buys</b></p></li>
+    <li class="led"><p><span class="label">What I heard</span>Messages go unseen</p><p><span class="label">What I designed</span><b>Friends reply in their own time, and Riya sees who has</b></p></li>
+    <li class="led"><p><span class="label">What I heard</span>Reddit is trusted more than AI</p><p><span class="label">What I designed</span><b>Reviews beside each choice, with their source</b></p></li>
+    <li class="led"><p><span class="label">What I heard</span>Packed plans get only half done</p><p><span class="label">What I designed</span><b>A fixed stay, with activities people can skip</b></p></li>
+    <li class="led"><p><span class="label">What I heard</span>Plans go wrong</p><p><span class="label">What I designed</span><b>One part can be swapped without starting over</b></p></li>
+  </ul>
+  <p class="note">Riya is the persona I built from these conversations. One base for the whole trip moved from a need to a preference, because R2 and R3 disagreed.</p>
+
+  <h2>Limits</h2>
+  <p>Three conversations show patterns, not proof. I worked from notes, not recordings, and I haven’t tested the final design with users.</p>
+</main>
+</body>
+</html>
