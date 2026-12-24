@@ -1,17 +1,17 @@
-// Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js.
-import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1dor3o';
-import { MONEY, ROOM_LINE, SAND, SWAP, WISHES } from './poll.js?v=my1dor3o';
-import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1dor3o';
+// Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js. The rest is in trip.js.
+import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1e9vd4';
+import { MONEY, ROOM_LINE, SAND, SWAP, WISHES, at } from './poll.js?v=my1e9vd4';
+import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1e9vd4';
 
-export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: true, n: 0 });
+export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: true, n: 0, city: {}, who: 'Ananya', diet: '' });
 // The group as the story has it at a scene. Whatever was tapped, the next scene starts from this.
 export const told = (g, scene) => {
-  [g.veg, g.non] = scene > 11 ? FOOD.then : FOOD.first;
-  if (scene > 11) g.rooms = { ...ROOMS };
-  if (scene > 14) g.stop = 2;
-  if (scene > 18) g.pick = 'beach';
+  [g.veg, g.non] = scene >= at('swap') ? FOOD.then : FOOD.first;
+  if (scene >= at('swap')) g.rooms = { ...ROOMS };
+  if (scene > at('budget')) g.stop = 2;
+  if (scene >= at('beach')) g.pick = 'beach';
 };
-export const THINK = { tight: [BUDGET_STEPS, 'budget'], look: [STAY_STEPS, 'stays'] };
+export const THINK = { tight: [BUDGET_STEPS, 'six'], look: [STAY_STEPS.slice(0, 2), 'lost'], again: [STAY_STEPS, 'stays'] };
 
 const ALL = NAMES.length;
 const both = n => `${n} ${n === 1 ? 'person' : 'people'}`;
@@ -65,12 +65,13 @@ export function groupViews(g, trip) {
       <div class="stops" aria-hidden="true">${STOPS.map(({ each }) => `<span>${rupees(each)}</span>`).join('')}</div>
       <div class="split" aria-hidden="true">${PARTS.map(() => '<i></i>').join('')}</div>
       <div id="money-split"></div></section>`,
-    group: () => `${band(g.came < ALL ? `${g.came} of ${ALL} answered` : `Six answers. All fine with ${rupees(limit())}`, 'excluding flights')}
-      <p class="count">${answers(g.came, ALL)}</p>
+    group: () => `${band(g.came < ALL ? `${g.came} of ${ALL} answered` : 'Five are fine with it. One isn’t', `${rupees(limit())} each, excluding flights`)}
+      <p class="count">${answers(Math.min(g.came, 5), ALL, g.came > 5 ? 1 : 0)}</p>
       <section class="poll"><small>${friendsSee}</small><h2>${rupees(limit())} each, excluding flights. Okay for you?</h2>
         <p>Two nights, food and getting around. You book your own flight.</p>
         <p class="pair still"><span class="book">Works for me</span><span class="line">Too much for me</span></p></section>`,
     look: think(WISHES, 'Checking stays with two rooms near the beach'),
+    again: think('try again', 'Picking up where it stopped'),
     stays: () => `${limit() < 12000 ? band(`No resort fits ${rupees(limit())}`, 'The closest is ₹12,000 each. Here’s a middle way.') : band('All three fit', 'Excluding flights')}
       <div class="trio stays">${STAYS.map(each => `${stayCard(each, `<p class="fact">${ico('clock')}${closeBy(each)} things within 20 min</p>`)}
         <button type="button" class="line" data-open="${each.id}">Photos and reviews</button></article>`).join('')}</div>
@@ -97,37 +98,29 @@ export function groupViews(g, trip) {
         <p class="fact">${ico('bed')}Girls’ room for ${count('girls').length}, boys’ room for ${count('boys').length}</p>
         <p class="fact">${mark('veg')}${g.veg} veg ${mark('nonveg')}${g.non} non-veg${g.veg + g.non < ALL ? `, ${ALL - g.veg - g.non} open` : ''}</p>
         <strong>${rupees(stay().each)} each, excluding flights</strong>
-        <div class="pair">${button('beach', 'Change stay', 'line')}${button('tellall', 'Tell the group', 'line')}</div></div></article>`,
-  };
-
-  // The edge cases behind "What if", each on the scene it belongs to.
-  const EDGES = {
-    budget: () => `${band('Okay, ₹6,000. Chennai only', 'Per person, excluding flights')}<div class="ways">
+        <div class="pair">${button('beach', 'Change stay', 'line')}</div></div></article>`,
+    // Things that go wrong, as steps of the story.
+    six: () => `${band('Okay, ₹6,000. Chennai only', 'Per person, excluding flights')}<div class="ways">
       <section class="box"><h3>${ico('tick')}What stays</h3>${rows([['Homestay, 2 nights', '₹3,500', '', 'bed'], ['Buses and autos', '₹600', '', 'map-pin'], ['Simple meals', '₹1,900', '', 'food']])}</section>
-      <section class="box"><h3>${ico('close')}What goes</h3>${rows([['Pondicherry', '3 h away', 'later', 'car'], ['Any paid activity', '₹0 left', 'later', 'star']])}<p>Saturday becomes a beach day near the stay.</p></section></div>${button('edge', 'Move the slider again', 'line unsure')}`,
-    group: () => `${band(`One of you says ${rupees(limit())} is too much`, 'excluding flights')}<p class="count">${answers(5, ALL, 1)}</p><p class="idea">${ico('lock')}<span><b>I don’t know who, and I won’t guess</b>Money is easier to be honest about without a name.</span></p>
-      <div class="ways"><section class="box"><h3>${ico('tick')}₹7,500 each</h3><p>Every activity becomes optional. The stay, car and food stay the same.</p>${button('lower', 'Use ₹7,500')}</section>
-      <section class="box"><h3>${ico('users')}Ask again</h3><p>Pick a lower number and send the same question.</p>${button('budget', 'Move the slider', 'line')}</section></div>`,
-    look: () => `${band('I lost the connection', 'This is what I had at 4:10 pm')}<ol class="steps old">${STAY_STEPS.slice(0, 2).map(([name, found, icon]) => `<li class="done">${ico(icon)}${name}<small>${found}</small></li>`).join('')}</ol>
-      <p class="idea">${ico('info')}<span><b>Nothing you typed is lost</b>The group, the rooms and the budget are saved.</span></p>${button('retry', 'Try again', 'book unsure')}`,
-    stays: () => `${band('Nothing fits ₹8,000 on these dates', 'The closest is ₹700 over, excluding flights')}<div class="ways three">
-      <section class="box"><h3>${ico('bed')}One night less</h3><strong>₹6,950 each</strong><p>Friday night only. Pondicherry gets tight.</p></section>
-      <section class="box"><h3>${ico('calendar')}Another weekend</h3><strong>₹7,900 each</strong><p>29 to 31 January, same homestay.</p></section>
-      <section class="box"><h3>${ico('users')}A higher limit</h3><strong>₹8,700 each</strong><p>Same dates. I’d ask the group first.</p></section></div>
-      <p class="idea">${ico('sparkles')}<span><b>I never stretch your budget by myself</b>You pick, or the group does.</span></p>${button('edge', 'Back to the three stays', 'line unsure')}`,
-    locked: () => `${band('One of you isn’t happy with this stay', 'I don’t know who')}
-      <p class="idea">${ico('users')}<span><b>They tapped “Too far from the city”</b>Nothing is paid, so you can still change it.</span></p>
-      <div class="pair">${button('edge', 'Keep it')}${button('stays', 'See the stays again', 'line')}</div>`,
+      <section class="box"><h3>${ico('close')}What goes</h3>${rows([['Pondicherry', '3 h away', 'later', 'car'], ['Any paid activity', '₹0 left', 'later', 'star']])}<p>Saturday becomes a beach day near the stay.</p></section></div>`,
+    nope: () => `${band(`One of you says ${rupees(limit())} is too much`, 'excluding flights')}<p class="count">${answers(5, ALL, 1)}</p><p class="idea">${ico('lock')}<span><b>I don’t know who, and I won’t guess</b>Money is easier to be honest about without a name.</span></p>
+      <div class="ways"><section class="box"><h3>${ico('tick')}Aim for ₹7,500</h3><p>Every activity becomes optional, and I never go above ₹8,000.</p>${button('look', 'Aim for ₹7,500')}</section>
+      <section class="box"><h3>${ico('users')}Ask again</h3><p>Pick a lower number and send the same question.</p>${button('else:aiming for ₹7,500', 'Ask again', 'line')}</section></div>`,
+    lost: () => `${band('I lost the connection', 'This is what I had at 4:10 pm')}<ol class="steps old">${STAY_STEPS.slice(0, 2).map(([name, found, icon]) => `<li class="done">${ico(icon)}${name}<small>${found}</small></li>`).join('')}</ol>
+      <p class="idea">${ico('info')}<span><b>Nothing you typed is lost</b>The group, the rooms and the budget are saved.</span></p>`,
+    unhappy: () => `${band('One of you isn’t happy with this stay', 'I don’t know who')}
+      <p class="idea">${ico('users')}<span><b>They tapped “Too far from the city”</b>Nothing is paid, so you can still change it.</span></p>`,
   };
 
   const left = () => {
-    const done = v => [v, ''];
+    const done = v => [v, ''], now = at(trip.view());
     return `<div><h3>So far</h3>${rows([
-      ['Food', ...done(food()), 'food'],
+      ['Food', ...done(now > at('smaller') ? '1 veg, 4 non-veg' : food()), 'food'],
       ['Rooms', ...(placed() ? done('Girls and boys') : ['Next', 'later']), 'bed'],
-      ['Budget', ...(['rooms', 'swap', 'tight', 'budget'].includes(trip.view()) ? ['Next', 'later'] : done(rupees(limit()))), 'star'],
-      ['Stay', ...(trip.view() === 'locked' ? done('Locked') : ['Open', 'later']), 'lock'],
-      ['Flights', 'Later', 'later', 'plane']])}</div>`;
+      ['Budget', ...(['rooms', 'swap', 'tight', 'six', 'budget'].includes(trip.view()) ? ['Next', 'later'] : done(rupees(limit()))), 'star'],
+      ['Stay', ...(now >= at('locked') ? done('Locked') : ['Open', 'later']), 'lock'],
+      ['Flights', ...(now >= at('totals') ? done('Lined up') : [now >= at('cities') ? 'Now' : 'Later', 'later']), 'plane'],
+      ...(now >= at('cities') ? [['Car', ...(now >= at('days') ? done(now > at('smaller') ? 'Rental, 5 seats' : 'Rental') : ['With driver', 'later']), 'car']] : [])])}</div>`;
   };
   const side = (small, title, line, act) => () => `<div><small>${small}</small><h3 class="big">${title()}</h3><p>${line()}</p></div>${act()}${tries()}${left()}`;
   const use = () => button('use', `Use ${rupees(limit())}`);
@@ -138,28 +131,36 @@ export function groupViews(g, trip) {
     swap: side('Your group', () => 'Food changed', food, () => button('tight', 'Looks right') + button('food', 'Change it again', 'line')),
     tight: side('Your budget', () => '₹6,000 each', () => 'Excluding flights', none),
     budget: side('Your budget', () => `${rupees(limit())} each`, () => 'Excluding flights', use),
-    group: side('Your budget', () => `${rupees(limit())} each`, () => 'Excluding flights. You see counts, never names.', () => wait6(button('look', 'Find stays'))),
+    group: side('Your budget', () => `${rupees(limit())} each`, () => 'Excluding flights. You see counts, never names.', () => wait6(button('next', 'See why'))),
+    six: side('Your budget', () => '₹6,000 each', () => 'Excluding flights', () => button('next', 'See what more buys')),
+    nope: side('Your budget', () => `${rupees(limit())} at most`, () => 'Excluding flights. You see counts, never names.', none),
     look: side('Your stay', () => 'Looking', () => `Up to ${rupees(limit())} each, excluding flights`, none),
+    lost: side('Your stay', () => 'Stopped at 4:10 pm', () => '14 stays kept so far', () => button('next', 'Try again')),
+    again: side('Your stay', () => 'Looking', () => `Up to ${rupees(limit())} each, excluding flights`, none),
     stays: side('Your stay', () => stay().name, cost, () => button('next', `Choose the ${stay().short}`)),
     stay: side('Your stay', () => stay().name, cost, () => button('next', `Choose the ${stay().short}`)),
     beach: side('Your stay', () => stay().name, cost, () => button('next', 'Choose this one')),
     decide: side('Your stay', () => stay().name, cost, none),
-    locked: side('Your trip', () => stay().name, cost, () => button('again', 'Start again')),
+    locked: side('Your trip', () => stay().name, cost, () => button('next', 'Tell the group')),
+    unhappy: side('Your trip', () => stay().name, cost, () => button('next', 'Keep it') + button('else:keeping this stay', 'See the stays again', 'line')),
   };
   const BARS = {
     rooms: () => ['Two rooms', placed() ? 'Everyone has a bed' : 'Tap one for each name', button('swap', 'Looks right')],
     swap: () => ['Food changed', food(), button('tight', 'Looks right')],
     budget: () => [`${rupees(limit())} each`, 'Excluding flights', use()],
-    group: () => [`${g.came} of ${ALL}`, 'Counts, never names', wait6(button('look', 'Find stays'))],
+    group: () => [`${g.came} of ${ALL}`, 'Counts, never names', wait6(button('next', 'See why'))],
+    six: () => ['₹6,000 each', 'Chennai only', button('next', 'See more')],
+    lost: () => ['Connection lost', 'Nothing is lost', button('next', 'Try again')],
     stays: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
     stay: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
     beach: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
-    locked: () => ['Stay locked', 'Nothing is paid', button('again', 'Start again')],
+    locked: () => ['Stay locked', 'Nothing is paid', button('next', 'Tell the group')],
+    unhappy: () => ['Nothing is paid', 'You can still change it', button('next', 'Keep it')],
   };
   const HINTS = {
     rooms: 'Two rooms, got it. Who goes where?', swap: 'Only the food moves. Nothing else is asked again.', tight: 'Adding it up…', budget: 'Move the slider to see what the money buys.',
     group: 'Nobody can see who said no.', look: 'Counting travel time for a packed Saturday…', stays: 'Tap a stay. What you can do nearby changes with it.',
-    stay: 'Open a review, or go back and compare.', beach: 'Closer to the sea, further from everything else.', decide: 'You can decide now and still tell them after.', locked: 'Next, everyone’s flights.',
+    stay: 'Open a review, or go back and compare.', beach: 'Closer to the sea, further from everything else.', decide: 'You can decide now and still tell them after.', locked: 'Next, let the others know.', six: 'A little more brings Pondicherry back.', nope: 'A no counts, even without a name.', lost: 'It carries on from where it stopped.', again: 'Counting travel time for a packed Saturday…', unhappy: 'Next, everyone’s flights.',
   };
 
   // The slider moves without redrawing itself, or the drag would stop.
@@ -171,7 +172,7 @@ export function groupViews(g, trip) {
     [...document.querySelectorAll('.split i')].forEach((part, i) => { part.style.flexGrow = split[i]; });
     $('money-split').innerHTML = `<div class="buys"><b>${title}</b>${line}</div>${rows(PARTS.map(([name, icon], i) => [name, split[i] ? rupees(split[i]) : 'None', split[i] ? '' : 'later', icon]))}`;
   }
-  return { at: stayBy, tries, VIEWS, EDGES, SIDES, BARS, HINTS, money, limit, stay, placed };
+  return { at: stayBy, tries, side, VIEWS, SIDES, BARS, HINTS, money, limit, stay, placed };
 }
 // The veg and non-veg card. Two columns with a counter each.
 export const foodCard = g => {

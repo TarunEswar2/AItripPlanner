@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1dor3o">
+<link rel="stylesheet" href="style.css?v=my1e9vd4">
 </head>
 <body>
 
@@ -121,10 +121,11 @@
       <dl>
         <div><dt>Place</dt><dd id="trip-place">Like your photo</dd></div>
         <div><dt>Dates</dt><dd id="trip-dates">One weekend</dd></div>
-        <div><dt>People</dt><dd><i class="ico" style="--i:url(assets/users.svg)"></i>6 adults</dd></div>
+        <div><dt>People</dt><dd><i class="ico" style="--i:url(assets/users.svg)"></i><span id="trip-people">6 adults</span></dd></div>
         <div><dt>Budget, excluding flights</dt><dd id="trip-budget">About ₹8,000</dd></div>
         <div><dt>Cost each, excluding flights</dt><dd id="trip-cost"></dd></div>
       </dl>
+      <button type="button" id="history" title="Chat history" aria-label="Chat history"><i class="ico" style="--i:url(assets/clock.svg)"></i>History</button>
       <button type="button" id="trip-more" aria-expanded="false" aria-label="Trip details"><i class="ico" style="--i:url(assets/chevron-down.svg)"></i></button>
     </div>
     <div id="hello">
@@ -141,7 +142,7 @@
       </details>
       <p class="sr" id="working" role="status"></p>
     </section>
-    <!-- Scenes 1 to 5 in the Figma file. Shown once the work is done, filled by places.js. -->
+    <!-- The scenes in the Figma file. Shown once the work is done, filled by places.js. -->
     <section id="near" class="spot" aria-label="Nearby, and what people say"></section>
     <section id="places" class="spot" tabindex="0" aria-label="Places"><div id="place-body"></div></section>
     <div id="place-bar" class="spot" hidden></div>
@@ -187,7 +188,6 @@
       <p id="scene-name" role="status"></p>
       <button type="button" id="scene-next" aria-label="Next scene" title="Next scene"><i class="ico" style="--i:url(assets/arrow-right.svg)"></i></button>
       <button type="button" id="fast" aria-pressed="false" title="Shortens thinking and waiting">Faster</button>
-      <button type="button" id="what" aria-pressed="false" hidden>What if?</button>
     </div></div>
     <p>Scripted demo<span class="no-touch"> for the Group Coordinator</span>. Prices, votes and reviews are made up.<span class="touch"> Swipe to change scene.</span></p>
   </footer>
@@ -204,6 +204,12 @@
   <footer><p id="dates-chosen" role="status"></p><button type="button" class="book" id="dates-save">Save dates</button></footer>
 </dialog>
 
+<!-- Chat history: one card for each main request and what came out of it. From the `chat` lines in poll.js. -->
+<dialog id="log" class="sheet" aria-labelledby="log-title">
+  <header><div><h2 id="log-title">Chat history</h2><p>What you asked, and what came out of it. Tap a card to go back there.</p></div><button type="button" id="log-close" class="shut" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
+  <div id="log-body"></div>
+</dialog>
+
 <!-- Scene 3: who eats what. Filled by places.js. -->
 <dialog id="food" class="sheet" aria-labelledby="food-title">
   <header><div><h2 id="food-title">Before I look for stays, who eats what?</h2><p>I’ll use it to pick places to eat.</p></div><button type="button" id="food-close" class="shut" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
@@ -215,15 +221,15 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1dor3o';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1dor3o';
-  import { mountPlaces } from './places.js?v=my1dor3o';
-  import { SCENES } from './poll.js?v=my1dor3o';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1e9vd4';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1e9vd4';
+  import { mountPlaces } from './places.js?v=my1e9vd4';
+  import { SCENES, VAGUE, at } from './poll.js?v=my1e9vd4';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1dor3o', '../myriad-mascot/myriad-mascot.json?v=my1dor3o'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1e9vd4', '../myriad-mascot/myriad-mascot.json?v=my1e9vd4'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -232,7 +238,8 @@
     return svg;
   };
   mountLogoTransition($('home-logo'), config);
-  still($('myriad-logo'));
+  const own = mountLogoTransition($('myriad-logo'), config);
+  own.seek(1);
   still(document.querySelector('.ad-logo'), '306 -5 950 506').setAttribute('aria-hidden', 'true');
   still(document.querySelector('[data-myriad-tile]'), '309 -3 501 502').setAttribute('aria-hidden', 'true');
 
@@ -349,7 +356,7 @@
     menu(false);
     if (planned) return tell('Adding more images isn’t part of this demo.');
     photo = true;
-    ask.value = SCENES[0].say;
+    ask.value = SCENES[at('request')].say;
     $('note').textContent = 'This demo adds a sample beach photo.';
     ask.focus();
     render();
@@ -391,7 +398,7 @@
     slide(() => { $('work').hidden = true; $('hello').hidden = false; $('myriad').classList.remove('asking'); });
   }
   function startWork() {
-    $('said').textContent = SCENES[1].say;
+    $('said').textContent = SCENES[at('request')].say;
     $('steps').replaceChildren();
     $('worked').textContent = '';
     $('trace').open = true;
@@ -443,7 +450,7 @@
     myriad.setState('found'); // turns happy, then goes home
     stepTimer = setTimeout(() => {
       if (mood === 'happy') myriad.setState('divein');
-      stepTimer = setTimeout(go, calm.matches ? 0 : wait(900), 2);
+      stepTimer = setTimeout(go, calm.matches ? 0 : wait(900), at('three'));
     }, wait(3000));
   }
 
@@ -454,7 +461,7 @@
     noteTimer = setTimeout(() => { $('note').textContent = ''; }, 6000);
   }
   const places = mountPlaces({ tell, moved, restart: () => go(0), wait });
-  const where = () => planned ? places.at() : $('work').hidden ? 0 : 1;
+  const where = () => planned ? places.at() : at(!$('work').hidden ? 'request' : lost ? 'vague' : 'start');
   function moved() {
     const i = where();
     $('scene-name').innerHTML = `<b>${SCENES[i].name}</b> ${i + 1} of ${SCENES.length}`;
@@ -462,27 +469,42 @@
     $('scene-next').disabled = i === SCENES.length - 1;
     ask.placeholder = SCENES[i].say;
     $('voice-ask').textContent = `“${SCENES[i].say}”`;
-    const { what } = SCENES[i], on = i ? places.odd() : lost;
-    $('what').hidden = !what || i === 1;
-    $('what').ariaPressed = on;
-    $('what').title = $('what').ariaLabel = `What if ${what}?`;
+    own.seek(SCENES[i].id === 'book' ? 0 : 1); // the last scene is MakeMyTrip again
+    $('myriad').classList.toggle('home-again', SCENES[i].id === 'book');
   }
-  // "What if" shows the edge case of the scene on screen, and hides it again.
-  let lost = false; // the start screen's own edge case: a line myriad can't read
-  $('what').addEventListener('click', () => {
-    if (where()) return places.what();
-    lost = !lost;
-    ask.value = lost ? 'smwhr nice w the gang?? idk' : '';
-    $('note').textContent = lost ? 'I didn’t get that. Try a place, a photo or a budget.' : '';
+  // Riya's first message says too little, so myriad asks for one thing it can work with.
+  let lost = false;
+  function vague() {
+    lost = true;
+    ask.value = VAGUE;
+    $('note').textContent = 'That could be anywhere. Give me a place, a photo or a budget.';
     render();
+  }
+  /* ---------- Chat history ---------- */
+  $('history').addEventListener('click', () => {
+    let list = '';
+    for (const [i, { name, part, chat }] of SCENES.slice(0, where() + 1).entries()) {
+      if (part) list += `<h3>${part}</h3>`;
+      if (chat) list += `<button type="button" class="past" data-scene="${i}"><small>You asked</small><b>${chat[0]}</b><span><i class="ico" style="--i:url(assets/sparkles.svg)"></i>${chat[1]}</span></button>`;
+    }
+    $('log-body').innerHTML = list || '<p>Nothing yet. Your first request shows up here.</p>';
+    $('log').showModal();
+    $('log-body').scrollTo(0, $('log-body').scrollHeight); // the newest is at the bottom
+  });
+  $('log-close').addEventListener('click', () => $('log').close());
+  $('log').addEventListener('click', e => {
+    if (e.target === $('log')) return $('log').close(); // a tap outside
+    const card = e.target.closest('[data-scene]');
+    if (card) { $('log').close(); go(Number(card.dataset.scene), true); }
   });
   // Every way through the story ends here: the arrows, a swipe, and anything typed or spoken.
   function go(i, back) {
     if (!SCENES[i]) return;
     const held = document.activeElement.closest('#scenes button');
-    if (i < 2) {
+    if (i < at('three')) {
       rest();
-      if (i) request(); else greet();
+      if (i === at('request')) request(); else greet();
+      if (i === at('vague')) vague();
     } else {
       clearTimeout(stepTimer);
       if (mode) stop();
@@ -493,7 +515,8 @@
     }
     held?.focus();
   }
-  const say = () => { const i = where(); go(SCENES[i].to ?? i + 1); };
+  // With a photo attached the first message is already clear enough.
+  const say = () => { const i = where(), { to } = SCENES[i]; go(photo && !planned ? at('request') : to ? at(to) : i + 1); };
   const turn = by => go(where() + by, by < 0);
   $('scene-back').addEventListener('click', () => turn(-1));
   $('scene-next').addEventListener('click', () => turn(1));
@@ -575,18 +598,18 @@
     if (e.key === 'Escape' && !$('add-image').hidden) { menu(false); $('add').focus(); }
     if (e.key === 'Escape' && mode === 'listening') $('listen-cancel').click();
     else if (e.key === 'Escape' && mode === 'talking') $('voice-close').click();
-    else if (e.key === 'Escape' && planned && !mode && !$('dates').open && !$('food').open) places.escape();
+    else if (e.key === 'Escape' && planned && !mode && !document.querySelector('dialog[open]')) places.escape();
   });
   // Left and right keys, and a sideways swipe on phones, turn the scenes too.
   const turning = () => !$('myriad').hidden && stage.hidden;
   addEventListener('keydown', e => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (by && turning() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.value) { e.preventDefault(); turn(by); }
+    if (by && turning() && !$('log').open && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.value) { e.preventDefault(); turn(by); }
   });
   let from;
   addEventListener('touchstart', e => { from = e.touches.length === 1 && !e.target.closest('input') && e.touches[0]; }, { passive: true });
   addEventListener('touchend', e => {
-    if (!from || !turning()) return;
+    if (!from || !turning() || $('log').open) return;
     const { clientX, clientY } = e.changedTouches[0], x = clientX - from.clientX, y = clientY - from.clientY;
     const edge = from.clientX < 24 || from.clientX > innerWidth - 24; // the phone's own back swipe
     from = undefined;

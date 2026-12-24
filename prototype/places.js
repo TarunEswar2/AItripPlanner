@@ -1,9 +1,10 @@
-// The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), scenes 3 to 5 in group.js.
+// The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), 3 to 5 in group.js, 6 to 10 in trip.js.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, PICTURES, SCRIPT, WEEKEND, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1dor3o';
-import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1dor3o';
-import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1dor3o';
-import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1dor3o';
+import { FRIENDS, PICTURES, SCENES, SCRIPT, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1e9vd4';
+import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1e9vd4';
+import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1e9vd4';
+import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1e9vd4';
+import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1e9vd4';
 
 // near: name, how to get there, km, minutes on a normal day, minutes in the worst crowds, crowd out of 5. Measured from the main beach.
 export const PLACES = [
@@ -43,14 +44,14 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   const $ = id => document.getElementById(id);
   const FIRST = day(2027, 0, 1), SPAN = 6; // the calendar runs from January to June 2027
   let view, base, open, place, dates, landed, mine, winner, timer;
-  let edge = false; // the edge case of this scene is showing
-  // view: three, listing, poll, votes, pair or set, then the ones in group.js. base: where a listing goes back to.
-  const clear = () => { clearTimeout(timer); [view, base, open, place, dates, landed, mine, winner] = ['three', 'three', , , [], 0, , ,]; edge = false; Object.assign(g, fresh()); };
+  // view: three, listing, poll, votes, pair or set, then the ones in group.js and trip.js. base: where a listing goes back to.
+  const clear = () => { clearTimeout(timer); [view, base, open, place, dates, landed, mine, winner] = ['three', 'three', , , [], 0, , ,]; Object.assign(g, fresh()); };
   const by = id => PLACES.find(each => each.id === id);
   const range = place => `${rupees(place.from)} to ${rupees(place.to)}`;
   const costs = place => rows([...[['Stay, 2 nights', 'bed'], ['Car with driver', 'car'], ['Local rides', 'map-pin'], ['Food', 'food']].map(([name, icon], i) => [name, rupees(place.costs[i]), '', icon]), ['Flights', 'Excluded', 'later', 'plane']]);
   const g = fresh();
   const group = groupViews(g, { view: () => view, dates: () => spell(...dates) });
+  const later = tripViews(g, { view: () => view, side: group.side });
   clear();
   const count = n => n === 1 ? '1 vote' : n ? `${n} votes` : 'No votes yet';
 
@@ -142,27 +143,31 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     set: 'That’s the where and the when. Next, the six of you.',
   };
 
-  Object.assign(VIEWS, group.VIEWS);
-  Object.assign(SIDES, group.SIDES);
-  Object.assign(BARS, group.BARS);
-  Object.assign(HINTS, group.HINTS);
-  const grouped = () => view in group.VIEWS;
+  for (const { VIEWS: views, SIDES: sides, BARS: bars, HINTS: hints } of [group, later]) {
+    Object.assign(VIEWS, views);
+    Object.assign(SIDES, sides);
+    Object.assign(BARS, bars);
+    Object.assign(HINTS, hints);
+  }
+  const grouped = () => view in group.VIEWS || view in later.VIEWS;
   // Views that end with the left column's list on phones.
-  const LISTED = ['stays', 'stay', 'beach', 'locked'];
+  const LISTED = ['stays', 'stay', 'beach', 'locked', 'days', 'easier', 'lanes'];
 
   function strip(cost) {
-    const done = view === 'set' || grouped();
-    const each = ['tight', 'budget'].includes(view) || (grouped() && g.stop) ? rupees(group.limit()) : 'About ₹8,000';
+    const done = view === 'set' || grouped(), people = `${at(view) >= at('dropout') ? 5 : 6} adults`;
+    const each = ['tight', 'six', 'budget'].includes(view) || (grouped() && g.stop) ? rupees(group.limit()) : 'About ₹8,000';
     $('trip-place').textContent = done ? place.name : 'Like your photo';
     $('trip-dates').textContent = done ? spell(...dates, true) : 'One weekend';
     $('trip-budget').textContent = each;
     $('trip-cost').textContent = cost;
+    $('trip-people').textContent = people;
     $('trip').classList.toggle('done', done);
-    $('trip-short').innerHTML = done ? `<b>${place.name}</b> <span>${spell(...dates, true)}, 6 adults</span>` : '<b>A beach</b> <span>One weekend, 6 adults</span> <strong>₹8,000 each</strong>';
+    $('trip-short').innerHTML = done ? `<b>${place.name}</b> <span>${spell(...dates, true)}, ${people}</span>` : '<b>A beach</b> <span>One weekend, 6 adults</span> <strong>₹8,000 each</strong>';
   }
   // The left column. It follows the open place, and from the budget on, the stay: another stay means other activities.
   function leftSide() {
-    if (['budget', 'group', 'look', 'stays', 'stay', 'beach', 'decide', 'locked'].includes(view)) {
+    if (['easier', 'lanes', 'marathon', 'rain'].includes(view)) return PONDY;
+    if (at(view) >= at('budget')) {
       const stay = view === 'budget' ? group.at(STOPS[g.stop].stay) : group.stay();
       return { title: `Around the ${stay.short}`, list: stay.around, quotes: stay.said.slice(0, view === 'stay' ? 1 : 2) };
     }
@@ -173,19 +178,18 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   function sides() {
     $('near').innerHTML = around(leftSide());
     $('place-side').innerHTML = SIDES[view]();
-    if (edge) $('place-side').querySelector('.book')?.remove(); // the edge screen has its own way on
-    const bar = !edge && BARS[view]?.();
+    const bar = BARS[view]?.();
     $('place-bar').hidden = !bar;
     if (bar) $('place-bar').innerHTML = `<p><b>${bar[0]}</b>${bar[1]}</p>${bar[2]}`;
     const about = view === 'set' ? place : view === 'listing' && open;
-    strip(grouped() ? rupees(['stays', 'stay', 'beach', 'decide', 'locked'].includes(view) ? group.stay().each : ['rooms', 'swap'].includes(view) ? place.from : group.limit()) : about ? `From ${rupees(about.from)}` : `${rupees(PLACES[0].from)} and up`);
+    strip(grouped() ? rupees(view in later.VIEWS ? later.each() : at(view) >= at('stays') ? group.stay().each : ['rooms', 'swap'].includes(view) ? place.from : group.limit()) : about ? `From ${rupees(about.from)}` : `${rupees(PLACES[0].from)} and up`);
     $('hint-text').textContent = HINTS[view] ?? (mine ? 'Pick the dates, or open a beach again.' : waiting() ? 'Votes show up here as they come in.' : 'Three votes are in. Your turn.');
     moved();
   }
   function draw() {
-    $('place-body').innerHTML = edge ? group.EDGES[view]() : VIEWS[view]() + (group.tries() && `<div class="narrow-only">${group.tries()}</div>`) + (LISTED.includes(view) ? narrow(leftSide()) : '');
+    $('place-body').innerHTML = VIEWS[view]() + (group.tries() && `<div class="narrow-only">${group.tries()}</div>`) + (LISTED.includes(view) ? narrow(leftSide()) : '');
     $('places').classList.toggle('one', !['three', 'votes'].includes(view));
-    if (view === 'budget' && !edge) group.money($);
+    if (view === 'budget') group.money($);
     sides();
   }
   // Draws again after something changed by itself or by a tap. Whatever had the focus keeps it.
@@ -199,7 +203,7 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     const last = view === 'listing' && open;
     if (view === 'votes' && next === 'listing') landed = FRIENDS.length; // the rest vote while she reads
     view = next;
-    edge = false;
+    if (view === 'again') g.n = Math.max(g.n, 2); // two steps were done before the connection broke
     open = by(id);
     if (view === 'three' || view === 'votes') base = view;
     tell('');
@@ -232,7 +236,7 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   }
   function vote(id) {
     if (!winner) { winner = id; return show('pair'); }
-    go(8);
+    to('dates');
     if (id !== 'chennai') story('a vote for Chennai and Pondicherry');
   }
 
@@ -299,8 +303,8 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     (same.disabled ? $('food-done') : same).focus();
   });
   for (const id of ['food-done', 'food-skip']) $(id).addEventListener('click', () => {
-    const next = view === 'swap' ? 12 : 11, [veg, non] = next === 12 ? FOOD.then : FOOD.first, same = g.veg === veg && g.non === non;
-    go(next);
+    const next = view === 'swap' ? 'swap' : 'rooms', [veg, non] = next === 'swap' ? FOOD.then : FOOD.first, same = g.veg === veg && g.non === non;
+    to(next);
     if (!same) story(`${veg} veg, ${non} non-veg`);
   });
   $('food-close').addEventListener('click', shut);
@@ -315,64 +319,60 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   $('dates-close').addEventListener('click', shut);
   $('dates-save').addEventListener('click', () => {
     const same = going === PLACES[0] && String(chosen) === String(WEEKEND);
-    go(9);
+    to('set');
     if (!same) story(`${PLACES[0].name}, ${spell(...WEEKEND, true)}`);
   });
   wide.addEventListener('change', () => { if ($('dates').open) drawDates(); });
 
   // The demo has one story. A different choice is fine to try, but the next scene follows the script, and says so.
   const story = what => tell(`This demo follows Riya’s story, so it goes on with ${what}.`);
-  const on = (i, same, what) => { go(i); if (!same) story(what); };
+  const to = id => go(at(id));
+  const on = (id, same, what) => { to(id); if (!same) story(what); };
+  const after = () => SCENES[where() + 1].id;
   const ACTS = {
     ask: () => show('poll'),
-    share: () => { if (grouped()) return on(where() + 1, false, 'Riya deciding by herself. Sharing would send her friends a link, no sign-in'); landed = 0; mine = winner = undefined; show('votes'); tell('Nothing is really sent. In this demo, three friends vote by themselves.'); },
+    share: () => { if (grouped()) return on(after(), false, 'Riya deciding by herself. Sharing would send her friends a link, no sign-in'); landed = 0; mine = winner = undefined; show('votes'); tell('Nothing is really sent. In this demo, three friends vote by themselves.'); },
     vote: () => { winner = undefined; show('pair'); },
     unsure: () => vote(pair(winner)[0]),
     dates: () => calendar(view === 'listing' ? open : view === 'set' ? place : by(tally(mine).lead)),
     place: () => show(base),
     again: restart,
     food,
-    swap: () => on(12, NAMES.every(name => g.rooms[name] === ROOMS[name]), 'girls in one room and boys in the other'),
-    tight: () => go(13),
+    swap: () => on('swap', NAMES.every(name => g.rooms[name] === ROOMS[name]), 'girls in one room and boys in the other'),
+    tight: () => to('tight'),
     skip: () => show(THINK[view][1]),
-    budget: () => show('budget'),
-    use: () => on(15, g.stop === 2, '₹8,000 each'),
-    lower: () => on(15, false, '₹8,000 each'),
-    look: () => go(16),
-    retry: () => { g.n = 0; show('look'); },
+    use: () => on('group', g.stop === 2, '₹8,000 each'),
+    look: () => to('look'),
+    find: () => on('flights', PEOPLE.every(({ name, city }) => (g.city[name] ?? city) === city), 'the cities in the script'),
+    meet: () => tell('The time to meet stays at 7:30 pm in this demo.'),
     stays: () => { g.pick = 'home'; show('stays'); },
-    beach: () => go(19),
-    next: () => on(where() + 1, g.pick === (view === 'beach' ? 'beach' : 'home'), view === 'beach' ? 'the homestay on the beach' : 'the homestay'),
-    sand: () => go(19),
-    keep: () => on(20, false, 'the homestay on the beach'),
-    alone: () => go(21),
-    vote6: () => on(where() + 1, false, 'Riya deciding by herself. A vote would show counts, never names'),
+    beach: () => to('beach'),
+    next: () => on(after(), !['stays', 'stay', 'beach'].includes(view) || g.pick === (view === 'beach' ? 'beach' : 'home'), view === 'beach' ? 'the homestay on the beach' : 'the homestay'),
+    sand: () => to('beach'),
+    keep: () => on('decide', false, 'the homestay on the beach'),
+    alone: () => to('locked'),
+    vote6: () => on(after(), false, 'Riya deciding by herself. A vote would show counts, never names'),
     tellall: () => tell('Nothing is really sent in this demo.'),
     pool: () => { g.pool = !g.pool; redraw(); },
     safe: () => { g.asked = true; redraw(); },
-    edge: () => what(),
   };
-  function what() {
-    edge = !edge;
-    if (edge) clearTimeout(timer); else run();
-    draw();
-    $('places').scrollTo(0, 0);
-    $('place-body').querySelector('h2').focus();
-  }
   $('place-body').addEventListener('input', e => {
+    if (e.target.dataset.city) g.city[e.target.dataset.city] = e.target.value;
     if (e.target.id !== 'money') return;
     g.stop = Number(e.target.value);
     group.money($);
     sides();
   });
   $('place-body').addEventListener('click', e => {
-    const { room, stay, open: look } = e.target.closest('button')?.dataset ?? {};
+    const { room, stay, open: look, who, diet } = e.target.closest('button')?.dataset ?? {};
     if (room) {
       const [name, id] = room.split(' ');
       if (id === 'unsaid') { g.unsaid[name] = true; delete g.rooms[name]; } else g.rooms[name] = id;
       return redraw();
     }
     if (stay) { g.pick = stay; return redraw(); }
+    if (who) { g.who = who; return redraw(); }
+    if (diet !== undefined) { g.diet = diet; return redraw(); }
     if (look) { [g.pick, g.asked] = [look, false]; return show('stay'); }
     const go = e.target.closest('[data-place]'), thumb = e.target.closest('[data-photo]'), picture = e.target.closest('[data-vote]');
     if (go) return go.dataset.place ? show('listing', go.dataset.place) : show(base);
@@ -385,7 +385,8 @@ export function mountPlaces({ tell, moved, restart, wait }) {
     const act = e.target.closest('.spot [data-do]')?.dataset.do;
     if (!act) return;
     menu(false);
-    ACTS[act]();
+    // "else:" is a choice the story doesn't take. It moves on with the script and says so.
+    if (act.startsWith('else:')) on(after(), false, act.slice(5)); else ACTS[act]();
   });
   function menu(open) {
     $('myriad').classList.toggle('menu', open);
@@ -394,34 +395,33 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   $('plan-menu').addEventListener('click', () => menu($('plan-menu').ariaExpanded !== 'true'));
   $('trip-more').addEventListener('click', () => { $('trip-more').ariaExpanded = $('trip').classList.toggle('open'); });
 
-  // The scene on screen, as its number in SCENES.
-  const where = () => $('dates').open ? 8 : $('food').open ? 10 : { three: 2, listing: base === 'three' ? 3 : mine ? 7 : 5, poll: 4, votes: mine ? 7 : 5, pair: winner ? 7 : 6, set: 9, rooms: 11, swap: 12, tight: 13, budget: 14, group: 15, look: 16, stays: 17, stay: 18, beach: 19, decide: 20, locked: 21 }[view];
+  // The scene on screen, as its number in SCENES. Most views carry the name of their scene.
+  const where = () => at($('dates').open ? 'dates' : $('food').open ? 'food' : view === 'listing' && base === 'three' ? 'listing' : ['listing', 'votes'].includes(view) ? mine ? 'pair2' : 'votes' : view === 'pair' && winner ? 'pair2' : view);
   // Jumps to a scene as the script has it, whatever happened before.
   function go(i, back) {
     shut();
     menu(false);
     clear();
-    if (i > 5 || back) landed = FRIENDS.length;
-    if (i === 7) winner = 'chennai';
-    if (i > 7) [base, mine] = ['votes', 'chennai'];
-    if (i > 8) [place, dates] = [PLACES[0], WEEKEND];
-    if (i > 9) told(g, i);
-    if (i === 11 && back) g.rooms = { ...ROOMS };
+    if (i > at('votes') || back) landed = FRIENDS.length;
+    if (i === at('pair2')) winner = 'chennai';
+    if (i > at('pair2')) [base, mine] = ['votes', 'chennai'];
+    if (i >= at('set')) [place, dates] = [PLACES[0], WEEKEND];
+    if (i > at('set')) told(g, i);
+    if (i === at('rooms') && back) g.rooms = { ...ROOMS };
     if (back) g.came = 6;
-    if (i === 18) g.asked = true;
-    show({ 2: 'three', 3: 'listing', 4: 'poll', 5: 'votes', 6: 'pair', 7: 'pair', 8: 'votes', 9: 'set', 10: 'set', 11: 'rooms', 12: 'swap', 13: 'tight', 14: 'budget', 15: 'group', 16: 'look', 17: 'stays', 18: 'stay', 19: 'beach', 20: 'decide', 21: 'locked' }[i], i === 3 && 'chennai');
-    if (i === 8) calendar(PLACES[0], WEEKEND);
-    if (i === 10) food();
+    if (i === at('stay')) g.asked = true;
+    const { id } = SCENES[i];
+    show({ pair2: 'pair', dates: 'votes', food: 'set' }[id] ?? id, id === 'listing' && 'chennai');
+    if (i === at('dates')) calendar(PLACES[0], WEEKEND);
+    if (i === at('food')) food();
   }
 
   return {
     at: where,
     go,
-    what,
-    odd: () => edge,
     // A new request: the strip goes back to what the photo and the words said.
     reset() { clear(); strip('Not yet'); },
     close() { clearTimeout(timer); shut(); menu(false); },
-    escape() { if ($('plan-menu').ariaExpanded === 'true') { menu(false); $('plan-menu').focus(); } else if (view === 'listing') show(base); else if (view === 'poll' || view === 'pair') show(base); else if (edge) what(); else if (view === 'stay') ACTS.stays(); },
+    escape() { if ($('plan-menu').ariaExpanded === 'true') { menu(false); $('plan-menu').focus(); } else if (view === 'listing') show(base); else if (view === 'poll' || view === 'pair') show(base); else if (view === 'stay') ACTS.stays(); },
   };
 }
