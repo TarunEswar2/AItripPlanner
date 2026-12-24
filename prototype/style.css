@@ -222,8 +222,9 @@ h1 + p { margin: 4px 0 32px; font-size: 28px; }
 #scenes button:disabled { color: #9b9b9b; cursor: default; }
 #scene-name { max-width: 210px; height: 28px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: #000; font: 700 12px/16px Lato, sans-serif; text-align: center; field-sizing: content; cursor: pointer; }
 #scene-name:hover { background-color: var(--pale); }
-#scenes #fast { height: 22px; margin-left: 10px; padding: 0 10px; border: 1px solid #065af3; background: #fff; font: 700 11px/14px Lato, sans-serif; }
-#scenes #fast[aria-pressed=true] { background: #065af3; color: #fff; }
+#scenes #explain { margin-left: 6px; }
+#scenes :is(#fast, #explain) { height: 22px; padding: 0 10px; border: 1px solid #065af3; background: #fff; font: 700 11px/14px Lato, sans-serif; }
+#scenes :is(#fast, #explain)[aria-pressed=true] { background: #065af3; color: #fff; }
 .sheet #scenes { margin: 8px 0 -14px; }
 .touch { display: none; }
 
@@ -352,13 +353,11 @@ h1 + p { margin: 4px 0 32px; font-size: 28px; }
 #trip-short b { display: block; font-size: 16px; }
 #trip-short span { margin-right: 8px; }
 #trip-short strong { font-weight: 700; color: #000; white-space: nowrap; }
-#trip-more { width: 44px; height: 32px; flex: none; display: grid; place-content: center; border: 0; background: none; color: #000; cursor: pointer; position: relative; }
-#trip-more::after { content: ''; position: absolute; inset: -6px 0; }
-#trip-more .ico { width: 16px; height: 16px; }
-#trip-more[aria-expanded=true] .ico { transform: rotate(180deg); }
+#trip-plan { position: relative; display: flex; align-items: center; gap: 6px; flex: none; height: 36px; margin-right: 12px; padding: 0 12px; border: 0; border-radius: 18px; background: #0c58b4; color: #fff; font: 700 13px/16px Lato, sans-serif; cursor: pointer; }
+#trip-plan::after { content: ''; position: absolute; inset: -4px 0; }
+#trip-plan .ico { width: 16px; height: 16px; }
+#trip-short :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #trip dl { display: none; }
-#trip.open { flex-wrap: wrap; }
-#trip.open dl { order: 1; flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 12px 8px 0; }
 #trip dt { margin-bottom: 4px; font-size: 12px; }
 #trip dd { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 900; color: #000; white-space: nowrap; }
 #trip dd .ico { width: 20px; height: 20px; color: var(--text); }
@@ -426,18 +425,18 @@ section.narrow-only { display: block; }
 #place-bar .book { width: 180px; }
 .planned #place-side { grid-area: sum-start / 1 / cards-end / -1; z-index: 3; padding: 20px 16px; background: #fff; overflow-y: auto; }
 .planned.menu #place-side { display: flex; flex-direction: column; gap: 20px; }
-#place-side > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+#place-side > div:first-of-type { display: flex; flex-direction: column; gap: 4px; }
 #place-side small { font-size: 12px; }
 #place-side .big { font-size: 18px; line-height: 22px; }
 #place-side strong { font-size: 16px; font-weight: 900; color: #000; }
 
 @media (min-width: 1100px) {
   .asking #trip, .planned #trip { gap: 16px; padding: 0 16px; }
-  #trip dl, #trip.open dl { order: 0; flex: 1; display: flex; justify-content: space-between; gap: 12px; padding: 0; }
+  #trip dl { order: 0; flex: 1; display: flex; justify-content: space-between; gap: 12px; padding: 0; }
   #trip dl > div { flex: none; }
   #trip dd { font-size: 18px; line-height: 22px; }
   #trip img { width: 40px; height: 40px; }
-  #trip-short, #trip-more { display: none; }
+  #trip-short, #trip-plan { display: none; }
   .asking header { height: 91px; border-bottom: 1px solid var(--line); }
   .asking #trip { top: 0; left: 192px; right: 320px; height: 90px; border: 0; }
   #myriad.asking main { padding-top: 24px; }
@@ -519,7 +518,7 @@ section.narrow-only { display: block; }
 
 @media (min-width: 1100px) and (max-width: 1430px) { /* small laptops: the strip is only 550 px wide */
   #trip img { display: none; }
-  #trip dl, #trip.open dl { gap: 12px; justify-content: space-between; }
+  #trip dl { gap: 12px; justify-content: space-between; }
   #trip dl > div:nth-child(n+4) { flex: 0 1 86px; } /* the two costs wrap their labels */
   #trip dd { font-size: 14px; line-height: 20px; }
   #trip dd .ico { width: 16px; height: 16px; }
@@ -643,17 +642,60 @@ b.fit.yes { color: #007e7d; }
 #history { display: flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 12px; border: 1px solid #cce8ff; border-radius: 18px; background: #fff; color: #0c58b4; font: 700 13px/16px Lato, sans-serif; white-space: nowrap; cursor: pointer; }
 #history:hover { background: var(--pale); }
 #history .ico { width: 16px; height: 16px; }
-#log { max-height: 86dvh; padding-bottom: 0; }
-#log[open] { display: flex; flex-direction: column; }
-#log-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
-#log-body h3 { margin: 12px 0 0; color: #000; font-size: 14px; line-height: 18px; }
-#log-body h3:first-child { margin-top: 0; }
+.drawer { max-height: 86dvh; padding-bottom: 0; }
+.drawer[open] { display: flex; flex-direction: column; }
+#log-body, #plan-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
+:is(#log-body, #plan-body) h3 { margin: 12px 0 0; color: #000; font-size: 14px; line-height: 18px; }
+:is(#log-body, #plan-body) h3:first-child { margin-top: 0; }
 .past { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #d8d8d8; border-radius: 12px; background: #fff; color: #000; font: 14px/18px Lato, sans-serif; text-align: left; cursor: pointer; }
 .past:hover { border-color: var(--blue); }
 .past small { color: var(--text); font-size: 12px; line-height: 14px; }
 .past b { font-size: 15px; line-height: 19px; }
 .past span { display: flex; gap: 8px; margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #f3f9ff; }
 .past .ico { width: 16px; height: 16px; flex: none; margin-top: 1px; color: #065af3; }
+
+/* The plan so far */
+.plan-open { display: flex; align-items: center; gap: 12px; flex: none; min-height: 56px; padding: 8px 14px; border: 1px solid var(--blue); border-radius: 12px; background: #f3f9ff; color: var(--text); font: 12px/15px Lato, sans-serif; text-align: left; cursor: pointer; }
+.plan-open:hover { background: var(--pale); }
+.plan-open .ico { width: 20px; height: 20px; flex: none; color: #0c58b4; }
+.plan-open b { display: block; margin-bottom: 2px; color: #0c58b4; font-size: 15px; line-height: 19px; }
+.part { flex: none; border: 1px solid #d8d8d8; border-radius: 12px; background: #fff; color: var(--text); font: 13px/17px Lato, sans-serif; }
+.part[open] { border-color: var(--blue); }
+.part summary { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 12px; list-style: none; cursor: pointer; }
+.part summary::-webkit-details-marker { display: none; }
+.part summary > span { flex: 1; min-width: 0; }
+.part summary b { display: block; color: #000; font-size: 15px; line-height: 19px; }
+.part summary > .ico { width: 18px; height: 18px; flex: none; color: #0c58b4; }
+.part summary > .ico:last-child { width: 16px; height: 16px; margin-top: 2px; color: var(--text); }
+.part[open] summary > .ico:last-child { transform: rotate(180deg); }
+.part small { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: #000; font-size: 12px; line-height: 16px; }
+.part .answers { gap: 3px; }
+.part .answers i { width: 16px; height: 16px; animation: none; }
+.part .answers .ico { width: 10px; height: 10px; }
+.flag { flex: none; padding: 2px 6px; border-radius: 4px; background: #e6fff9; color: #007069; font: 700 11px/14px Lato, sans-serif; }
+.flag.try-out { background: #fff1e5; color: #a34700; }
+.options { display: grid; gap: 6px; padding: 0 12px 12px; }
+.options [data-try] { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fff; color: var(--text); font: 12px/16px Lato, sans-serif; text-align: left; cursor: pointer; }
+.options [data-try]:hover { border-color: var(--blue); }
+.options [aria-pressed=true] { border-color: var(--blue); background: #f3f9ff; box-shadow: 0 0 0 1px var(--blue); }
+.options b { display: block; color: #000; font-size: 14px; line-height: 18px; }
+.options em { flex: none; color: #000; font-style: normal; font-weight: 700; }
+.back-to { min-height: 44px; border: 0; background: none; color: #0c58b4; font: 700 13px/17px Lato, sans-serif; text-align: left; cursor: pointer; }
+.left { padding: 4px 0; font-size: 13px; line-height: 18px; }
+#plan-cost { flex: none; flex-wrap: wrap; gap: 4px 16px; margin: 0 -16px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 17px; }
+#plan-cost b { display: block; color: #000; font-size: 18px; line-height: 22px; }
+#plan-cost small { color: #a34700; font-size: 12px; }
+/* What is happening, for whoever is watching */
+#why { position: fixed; z-index: 3; left: 12px; right: 12px; bottom: 64px; display: flex; align-items: flex-start; gap: 4px; max-width: 480px; margin: 0 auto; padding: 10px 4px 12px 14px; border-radius: 14px; background: #16233a; color: #fff; box-shadow: 0 6px 24px #16233a40; font: 13px/18px Lato, sans-serif; text-align: left; animation: why .35s ease-out; }
+#why[hidden] { display: none; }
+#why b { display: block; color: #9cd4ff; font-size: 12px; line-height: 16px; }
+#why p { flex: 1; }
+#why-close { width: 36px; height: 36px; flex: none; margin-top: -4px; display: grid; place-content: center; border: 0; background: none; color: #fff; cursor: pointer; }
+#why-close .ico { width: 14px; height: 14px; }
+@keyframes why { from { opacity: 0; transform: translateY(12px); } }
+.planned #why { position: relative; grid-area: cards; place-self: end center; left: auto; right: auto; bottom: auto; margin: 0 12px 10px; }
+@media (max-width: 1099px) { .planned:has(#why:not([hidden])) #place-body { padding-bottom: 104px; } } /* so the last lines can scroll clear of the bubble */
+.sheet #why { position: static; max-width: none; margin: 16px 0 0; }
 
 /* ---------- Scenes 6 to 10: flights, the weekend, booking ---------- */
 .cities { display: grid; gap: 8px 16px; margin-top: 16px; }
@@ -715,7 +757,12 @@ b.fit.yes { color: #007e7d; }
   .ways { grid-template-columns: 1fr 1fr; }
   .ways.three { grid-template-columns: repeat(3, 1fr); }
   .answer { grid-area: said; }
-  #log { width: 420px; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-radius: 16px 0 0 16px; }
+  .drawer { width: 420px; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-radius: 16px 0 0 16px; }
+  .plan-open { order: -1; }
+  .planned #why { position: fixed; right: 16px; bottom: 16px; width: 288px; margin: 0; }
+  .planned #why::before { content: ''; position: absolute; left: -7px; bottom: 22px; border: 8px solid #0000; border-left-width: 0; border-right-color: #16233a; }
+  .planned #place-side { padding-bottom: 170px; }
+  #plan-cost { margin: 0 -24px; padding: 12px 24px; }
   .cities { grid-template-columns: 1fr 1fr; }
   .flights li { grid-template-columns: 130px 1fr 110px 72px; }
   .flights .track { order: 0; grid-column: auto; }
@@ -725,5 +772,5 @@ b.fit.yes { color: #007e7d; }
   .answer .said li { flex: 1; }
 }
 @media (max-width: 760px), (min-width: 1100px) and (max-width: 1430px) { #trip #history { width: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; position: relative; } #trip #history::after { content: ''; position: absolute; inset: -4px; } }
-@media (max-width: 400px) { .filter button { padding: 0 10px; } #scene-name { max-width: 170px; } #food-body section { padding: 16px 6px; } #food-body section div { gap: 4px; } #food-body h3 { font-size: 14px; } }
+@media (max-width: 400px) { .filter button { padding: 0 10px; } #scene-name { max-width: 128px; } #scenes :is(#fast, #explain) { padding: 0 8px; } #food-body section { padding: 16px 6px; } #food-body section div { gap: 4px; } #food-body h3 { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

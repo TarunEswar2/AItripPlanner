@@ -1,12 +1,12 @@
 // Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js. The rest is in trip.js.
-import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1f3k2a';
-import { MONEY, ROOM_LINE, SAND, SWAP, WISHES, at } from './poll.js?v=my1f3k2a';
-import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1f3k2a';
+import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1fwhwz';
+import { at } from './poll.js?v=my1fwhwz';
+import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1fwhwz';
 
-export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: true, n: 0, city: {}, who: 'Ananya', diet: '' });
+export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: false, things: [], n: 0, city: {}, who: 'Ananya', diet: '' });
 // The group as the story has it at a scene. Whatever was tapped, the next scene starts from this.
 export const told = (g, scene) => {
-  [g.veg, g.non] = scene >= at('swap') ? FOOD.then : FOOD.first;
+  if (scene > at('food')) [g.veg, g.non] = scene >= at('swap') ? FOOD.then : FOOD.first;
   if (scene >= at('swap')) g.rooms = { ...ROOMS };
   if (scene > at('budget')) g.stop = 2;
   if (scene >= at('beach')) g.pick = 'beach';
@@ -26,9 +26,9 @@ export function groupViews(g, trip) {
   const fits = each => each <= limit() ? '<b class="fit yes">Fits your budget</b>' : `<b class="fit">${ico('info')}${rupees(each - limit())} over your ${rupees(limit())}</b>`;
   const friendsSee = 'What your friends see. No names, no sign-in.';
 
-  const think = (line, title) => () => {
+  const think = title => () => {
     const [steps] = THINK[trip.view()];
-    return `${bubble(line)}${band(title, '')}<ol class="steps">${steps.slice(0, g.n + 1).map(([name, found, icon], i) =>
+    return `${band(title, '')}<ol class="steps">${steps.slice(0, g.n + 1).map(([name, found, icon], i) =>
       `<li${i < g.n ? ' class="done"' : ''}>${ico(icon)}${name}<small>${found}</small></li>`).join('')}</ol>${button('skip', 'Stop and show me', 'line unsure')}`;
   };
   const food = () => `${g.veg} veg, ${g.non} non-veg${g.veg + g.non < ALL ? `, ${ALL - g.veg - g.non} open` : ''}`;
@@ -49,17 +49,17 @@ export function groupViews(g, trip) {
   const tries = () => TRIES[trip.view()] ? `<div class="tries"><h3>${ico('sparkles')}You could also</h3>${TRIES[trip.view()].map(([act, label, icon]) => `<button type="button" class="try" data-do="${act}">${ico(icon)}${label}</button>`).join('')}</div>` : '';
 
   const VIEWS = {
-    rooms: () => `${bubble(ROOM_LINE)}${band('Who goes where?', 'I don’t guess from names')}
+    rooms: () => `${band('Who goes where?', 'I don’t guess from names')}
       <div class="who"><ul>${NAMES.map(name => `<li><b>${name}</b><span role="group" aria-label="${name}">${g.unsaid[name]
         ? [['girls', 'Girls’ room'], ['boys', 'Boys’ room']].map(([id, label]) => `<button type="button" data-room="${name} ${id}" aria-pressed="${g.rooms[name] === id}">${label}</button>`).join('')
         : [['girls', 'Girl'], ['boys', 'Boy'], ['unsaid', 'Rather not say']].map(([id, label]) => `<button type="button" data-room="${name} ${id}" aria-pressed="${g.rooms[name] === id}">${label}</button>`).join('')}</span></li>`).join('')}</ul>
       <div class="rooms">${[['girls', 'Girls’ room'], ['boys', 'Boys’ room']].map(([id, label]) => `<section class="box"><h3>${ico('bed')}${label}</h3>
         <p>${count(id).map(name => `<span class="tag-name">${name}</span>`).join('') || 'Empty so far'}</p></section>`).join('')}
         ${Math.max(count('girls').length, count('boys').length) > 3 ? `<p class="warn">${ico('info')}More than three in one room is tight. A third room adds about ₹1,750 each.</p>` : ''}</div></div>`,
-    swap: () => `${bubble(SWAP)}${band('Changed', 'Your rooms stay the same')}<div class="ways">
+    swap: () => `${band('Changed', 'Your rooms stay the same')}<div class="ways">
       <section class="box was"><h3>Before</h3>${plate(FOOD.first)}</section><section class="box now"><h3>${ico('tick')}Now</h3>${plate([g.veg, g.non])}</section></div>
       <p class="idea">${ico('food')}<span><b>That’s five of you, so one is still open</b>I’ll pick places that serve both. The sixth can tell you later.</span></p>`,
-    tight: think(MONEY, 'Let me see what ₹6,000 covers'),
+    tight: think('Let me see what ₹6,000 covers'),
     budget: () => `${band('How much each?', 'Per person, excluding flights')}<section class="money">
       <output id="money-each" for="money"></output>
       <input type="range" id="money" min="0" max="${STOPS.length - 1}" step="1" value="${g.stop}" aria-label="Budget per person, excluding flights">
@@ -71,8 +71,8 @@ export function groupViews(g, trip) {
       <section class="poll"><small>${friendsSee}</small><h2>${rupees(limit())} each, excluding flights. Okay for you?</h2>
         <p>Two nights, food and getting around. You book your own flight.</p>
         <p class="pair still"><span class="book">Works for me</span><span class="line">Too much for me</span></p></section>`,
-    look: think(WISHES, 'Checking stays with two rooms near the beach'),
-    again: think('try again', 'Picking up where it stopped'),
+    look: think('Checking stays with two rooms near the beach'),
+    again: think('Picking up where it stopped'),
     stays: () => `${limit() < 12000 ? band(`No resort fits ${rupees(limit())}`, 'The closest is ₹12,000 each. Here’s a middle way.') : band('All three fit', 'Excluding flights')}
       <div class="trio stays">${STAYS.map(each => `${stayCard(each, `<p class="fact">${ico('clock')}${closeBy(each)} things within 20 min</p>`)}
         <button type="button" class="line" data-open="${each.id}">Photos and reviews</button></article>`).join('')}</div>
@@ -86,7 +86,7 @@ export function groupViews(g, trip) {
           <ul>${stay().good.map(text => `<li>${ico('tick')}${text}</li>`).join('')}<li class="caution">${ico('info')}${stay().caution}</li></ul></div>
         <section class="answer">${g.asked ? `${bubble('is it okay to walk back here at night?')}<h3>${ico('sparkles')}Mostly yes. Two of three recent guests said so.</h3>` : `<h3>What guests say</h3>${g.pick === 'home' ? button('safe', 'Is it okay to walk back here at night?', 'line') : ''}`}
           ${said(stay().said)}</section></article>`,
-    beach: () => `${bubble(SAND)}${band('This one is right on the sand', 'For the same price, but further from the city')}
+    beach: () => `${band('This one is right on the sand', 'For the same price, but further from the city')}
       <div class="trio stays two">${['beach', 'home'].map(stayBy).map(each => `${stayCard(each, each.around.filter(([name]) => /Beach|Temple/.test(name)).map(([name, how, , quick, worst]) => `<p class="fact">${ico(how)}${name}, ${spellTime(quick)}, ${spellTime(worst)} when packed</p>`).join(''))}</article>`).join('')}</div>`,
     decide: () => `${band('Who decides on the stay?', 'Your call. You can also ask the others.')}<div class="ways three">
       <section class="box now"><h3>${ico('user')}I’ll decide</h3><p>Locks it now. You can tell the others after.</p><p class="fact">${ico('clock')}Done right away</p>${button('alone', 'I’ll decide')}</section>
@@ -109,8 +109,8 @@ export function groupViews(g, trip) {
       <section class="box"><h3>${ico('users')}Ask again</h3><p>Pick a lower number and send the same question.</p>${button('else:aiming for ₹7,500', 'Ask again', 'line')}</section></div>`,
     lost: () => `${band('I lost the connection', 'This is what I had at 4:10 pm')}<ol class="steps old">${STAY_STEPS.slice(0, 2).map(([name, found, icon]) => `<li class="done">${ico(icon)}${name}<small>${found}</small></li>`).join('')}</ol>
       <p class="idea">${ico('info')}<span><b>Nothing you typed is lost</b>The group, the rooms and the budget are saved.</span></p>`,
-    unhappy: () => `${band('One of you isn’t happy with this stay', 'I don’t know who')}
-      <p class="idea">${ico('users')}<span><b>They tapped “Too far from the city”</b>Nothing is paid, so you can still change it.</span></p>`,
+    unhappy: () => `${band('Thanks for telling me. You can still change it', 'Nothing is paid')}<div class="ways">
+      ${[['now', 'beach', 'Sand at the door, further out'], ['', 'home', 'Closer to the city, a short walk to the beach']].map(([kind, id, line]) => { const each = stayBy(id), [, , km, quick] = each.around.find(([name]) => /Temple/.test(name)); return `<section class="box ${kind}"><h3>${ico('bed')}${each.name}</h3><p>${line}</p><p class="fact">${ico('car')}${km} km to the city temple, ${spellTime(quick)}</p><strong>${rupees(each.each)} each</strong></section>`; }).join('')}</div>`,
   };
 
   const left = () => {
@@ -121,7 +121,7 @@ export function groupViews(g, trip) {
       ['Budget', ...(['rooms', 'swap', 'tight', 'six', 'budget'].includes(trip.view()) ? ['Next', 'later'] : done(rupees(limit()))), 'star'],
       ['Stay', ...(now >= at('locked') ? done('Locked') : ['Open', 'later']), 'lock'],
       ['Flights', ...(now >= at('totals') ? done('Lined up') : [now >= at('cities') ? 'Now' : 'Later', 'later']), 'plane'],
-      ...(now >= at('cities') ? [['Car', ...(now >= at('days') ? done(now > at('smaller') ? 'Rental, 5 seats' : 'Rental') : ['With driver', 'later']), 'car']] : [])])}</div>`;
+      ...(now >= at('cities') ? [['Car', ...(now >= at('acts') ? done(now > at('smaller') ? 'Rental, 5 seats' : 'Rental') : ['With driver', 'later']), 'car']] : [])])}</div>`;
   };
   const side = (small, title, line, act) => () => `<div><small>${small}</small><h3 class="big">${title()}</h3><p>${line()}</p></div>${act()}${tries()}${left()}`;
   const use = () => button('use', `Use ${rupees(limit())}`);
@@ -142,7 +142,7 @@ export function groupViews(g, trip) {
     stay: side('Your stay', () => stay().name, cost, () => button('next', `Choose the ${stay().short}`)),
     beach: side('Your stay', () => stay().name, cost, () => button('next', 'Choose this one')),
     decide: side('Your stay', () => stay().name, cost, none),
-    locked: side('Your trip', () => stay().name, cost, () => button('next', 'Tell the group')),
+    locked: side('Your trip', () => stay().name, cost, () => button('next', 'I told the group')),
     unhappy: side('Your trip', () => stay().name, cost, () => button('next', 'Keep it') + button('else:keeping this stay', 'See the stays again', 'line')),
   };
   const BARS = {
@@ -155,13 +155,13 @@ export function groupViews(g, trip) {
     stays: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
     stay: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
     beach: () => [`${rupees(stay().each)} each`, 'Excluding flights', button('next', 'Choose this')],
-    locked: () => ['Stay locked', 'Nothing is paid', button('next', 'Tell the group')],
+    locked: () => ['Stay locked', 'Nothing is paid', button('next', 'I told them')],
     unhappy: () => ['Nothing is paid', 'You can still change it', button('next', 'Keep it')],
   };
   const HINTS = {
     rooms: 'Two rooms, got it. Who goes where?', swap: 'Only the food moves. Nothing else is asked again.', tight: 'Adding it up…', budget: 'Move the slider to see what the money buys.',
     group: 'Nobody can see who said no.', look: 'Counting travel time for a packed Saturday…', stays: 'Tap a stay. What you can do nearby changes with it.',
-    stay: 'Open a review, or go back and compare.', beach: 'Closer to the sea, further from everything else.', decide: 'You can decide now and still tell them after.', locked: 'Next, let the others know.', six: 'A little more brings Pondicherry back.', nope: 'A no counts, even without a name.', lost: 'It carries on from where it stopped.', again: 'Counting travel time for a packed Saturday…', unhappy: 'Next, everyone’s flights.',
+    stay: 'Open a review, or go back and compare.', beach: 'Closer to the sea, further from everything else.', decide: 'You can decide now and still tell them after.', locked: 'Tell the others, then tell me what they said.', six: 'A little more brings Pondicherry back.', nope: 'A no counts, even without a name.', lost: 'It carries on from where it stopped.', again: 'Counting travel time for a packed Saturday…', unhappy: 'Next, everyone’s flights.',
   };
 
   // The slider moves without redrawing itself, or the drag would stop.

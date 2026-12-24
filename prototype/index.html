@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1f3k2a">
+<link rel="stylesheet" href="style.css?v=my1fwhwz">
 </head>
 <body>
 
@@ -127,7 +127,7 @@
         <div><dt>Cost each, excluding flights</dt><dd id="trip-cost"></dd></div>
       </dl>
       <button type="button" id="history" title="Chat history" aria-label="Chat history"><i class="ico" style="--i:url(assets/clock.svg)"></i>History</button>
-      <button type="button" id="trip-more" aria-expanded="false" aria-label="Trip details"><i class="ico" style="--i:url(assets/chevron-down.svg)"></i></button>
+      <button type="button" id="trip-plan" aria-label="See the plan so far"><i class="ico" style="--i:url(assets/file.svg)"></i>Plan</button>
     </div>
     <div id="hello">
       <h1 tabindex="-1">Hi, I’m myriad</h1>
@@ -170,6 +170,8 @@
       <button type="button" id="add-image" hidden><i class="ico" style="--i:url(assets/image.svg)"></i>Add an image</button>
     </form>
     </div>
+    <!-- For whoever is watching: what is going on at this step. From WHY in poll.js. -->
+    <div id="why" role="note"><p><b>What’s happening</b><span id="why-text"></span></p><button type="button" id="why-close" aria-label="Hide this explanation"><i class="ico" style="--i:url(assets/close.svg)"></i></button></div>
     <!-- "Voice mode" in the Figma file -->
     <section id="voice" aria-label="Talk with myriad" hidden>
       <div class="orb"><i class="ico" style="--i:url(assets/sparkles.svg)"></i></div>
@@ -189,6 +191,7 @@
       <select id="scene-name" aria-label="Go to a step"></select>
       <button type="button" id="scene-next" aria-label="Next scene" title="Next scene"><i class="ico" style="--i:url(assets/arrow-right.svg)"></i></button>
       <button type="button" id="fast" aria-pressed="false" title="Shortens thinking and waiting">Faster</button>
+      <button type="button" id="explain" aria-pressed="true" title="Explains what is happening at each step">Explain</button>
     </div></div>
     <p>Scripted demo<span class="no-touch"> for the Group Coordinator</span>. Prices, votes and reviews are made up.<span class="touch"> Swipe to change scene.</span></p>
   </footer>
@@ -206,9 +209,16 @@
 </dialog>
 
 <!-- Chat history: one card for each main request and what came out of it. From the `chat` lines in poll.js. -->
-<dialog id="log" class="sheet" aria-labelledby="log-title">
+<dialog id="log" class="sheet drawer" aria-labelledby="log-title">
   <header><div><h2 id="log-title">Chat history</h2><p>What you asked, and what came out of it. Tap a card to go back there.</p></div><button type="button" id="log-close" class="shut" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
   <div id="log-body"></div>
+</dialog>
+
+<!-- The plan so far. One card for each part, with who is in and what else it could be. From plan.js. -->
+<dialog id="plan" class="sheet drawer" aria-labelledby="plan-title">
+  <header><div><h2 id="plan-title">The plan so far</h2><p>Tap a card to see who’s in and what else it could be.</p></div><button type="button" id="plan-close" class="shut" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
+  <div id="plan-body"></div>
+  <footer id="plan-cost" role="status"></footer>
 </dialog>
 
 <!-- Scene 3: who eats what. Filled by places.js. -->
@@ -222,15 +232,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1f3k2a';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1f3k2a';
-  import { mountPlaces } from './places.js?v=my1f3k2a';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, at, onRoute } from './poll.js?v=my1f3k2a';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1fwhwz';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1fwhwz';
+  import { mountPlaces } from './places.js?v=my1fwhwz';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1fwhwz';
+  import { eachAt, planBody, tryCost } from './plan.js?v=my1fwhwz';
+  import { rupees } from './ui.js?v=my1fwhwz';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1f3k2a', '../myriad-mascot/myriad-mascot.json?v=my1f3k2a'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1fwhwz', '../myriad-mascot/myriad-mascot.json?v=my1fwhwz'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -464,7 +476,7 @@
     $('note').textContent = text;
     noteTimer = setTimeout(() => { $('note').textContent = ''; }, 6000);
   }
-  const places = mountPlaces({ tell, moved, restart: () => go(0), wait, stop: stopAt });
+  const places = mountPlaces({ tell, moved, restart: () => go(0), wait, stop: stopAt, line, plan: openPlan });
   const where = () => planned ? places.at() : at(!$('work').hidden ? 'request' : lost ? 'vague' : 'start');
   // The step picker, grouped by scene. The short route lists only its own steps, and the one on screen.
   function listSteps(now) {
@@ -481,10 +493,23 @@
     $('scene-back').disabled = i === 0;
     $('scene-next').disabled = i === SCENES.length - 1;
     ask.placeholder = line(i);
+    if (i !== explained) { explained = i; $('why-text').textContent = WHY[SCENES[i].id]; explain($('explain').ariaPressed === 'true'); }
     $('voice-ask').textContent = `“${line(i)}”`;
     own.seek(SCENES[i].id === 'book' ? 0 : 1); // the last scene is MakeMyTrip again
     $('myriad').classList.toggle('home-again', SCENES[i].id === 'book');
   }
+  // The bubble comes back at every step while Explain is on. Closing it hides it for this step only.
+  let explained;
+  function explain(on) {
+    $('why').hidden = !on;
+    if (on) for (const each of $('why').getAnimations()) { each.cancel(); each.play(); }
+  }
+  $('why-close').addEventListener('click', () => explain(false));
+  $('explain').addEventListener('click', () => {
+    const on = $('why').hidden;
+    $('explain').ariaPressed = on;
+    explain(on);
+  });
   // Riya's first message says too little, so myriad asks for one thing it can work with.
   let lost = false;
   function vague() {
@@ -511,6 +536,26 @@
     if (e.target === $('log')) return $('log').close(); // a tap outside
     const card = e.target.closest('[data-scene]');
     if (card) { $('log').close(); go(Number(card.dataset.scene), true); }
+  });
+  /* ---------- The plan so far ---------- */
+  let tried = {}; // options tapped in the plan. Closing it puts everything back
+  function drawPlan(open) {
+    const i = where(), each = tryCost(i, tried), extra = each - eachAt(i), trying = Object.keys(tried).length;
+    $('plan-body').innerHTML = planBody(i, stopAt(i - 1, true), tried, open);
+    $('plan-cost').innerHTML = `<p><b>${eachAt(i) ? `${rupees(each)} each` : 'About ₹8,000 each'}</b>Excluding flights${extra ? `, ${rupees(Math.abs(extra))} ${extra > 0 ? 'more' : 'less'}` : ''}</p>${trying ? '<small>Only a try-out. The story goes on with the plan as it was.</small>' : ''}`;
+  }
+  function openPlan() { tried = {}; drawPlan(); $('plan').showModal(); $('plan-body').scrollTo(0, 0); }
+  $('trip-plan').addEventListener('click', openPlan);
+  $('plan-close').addEventListener('click', () => $('plan').close());
+  $('plan').addEventListener('click', e => {
+    if (e.target === $('plan')) return $('plan').close(); // a tap outside
+    const { scene, try: what } = e.target.closest('button')?.dataset ?? {};
+    if (scene) { $('plan').close(); go(Number(scene), true); }
+    if (!what) return;
+    const [id, n] = what.split(' ');
+    if (n < 0) delete tried[id]; else tried[id] = Number(n);
+    drawPlan(id);
+    $('plan-body').querySelector(`[data-try="${what}"]`).focus({ preventScroll: true });
   });
   // Every way through the story ends here: the arrows, a swipe, and anything typed or spoken.
   function go(i, back) {
@@ -618,15 +663,16 @@
     else if (e.key === 'Escape' && planned && !mode && !document.querySelector('dialog[open]')) places.escape();
   });
   // Left and right keys, and a sideways swipe on phones, turn the scenes too.
+  const reading = () => $('log').open || $('plan').open;
   const turning = () => !$('myriad').hidden && stage.hidden;
   addEventListener('keydown', e => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (by && turning() && !$('log').open && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.value) { e.preventDefault(); turn(by); }
+    if (by && turning() && !reading() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.value) { e.preventDefault(); turn(by); }
   });
   let from;
   addEventListener('touchstart', e => { from = e.touches.length === 1 && !e.target.closest('input') && e.touches[0]; }, { passive: true });
   addEventListener('touchend', e => {
-    if (!from || !turning() || $('log').open) return;
+    if (!from || !turning() || reading()) return;
     const { clientX, clientY } = e.changedTouches[0], x = clientX - from.clientX, y = clientY - from.clientY;
     const edge = from.clientX < 24 || from.clientX > innerWidth - 24; // the phone's own back swipe
     from = undefined;

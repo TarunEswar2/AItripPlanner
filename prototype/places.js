@@ -1,10 +1,11 @@
 // The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), 3 to 5 in group.js, 6 to 10 in trip.js.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, PICTURES, SCENES, SCRIPT, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1f3k2a';
-import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1f3k2a';
-import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1f3k2a';
-import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1f3k2a';
-import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1f3k2a';
+import { FRIENDS, PICTURES, SCENES, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1fwhwz';
+import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1fwhwz';
+import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1fwhwz';
+import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1fwhwz';
+import { changed } from './plan.js?v=my1fwhwz';
+import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1fwhwz';
 
 // near: name, how to get there, km, minutes on a normal day, minutes in the worst crowds, crowd out of 5. Measured from the main beach.
 export const PLACES = [
@@ -39,8 +40,9 @@ export const PLACES = [
 // What the first screen shows on the left: the closest sight and one review from each place.
 const FIRST_LOOK = { title: 'Near each beach', list: PLACES.map(place => place.near[0]), quotes: PLACES.map((place, i) => place.said[i % 2]) };
 
-// `tell` shows a short message, `moved` runs after every scene change, `restart` goes back to the start, `wait` shortens a pause in faster mode, `stop` keeps to the steps of the short route.
-export function mountPlaces({ tell, moved, restart, wait, stop }) {
+// `tell` shows a short message, `moved` runs after every scene change, `restart` goes back to the start, `wait` shortens a pause in faster mode, `stop` keeps to the steps of the short route,
+// `line` is what Riya says at a step, `plan` opens the plan so far.
+export function mountPlaces({ tell, moved, restart, wait, stop, line, plan }) {
   const $ = id => document.getElementById(id);
   const FIRST = day(2027, 0, 1), SPAN = 6; // the calendar runs from January to June 2027
   let view, base, open, place, dates, landed, mine, winner, timer;
@@ -88,7 +90,7 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
   const VIEWS = {
     three: () => band('Three beaches like yours', '<span class="wide-only">Rough cost for the weekend, excluding</span><span class="narrow-only">Excluding</span> flights') + cards() + narrow(FIRST_LOOK),
     listing: () => listing(open),
-    poll: () => `${bubble(SCRIPT)}<section class="poll">
+    poll: () => `<section class="poll">
       <small>What your friends will see</small><h2 tabindex="-1">Where should the six of us go?</h2><p>One weekend, about ₹8,000 each, excluding flights. No names, no sign-in.</p>
       <ul>${PLACES.map(place => `<li>${photo(place.photos[0])}<span><b>${place.name}</b>${range(place)} each</span><i class="dot"></i></li>`).join('')}</ul>
       <label>Your message<input type="text" maxlength="120" value="cant decide, which one do you all like?"></label></section>`,
@@ -151,7 +153,7 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
   }
   const grouped = () => view in group.VIEWS || view in later.VIEWS;
   // Views that end with the left column's list on phones.
-  const LISTED = ['stays', 'stay', 'beach', 'locked', 'days', 'easier', 'lanes'];
+  const LISTED = ['acts', 'stays', 'stay', 'beach', 'locked', 'days', 'easier', 'lanes'];
 
   function strip(cost) {
     const done = view === 'set' || grouped(), people = `${at(view) >= at('dropout') ? 5 : 6} adults`;
@@ -177,7 +179,8 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
   // Everything around the middle.
   function sides() {
     $('near').innerHTML = around(leftSide());
-    $('place-side').innerHTML = SIDES[view]();
+    const i = where(), news = changed(i, stop(i - 1, true)).map(({ title }) => title);
+    $('place-side').innerHTML = `<button type="button" class="plan-open" data-do="plan">${ico('file')}<span><b>See the plan so far</b>${news.length > 2 ? `${news.length} parts just changed` : news.length ? `Just changed: ${news.join(', ')}` : 'What’s decided, and who’s in'}</span></button>${SIDES[view]()}`;
     const bar = BARS[view]?.();
     $('place-bar').hidden = !bar;
     if (bar) $('place-bar').innerHTML = `<p><b>${bar[0]}</b>${bar[1]}</p>${bar[2]}`;
@@ -187,7 +190,9 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
     moved();
   }
   function draw() {
-    $('place-body').innerHTML = VIEWS[view]() + (group.tries() && `<div class="narrow-only">${group.tries()}</div>`) + (LISTED.includes(view) ? narrow(leftSide()) : '');
+    // Her own words come first, so it is clear that myriad only knows what she told it.
+    const i = where(), told = i > at('three') && !['listing', 'stay'].includes(view) && !(view === 'votes' && mine);
+    $('place-body').innerHTML = (told ? bubble(line(stop(i - 1, true))) : '') + VIEWS[view]() + (group.tries() && `<div class="narrow-only">${group.tries()}</div>`) + (LISTED.includes(view) ? narrow(leftSide()) : '');
     $('places').classList.toggle('one', !['three', 'votes'].includes(view));
     if (view === 'budget') group.money($);
     sides();
@@ -276,6 +281,7 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
   function dockScenes(to) {
     const held = document.activeElement;
     to.append($('scenes'));
+    if (to.id === 'scene-dock') $('dock').after($('why')); else to.append($('why')); // the explaining bubble moves along
     if ($('scenes').contains(held)) held.focus();
   }
   function shut() {
@@ -352,6 +358,8 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
     keep: () => on('decide', false, 'the homestay on the beach'),
     alone: () => to('locked'),
     vote6: () => on(after(), false, 'Riya deciding by herself. A vote would show counts, never names'),
+    ask6: () => on('who', ['walk', 'french', 'cycling', 'pool'].every(id => g.things.includes(id)) && g.things.length === 4, 'the walk, the French Quarter, cycling and the pool'),
+    plan,
     tellall: () => tell('Nothing is really sent in this demo.'),
     pool: () => { g.pool = !g.pool; redraw(); },
     safe: () => { g.asked = true; redraw(); },
@@ -364,13 +372,14 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
     sides();
   });
   $('place-body').addEventListener('click', e => {
-    const { room, stay, open: look, who, diet } = e.target.closest('button')?.dataset ?? {};
+    const { room, stay, open: look, who, diet, thing } = e.target.closest('button')?.dataset ?? {};
     if (room) {
       const [name, id] = room.split(' ');
       if (id === 'unsaid') { g.unsaid[name] = true; delete g.rooms[name]; } else g.rooms[name] = id;
       return redraw();
     }
     if (stay) { g.pick = stay; return redraw(); }
+    if (thing) { g.things = g.things.includes(thing) ? g.things.filter(id => id !== thing) : [...g.things, thing]; return redraw(); }
     if (who) { g.who = who; return redraw(); }
     if (diet !== undefined) { g.diet = diet; return redraw(); }
     if (look) { [g.pick, g.asked] = [look, false]; return show('stay'); }
@@ -393,7 +402,6 @@ export function mountPlaces({ tell, moved, restart, wait, stop }) {
     $('plan-menu').ariaExpanded = open;
   }
   $('plan-menu').addEventListener('click', () => menu($('plan-menu').ariaExpanded !== 'true'));
-  $('trip-more').addEventListener('click', () => { $('trip-more').ariaExpanded = $('trip').classList.toggle('open'); });
 
   // The scene on screen, as its number in SCENES. Most views carry the name of their scene.
   const where = () => at($('dates').open ? 'dates' : $('food').open ? 'food' : view === 'listing' && base === 'three' ? 'listing' : ['listing', 'votes'].includes(view) ? mine ? 'pair2' : 'votes' : view === 'pair' && winner ? 'pair2' : view);
