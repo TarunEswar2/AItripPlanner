@@ -39,21 +39,22 @@ h1:focus { outline: none; }
 .ad:hover { translate: 0 -4px; box-shadow: 0 0 0 8px #ffffff40, 0 32px 60px #000b; }
 @keyframes rise { from { translate: 0 32px; } }
 .ad:focus-visible { outline-color: #fff; outline-offset: 8px; }
-.ad-copy { flex: 0 0 484px; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 16px 0 0 40px; }
-.ad-logo { width: 132px; }
+.ad-copy { flex: 0 0 484px; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 16px 0 0 40px; }
+.ad-logo { width: 180px; }
+.ad-tag { margin-top: -9px; color: var(--navy); font-size: 13.5px; line-height: 16px; font-weight: 700; white-space: nowrap; }
 .ad-logo svg { display: block; }
 .ad strong { color: var(--ink); font-size: 42px; line-height: 1.2; font-weight: 900; }
 .ad em { color: var(--red); font-style: normal; text-decoration: underline 2px; text-underline-offset: 6px; }
 .ad small { display: block; margin-top: 8px; font-size: 24px; }
 /* Same corner as the "my" tile in the logo: 22.5% of the height */
-.ad-photo { flex: 1; height: 324px; margin-bottom: 24px; border-radius: 73px; background: url(assets/plane-window.jpg) 49% 37.7% / 115.4% auto; transition: background-size .6s; }
+.ad-photo { flex: 1; height: 356px; margin-bottom: 24px; border-radius: 73px; background: url(assets/plane-window.jpg) 49% 37.7% / 115.4% auto; transition: background-size .6s; }
 .ad:hover .ad-photo { background-size: 121% auto; }
 /* Myriad pops up from the card's bottom edge and waves, then the bubble appears. */
 .ad-peek { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; }
 .ad-peek img { position: absolute; left: -2px; bottom: -82px; width: 270px; transition: translate .3s; animation: peek .7s cubic-bezier(.3,1.5,.5,1) .6s backwards; }
 .ad:hover .ad-peek img { translate: 0 -10px; }
 @keyframes peek { from { transform: translateY(110%); } }
-.ad-hi { position: absolute; white-space: nowrap; left: 262px; top: 246px; padding: 13px 20px; border-radius: 20px 20px 20px 4px; background: #fff; box-shadow: 0 6px 18px #00000040; color: #000; font-size: 20px; line-height: 24px; font-weight: 900; transform-origin: 0 100%; animation: hi .35s cubic-bezier(.3,1.5,.5,1) 1.2s backwards; }
+.ad-hi { position: absolute; white-space: nowrap; left: 262px; top: 278px; padding: 13px 20px; border-radius: 20px 20px 20px 4px; background: #fff; box-shadow: 0 6px 18px #00000040; color: #000; font-size: 20px; line-height: 24px; font-weight: 900; transform-origin: 0 100%; animation: hi .35s cubic-bezier(.3,1.5,.5,1) 1.2s backwards; }
 @keyframes hi { from { transform: scale(0); } }
 .cta {
   display: flex; align-items: center; justify-content: center; gap: 10px; position: absolute; left: 50%; bottom: 0; translate: -50% 50%; width: min(575px, 100% - 64px); height: 44px; border-radius: 34px; box-shadow: 0 1px 7px #0003; white-space: nowrap; text-transform: uppercase; background: var(--hero); color: #fff; font: 700 24px/44px Lato, sans-serif;
@@ -300,9 +301,8 @@ h1 + p { margin: 4px 0 32px; font-size: 28px; }
 @media (max-width: 1000px) { /* the ad stacks, and Myriad peeks up from the photo's bottom edge */
   .backdrop { background: radial-gradient(260px 260px at 10% 240px, #008cff52, #008cff00), radial-gradient(240px 220px at 90% 480px, #ec21274d, #ec212700), linear-gradient(#051322, #15457c); }
   .ad { flex-direction: column; align-items: stretch; margin-top: 8px; }
-  .ad-copy { flex: none; gap: 20px; padding: 16px 0 15px 16px; }
+  .ad-copy { flex: none; gap: 14px; padding: 16px 0 15px 16px; }
   .ad strong { font-size: 32px; }
-  .ad-logo { width: 120px; }
   .ad-photo { flex: none; height: 246px; margin-bottom: 32px; border-radius: 55px; background-position: 50% 37%; }
   .ad-peek { inset: auto 16px 48px; height: 246px; border-radius: 55px; }
   .ad-peek img { left: 6px; bottom: -46px; width: 204px; }

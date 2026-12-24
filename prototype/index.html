@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1jmt3r">
+<link rel="stylesheet" href="style.css?v=my1jqew4">
 </head>
 <body>
 
@@ -32,6 +32,7 @@
       <a class="ad" href="#myriad">
         <span class="ad-copy">
           <span class="ad-logo" role="img" aria-label="myriad"></span>
+          <span class="ad-tag">myriad trips. One that’s yours.</span>
           <strong>Introducing <em>Myriad</em>, <small>your AI trip planner</small></strong>
         </span>
         <span class="ad-photo"></span>
@@ -239,17 +240,17 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1jmt3r';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1jmt3r';
-  import { mountPlaces } from './places.js?v=my1jmt3r';
-  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1jmt3r';
-  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1jmt3r';
-  import { rupees } from './ui.js?v=my1jmt3r';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1jqew4';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1jqew4';
+  import { mountPlaces } from './places.js?v=my1jqew4';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, WHY, at, onRoute } from './poll.js?v=my1jqew4';
+  import { bookBody, eachAt, planBody, shareBody, tryCost } from './plan.js?v=my1jqew4';
+  import { rupees } from './ui.js?v=my1jqew4';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1jmt3r', '../myriad-mascot/myriad-mascot.json?v=my1jmt3r'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1jqew4', '../myriad-mascot/myriad-mascot.json?v=my1jqew4'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
