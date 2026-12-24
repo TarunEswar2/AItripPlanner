@@ -3,7 +3,7 @@ export const FRIENDS = ['chennai', 'chennai', 'goa']; // two of the five never v
 export const SCRIPT = 'idk, they all look nice, ill ask my friends';
 // The story in order. `say` is what Riya says there: whatever is typed or spoken, the demo uses this line.
 // It leads to the next scene, or to `to`. The arrows visit every scene. Edge cases are ordinary steps of the story.
-// `chat` is the card in the chat history: what she asked, and what came out of it. `part` starts a new group of cards.
+// `chat` is the card in the chat history: what she asked, and what came out of it.
 const REQUEST = 'i wanna plan a trip somewhere like this? one weekend, maybe around 8k each for 6 people. not sure yet';
 export const ROOM_LINE = 'we would prefer girls in one room and boys in the other. riya, ananya, meera, arjun, kabir, dev';
 export const SWAP = 'wait, i want to change the food. its 4 non veg and 1 veg';
@@ -15,7 +15,7 @@ export const SCENES = [
   { id: 'start', name: 'Start', say: VAGUE },
   { id: 'vague', name: 'Too vague', say: REQUEST },
   { id: 'request', name: 'The request', say: REQUEST },
-  { id: 'three', name: 'Three beaches', say: SCRIPT, to: 'poll', part: 'Place and dates', chat: ['A beach like my photo. One weekend, six people, about ₹8,000 each', 'Three beaches match. Chennai and Pondicherry fits your budget'] },
+  { id: 'three', name: 'Three beaches', say: SCRIPT, to: 'poll', chat: ['A beach like my photo. One weekend, six people, about ₹8,000 each', 'Three beaches match. Chennai and Pondicherry fits your budget'] },
   { id: 'listing', name: 'One beach up close', say: SCRIPT },
   { id: 'poll', name: 'Ask your friends', say: 'share it with my friends' },
   { id: 'votes', name: 'Friends vote', say: 'add my vote' },
@@ -24,7 +24,7 @@ export const SCENES = [
   { id: 'dates', name: 'Pick dates', say: '5 to 7 february', chat: ['I can’t pick, let my friends vote', 'Chennai and Pondicherry leads, 3 of 4 votes'] },
   { id: 'set', name: 'Place and dates set', say: 'ok, now the group', chat: ['5 to 7 February', 'Friday to Sunday, two nights'] },
   { id: 'food', name: 'Who eats what?', say: '2 veg, 4 non veg' },
-  { id: 'rooms', name: 'Who shares a room?', say: SWAP, part: 'The group and the budget', chat: ['Girls in one room, boys in the other', 'Two rooms, three beds in each'] },
+  { id: 'rooms', name: 'Who shares a room?', say: SWAP, chat: ['Girls in one room, boys in the other', 'Two rooms, three beds in each'] },
   { id: 'swap', name: 'The food changes', say: MONEY, chat: ['Change the food to 4 non-veg and 1 veg', 'Only places that serve both. One of you is still open'] },
   { id: 'tight', name: 'Checking ₹6,000', say: 'and what does 6k get us?' },
   { id: 'six', name: 'What ₹6,000 gets you', say: 'hmm. what if we go a bit higher?', chat: ['Can we do ₹6,000 each?', 'Chennai only. No car, so no Pondicherry'] },
@@ -34,32 +34,51 @@ export const SCENES = [
   { id: 'look', name: 'Checking stays', say: 'did it stop?' },
   { id: 'lost', name: 'Connection lost', say: 'try again' },
   { id: 'again', name: 'Checking again', say: 'show me the stays' },
-  { id: 'stays', name: 'Three stays', say: 'is it okay to walk back to the homestay at night?', part: 'The stay', chat: ['Kabir wants a resort, but we said ₹8,000', 'No resort fits. A homestay does, at ₹7,500'] },
+  { id: 'stays', name: 'Three stays', say: 'is it okay to walk back to the homestay at night?', chat: ['Kabir wants a resort, but we said ₹8,000', 'No resort fits. A homestay does, at ₹7,500'] },
   { id: 'stay', name: 'Is it safe?', say: SAND, chat: ['Is it okay to walk back at night?', 'Mostly yes. Two of three guests said so'] },
   { id: 'beach', name: 'One on the beach', say: 'i like this one', chat: ['Find a homestay with a beach', 'One on the sand for the same ₹7,500, further from the city'] },
   { id: 'decide', name: 'Who decides?', say: 'ill just decide myself' },
   { id: 'locked', name: 'Stay locked', say: 'tell the group', chat: ['I’ll just decide myself', 'Homestay on the beach, locked. Nothing is paid'] },
   { id: 'unhappy', name: 'One friend isn’t happy', say: 'keep it. now everyones flights', chat: ['Tell the group', 'One finds it too far from the city. You kept it'] },
   { id: 'cities', name: 'Starting points', say: 'find flights that land together' },
-  { id: 'flights', name: 'Landing together', say: 'use these', part: 'Flights and cost', chat: ['Find flights that land together', 'Five land by 5:35 pm. Dev’s closest is 9:10 pm'] },
+  { id: 'flights', name: 'Landing together', say: 'use these', chat: ['Find flights that land together', 'Five land by 5:35 pm. Dev’s closest is 9:10 pm'] },
   { id: 'soldout', name: 'A flight sells out', say: 'take the next one', chat: ['Use these flights', 'Meera’s sold out. The next one lands 50 minutes later'] },
   { id: 'totals', name: 'What each one pays', say: 'can u reduce the budget in any way?', chat: ['What does each person pay?', '₹7,500 shared, plus their own flights'] },
   { id: 'save', name: 'Bring it down', say: 'ok take the rental car', chat: ['Can you reduce the budget?', 'A rental car, no driver. ₹7,100 each'] },
-  { id: 'days', name: 'Three days', say: 'where do we eat on friday?', part: 'The weekend', chat: ['Lay out the weekend', 'Beach on Friday, Pondicherry on Saturday, slow Sunday'] },
+  { id: 'days', name: 'Three days', say: 'where do we eat on friday?', chat: ['Lay out the weekend', 'Beach on Friday, Pondicherry on Saturday, slow Sunday'] },
   { id: 'dinner', name: 'Food for both', say: 'cycling is too physical, anything easier?', chat: ['Where do we eat on Friday?', 'Veranda kitchen, 3 minutes away, veg and non-veg'] },
   { id: 'easier', name: 'Something easier', say: 'two of them want some time on their own', chat: ['Cycling is too physical', 'A pottery class instead, ₹300'] },
   { id: 'lanes', name: 'Time apart', say: 'anything im missing for saturday?', chat: ['Two of them want time on their own', 'Four at pottery, two free, dinner together at 7:30 pm'] },
   { id: 'marathon', name: 'The marathon', say: 'and if it rains?', chat: ['Anything I’m missing for Saturday?', 'A marathon shuts the road. Leave at 10:30, not 8:00'] },
   { id: 'rain', name: 'If it rains', say: 'are we actually good?', chat: ['And if it rains?', 'A covered café, 5 minutes away'] },
-  { id: 'ready', name: 'Ready to approve', say: 'approve it', part: 'Approve and book', chat: ['Are we actually good?', 'Prices rechecked. ₹7,100 each, and all six are fine'] },
+  { id: 'ready', name: 'Ready to approve', say: 'approve it', chat: ['Are we actually good?', 'Prices rechecked. ₹7,100 each, and all six are fine'] },
   { id: 'approved', name: 'Approved', say: 'book the homestay', chat: ['Approve it', 'One thing to book for each person'] },
   { id: 'dropout', name: 'Dev drops out', say: 'oh no. what do i do now?' },
   { id: 'smaller', name: 'A smaller car', say: 'take the smaller car. meera also has to leave early on sunday', chat: ['Dev can’t come. What do I do now?', 'A smaller car. ₹7,700 each, still under ₹8,000'] },
-  { id: 'early', name: 'Meera leaves early', say: 'ok, tell everyone', chat: ['Meera has to leave on Sunday at noon', 'An earlier flight for her. Nothing changes for the rest'] },
+  { id: 'early', name: 'Meera leaves early', say: 'ok, what does each of us pay in the end?', chat: ['Meera has to leave on Sunday at noon', 'An earlier flight for her. Nothing changes for the rest'] },
+  { id: 'final', name: 'Final cost, with flights', say: 'ok, tell everyone', chat: ['What does each of us pay in the end?', '₹13,500 to ₹16,300 in all, flights included'] },
   { id: 'message', name: 'One message', say: 'book the homestay', chat: ['Tell everyone', 'One update. All four friends are fine with it'] },
   { id: 'book', name: 'Back to MakeMyTrip', say: 'start again', to: 'start', chat: ['Book the homestay', 'Filled in on MakeMyTrip: five people, two rooms, ₹21,000'] },
 ];
 export const at = id => SCENES.findIndex(scene => scene.id === id);
+// The scenes, each with its first step. Steps are numbered inside their scene: 9.4 is the fourth step of scene 9.
+export const CHAPTERS = [['First request', 'start'], ['Friends and dates', 'poll'], ['Group and budget', 'food'], ['A stay that fits', 'look'], ['Riya decides', 'decide'],
+  ['Everyone’s flights', 'cities'], ['The weekend', 'days'], ['Ready to approve', 'ready'], ['Dev drops out', 'dropout'], ['Tell everyone, then book', 'message']];
+for (const [i, scene] of SCENES.entries()) {
+  scene.chapter = CHAPTERS.findLastIndex(([, id]) => at(id) <= i);
+  scene.no = `${scene.chapter + 1}.${i - at(CHAPTERS[scene.chapter][1]) + 1}`;
+}
+// The short route for reviewers: only these steps, and what Riya says there so that it leads to the next one.
+export const SHORT = {
+  start: REQUEST, request: REQUEST, three: 'cant pick, let my friends vote', dates: '5 to 7 february. is 8k each okay for everyone?', nope: WISHES, stays: SAND,
+  beach: 'i like this one. find flights that land together', flights: 'can u reduce the budget in any way?', save: 'ok take the rental car. whats the plan?', days: 'anything im missing for saturday?',
+  marathon: 'are we actually good?', ready: 'approve it', dropout: 'oh no. what do i do now?', smaller: 'take the smaller car. meera also leaves early on sunday. what does each of us pay?', final: 'book the homestay', book: 'start again',
+};
+// The nearest step on the route, looking forward, or backward when going back.
+export function onRoute(i, back, short) {
+  while (short && SCENES[i] && !(SCENES[i].id in SHORT)) i += back ? -1 : 1;
+  return i;
+}
 export const WEEKEND = [Date.UTC(2027, 1, 5), Date.UTC(2027, 1, 7)]; // the dates the arrows fill in
 
 // The picture that stands for each place, and what it says without naming the place.

@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<script>if (self === top) location.replace(location.search ? '../#short' : '../'); // the tabs live one level up</script>
 <title>MakeMyTrip home (student concept)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1e9vd4">
+<link rel="stylesheet" href="style.css?v=my1f3k2a">
 </head>
 <body>
 
@@ -185,7 +186,7 @@
   <footer>
     <div id="scene-dock"><div id="scenes" role="group" aria-label="Scenes">
       <button type="button" id="scene-back" aria-label="Previous scene" title="Previous scene"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i></button>
-      <p id="scene-name" role="status"></p>
+      <select id="scene-name" aria-label="Go to a step"></select>
       <button type="button" id="scene-next" aria-label="Next scene" title="Next scene"><i class="ico" style="--i:url(assets/arrow-right.svg)"></i></button>
       <button type="button" id="fast" aria-pressed="false" title="Shortens thinking and waiting">Faster</button>
     </div></div>
@@ -221,15 +222,15 @@
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1e9vd4';
-  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1e9vd4';
-  import { mountPlaces } from './places.js?v=my1e9vd4';
-  import { SCENES, VAGUE, at } from './poll.js?v=my1e9vd4';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my1f3k2a';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my1f3k2a';
+  import { mountPlaces } from './places.js?v=my1f3k2a';
+  import { CHAPTERS, SCENES, SHORT, VAGUE, at, onRoute } from './poll.js?v=my1f3k2a';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1e9vd4', '../myriad-mascot/myriad-mascot.json?v=my1e9vd4'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my1f3k2a', '../myriad-mascot/myriad-mascot.json?v=my1f3k2a'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -313,7 +314,10 @@
   let writing = false; // someone has tapped into the bar, even if it is still empty
   let clock, noteTimer, voiceTimer;
   let planned = false; // the places are on screen
-  let fast = false; // "Faster": thinking and waiting take a quarter of the time
+  const short = new URLSearchParams(location.search).has('short'); // the short route for reviewers
+  const stopAt = (i, back) => onRoute(i, back, short);
+  const line = i => short && SHORT[SCENES[i].id] || SCENES[i].say;
+  let fast = short; // "Faster": thinking and waiting take a quarter of the time
   const wait = ms => fast ? ms / 4 : ms;
   let photo = false; // the sample beach photo is attached
 
@@ -460,15 +464,24 @@
     $('note').textContent = text;
     noteTimer = setTimeout(() => { $('note').textContent = ''; }, 6000);
   }
-  const places = mountPlaces({ tell, moved, restart: () => go(0), wait });
+  const places = mountPlaces({ tell, moved, restart: () => go(0), wait, stop: stopAt });
   const where = () => planned ? places.at() : at(!$('work').hidden ? 'request' : lost ? 'vague' : 'start');
+  // The step picker, grouped by scene. The short route lists only its own steps, and the one on screen.
+  function listSteps(now) {
+    $('scene-name').innerHTML = CHAPTERS.map(([title], n) => {
+      const list = SCENES.map((scene, i) => ({ ...scene, i })).filter(({ chapter, i }) => chapter === n && (i === now || stopAt(i) === i));
+      return list.length ? `<optgroup label="${n + 1}. ${title}">${list.map(({ no, name, i }) => `<option value="${i}">${no} ${name}</option>`).join('')}</optgroup>` : '';
+    }).join('');
+  }
+  $('scene-name').addEventListener('change', () => { const i = Number($('scene-name').value); go(i, i < where()); });
   function moved() {
     const i = where();
-    $('scene-name').innerHTML = `<b>${SCENES[i].name}</b> ${i + 1} of ${SCENES.length}`;
+    if (!$('scene-name').querySelector(`[value="${i}"]`)) listSteps(i);
+    $('scene-name').value = i;
     $('scene-back').disabled = i === 0;
     $('scene-next').disabled = i === SCENES.length - 1;
-    ask.placeholder = SCENES[i].say;
-    $('voice-ask').textContent = `“${SCENES[i].say}”`;
+    ask.placeholder = line(i);
+    $('voice-ask').textContent = `“${line(i)}”`;
     own.seek(SCENES[i].id === 'book' ? 0 : 1); // the last scene is MakeMyTrip again
     $('myriad').classList.toggle('home-again', SCENES[i].id === 'book');
   }
@@ -482,10 +495,12 @@
   }
   /* ---------- Chat history ---------- */
   $('history').addEventListener('click', () => {
-    let list = '';
-    for (const [i, { name, part, chat }] of SCENES.slice(0, where() + 1).entries()) {
-      if (part) list += `<h3>${part}</h3>`;
-      if (chat) list += `<button type="button" class="past" data-scene="${i}"><small>You asked</small><b>${chat[0]}</b><span><i class="ico" style="--i:url(assets/sparkles.svg)"></i>${chat[1]}</span></button>`;
+    let list = '', last;
+    for (const [i, { no, chapter, chat }] of SCENES.slice(0, where() + 1).entries()) {
+      if (!chat || stopAt(i) !== i) continue;
+      if (chapter !== last) list += `<h3>${chapter + 1}. ${CHAPTERS[chapter][0]}</h3>`;
+      last = chapter;
+      list += `<button type="button" class="past" data-scene="${i}"><small>${no} You asked</small><b>${chat[0]}</b><span><i class="ico" style="--i:url(assets/sparkles.svg)"></i>${chat[1]}</span></button>`;
     }
     $('log-body').innerHTML = list || '<p>Nothing yet. Your first request shows up here.</p>';
     $('log').showModal();
@@ -500,7 +515,8 @@
   // Every way through the story ends here: the arrows, a swipe, and anything typed or spoken.
   function go(i, back) {
     if (!SCENES[i]) return;
-    const held = document.activeElement.closest('#scenes button');
+    i = stopAt(i, back);
+    const held = document.activeElement.closest('#scenes button, #scenes select');
     if (i < at('three')) {
       rest();
       if (i === at('request')) request(); else greet();
@@ -520,6 +536,7 @@
   const turn = by => go(where() + by, by < 0);
   $('scene-back').addEventListener('click', () => turn(-1));
   $('scene-next').addEventListener('click', () => turn(1));
+  $('fast').ariaPressed = fast;
   $('fast').addEventListener('click', () => { fast = !fast; $('fast').ariaPressed = fast; });
 
   function openPlaces() {
@@ -572,7 +589,7 @@
   });
   $('listen-cancel').addEventListener('click', () => { stop(); $('mic').focus(); });
   $('listen-done').addEventListener('click', () => {
-    ask.value = SCENES[where()].say;
+    ask.value = line(where());
     stop();
     ask.focus();
   });

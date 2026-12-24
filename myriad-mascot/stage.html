@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myriad preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
+<!-- The prototype's own prompt bar, so the preview always matches it. -->
+<link rel="stylesheet" href="../prototype/style.css?v=my1f3k2a">
+<style>
+  #line { position: absolute; left: 0; right: 0; bottom: calc(100% + 170px); font: 500 15px/20px 'DM Sans', sans-serif; color: var(--text); }
+  #line.high { bottom: calc(100% + 260px); }
+  #myriad main:has(.high) { justify-content: flex-end; } /* room for the game above the bar */
+  #dock { position: relative; }
+  .wave i { background: var(--m-dark); }
+</style>
+<div id="myriad">
+  <main>
+    <div id="hello">
+      <h1>Hi, I’m myriad</h1>
+      <p>Let’s plan a trip together</p>
+    </div>
+    <div id="dock">
+    <p id="line" role="status"></p>
+    <form class="prompt" id="prompt">
+      <div class="row" id="row">
+        <button type="button" id="add" aria-label="Attach" disabled><i class="ico" style="--i:url(../prototype/assets/paperclip.svg)"></i></button>
+        <label class="sr" for="ask">Describe your group trip</label>
+        <textarea id="ask" rows="1" autocomplete="off" placeholder="Let’s plan a trip to Chennai for 5 people"></textarea>
+        <button id="send" aria-label="Send"><i class="ico" style="--i:url(../prototype/assets/arrow-up.svg)"></i></button>
+      </div>
+      <div class="row" id="listen" hidden><div class="wave" aria-hidden="true"></div></div>
+    </form>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import { mountMyriad, STATES } from './myriad-mascot.js?v=my1f3k2a';
+  const $ = id => document.getElementById(id);
+  const ask = $('ask');
+  let busy = false;
+
+  $('listen').firstChild.innerHTML = Array.from({ length: 30 }, (_, i) => `<i style="height:${8 + i * 7 % 20}px;animation-delay:${-(i * 7 % 12) / 10}s"></i>`).join('');
+
+  // Called by the tool once its settings are loaded.
+  window.start = (config, { onState, calm }) => {
+    const myriad = mountMyriad($('prompt'), config, { backdrop: $('myriad'), calm, onState: name => { dress(name); onState(name); } });
+    let state = 'resting';
+    const set = name => {
+      if (name !== 'sink' || state !== 'resting') return myriad.setState(name, { beside: $('hello') });
+      myriad.setState('stroll'); // needs something to interrupt
+      setTimeout(() => { if (state === 'stroll') myriad.setState('sink'); }, 1200);
+    };
+
+    // The screen around Myriad, in the matching state.
+    function dress(name) {
+      const { group, line } = STATES[name];
+      state = name;
+      busy = name === 'popout' || ['Working', 'Long wait'].includes(group);
+      $('prompt').classList.toggle('thinking', busy);
+      $('send').ariaLabel = busy ? 'Stop' : 'Send';
+      ask.readOnly = busy;
+      if (busy || !['divein', 'sink'].includes(name)) ask.value = busy ? 'Planning your trip…' : '';
+      $('row').hidden = name === 'listening';
+      $('listen').hidden = name !== 'listening';
+      $('hello').style.visibility = line ? 'hidden' : '';
+      $('hello').classList.toggle('room', group === 'Idle');
+      $('line').classList.toggle('high', group === 'Long wait');
+      $('line').textContent = line && busy ? `${line}…` : line ?? '';
+    }
+
+    // Myriad stays inside while the bar is in use.
+    const inUse = () => myriad.setBusy(!busy && (document.activeElement === ask || !!ask.value));
+    for (const type of ['focus', 'input', 'blur']) ask.addEventListener(type, inUse);
+    ask.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      e.preventDefault();
+      $('prompt').requestSubmit();
+    });
+    $('prompt').addEventListener('submit', e => {
+      e.preventDefault();
+      set(busy ? 'stopped' : 'popout');
+    });
+    return { ...myriad, setState: set };
+  };
+</script>
+</html>

@@ -5,13 +5,13 @@ const TAU = PI * 2;
 const MAX = {
   // Peak opacity of the strongest light. Thinking gets less because all three overlap at the bar.
   // The test checks that small grey text stays readable at full strength.
-  idle: v => v * 0.36,
-  think: v => v * 0.24,
+  idle: v => v * 0.26,
+  think: v => v * 0.21,
   idleSpeed: v => v / 20,       // drifts per second
   thinkSpeed: v => v / 6,       // laps per second
   core: v => (1 - v) * 0.2,     // share of the light that stays solid before it fades
 };
-const SHARE = [1, 0.45, 0.3];   // the dark blue and red stay fainter than the sky blue
+const SHARE = [1, 0.86, 0.86];  // the dark blue and red stay a little fainter than the sky blue
 const HOME = [[0.88, 0.14], [0.08, 0.72], [0.86, 0.92]]; // where each light rests, in shares of the window
 
 export const lightSize = (w, h) => max(w * 0.5, h * 0.5);

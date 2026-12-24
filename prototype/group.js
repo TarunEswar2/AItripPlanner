@@ -1,7 +1,7 @@
 // Scenes 3 to 5: food, rooms, the budget, the stay and who decides on it. Drawn into the page by places.js. The rest is in trip.js.
-import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1e9vd4';
-import { MONEY, ROOM_LINE, SAND, SWAP, WISHES, at } from './poll.js?v=my1e9vd4';
-import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1e9vd4';
+import { BUDGET_STEPS, FOOD, NAMES, PARTS, ROOMS, STAYS, STAY_STEPS, STOPS, closeBy, spellTime, stayBy } from './stays.js?v=my1f3k2a';
+import { MONEY, ROOM_LINE, SAND, SWAP, WISHES, at } from './poll.js?v=my1f3k2a';
+import { PHOTOS, answers, band, bubble, button, ico, photo, rating, rows, rupees, said } from './ui.js?v=my1f3k2a';
 
 export const fresh = () => ({ veg: 0, non: 0, rooms: {}, unsaid: {}, stop: 0, came: 0, pick: 'home', asked: false, pool: true, n: 0, city: {}, who: 'Ananya', diet: '' });
 // The group as the story has it at a scene. Whatever was tapped, the next scene starts from this.
@@ -10,6 +10,7 @@ export const told = (g, scene) => {
   if (scene >= at('swap')) g.rooms = { ...ROOMS };
   if (scene > at('budget')) g.stop = 2;
   if (scene >= at('beach')) g.pick = 'beach';
+  if (scene >= at('final')) g.who = 'Riya';
 };
 export const THINK = { tight: [BUDGET_STEPS, 'six'], look: [STAY_STEPS.slice(0, 2), 'lost'], again: [STAY_STEPS, 'stays'] };
 

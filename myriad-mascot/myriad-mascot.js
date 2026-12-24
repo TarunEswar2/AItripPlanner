@@ -1,8 +1,8 @@
 // Myriad, the mascot that lives in the prompt bar as its glow.
 // One clock drives the glow, the blob and the face. The blob and the face are separate layers.
 
-import { RULES, SIZE, WAYS, turn } from './games.js?v=my1e9vd4';
-import { mountBackdrop } from './backdrop.js?v=my1e9vd4';
+import { RULES, SIZE, WAYS, turn } from './games.js?v=my1f3k2a';
+import { mountBackdrop } from './backdrop.js?v=my1f3k2a';
 
 /* ---------- Settings ---------- */
 export const PRESETS = {
@@ -23,7 +23,7 @@ export const DEFAULTS = {
   // From 0 to 1, where 1 is the strongest setting. Real sizes are in MAX.
   size: 0.5, pop: 0.5, bounce: 0.5, wobble: 0.4, speed: 0.5, glow: 0.5, spread: 0.5,
   backdrop: true,  // the faint light behind the screen. Its real sizes are in backdrop.js
-  bgIdle: 0.6, bgThink: 0.85, bgIdleSpeed: 0.5, bgThinkSpeed: 0.5, bgSoft: 0.8, bgMove: 0.5,
+  bgIdle: 0.9, bgThink: 1, bgIdleSpeed: 0.5, bgThinkSpeed: 0.5, bgSoft: 0.8, bgMove: 0.5,
 };
 const MAX = {
   size: v => 70 + v * 120,     // body width in px

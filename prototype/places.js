@@ -1,10 +1,10 @@
 // The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), 3 to 5 in group.js, 6 to 10 in trip.js.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, PICTURES, SCENES, SCRIPT, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1e9vd4';
-import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1e9vd4';
-import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1e9vd4';
-import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1e9vd4';
-import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1e9vd4';
+import { FRIENDS, PICTURES, SCENES, SCRIPT, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1f3k2a';
+import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1f3k2a';
+import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1f3k2a';
+import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1f3k2a';
+import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1f3k2a';
 
 // near: name, how to get there, km, minutes on a normal day, minutes in the worst crowds, crowd out of 5. Measured from the main beach.
 export const PLACES = [
@@ -39,8 +39,8 @@ export const PLACES = [
 // What the first screen shows on the left: the closest sight and one review from each place.
 const FIRST_LOOK = { title: 'Near each beach', list: PLACES.map(place => place.near[0]), quotes: PLACES.map((place, i) => place.said[i % 2]) };
 
-// `tell` shows a short message, `moved` runs after every scene change, `restart` goes back to the start, `wait` shortens a pause in faster mode.
-export function mountPlaces({ tell, moved, restart, wait }) {
+// `tell` shows a short message, `moved` runs after every scene change, `restart` goes back to the start, `wait` shortens a pause in faster mode, `stop` keeps to the steps of the short route.
+export function mountPlaces({ tell, moved, restart, wait, stop }) {
   const $ = id => document.getElementById(id);
   const FIRST = day(2027, 0, 1), SPAN = 6; // the calendar runs from January to June 2027
   let view, base, open, place, dates, landed, mine, winner, timer;
@@ -330,7 +330,7 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   const on = (id, same, what) => { to(id); if (!same) story(what); };
   const after = () => SCENES[where() + 1].id;
   const ACTS = {
-    ask: () => show('poll'),
+    ask: () => to('poll'),
     share: () => { if (grouped()) return on(after(), false, 'Riya deciding by herself. Sharing would send her friends a link, no sign-in'); landed = 0; mine = winner = undefined; show('votes'); tell('Nothing is really sent. In this demo, three friends vote by themselves.'); },
     vote: () => { winner = undefined; show('pair'); },
     unsure: () => vote(pair(winner)[0]),
@@ -399,6 +399,7 @@ export function mountPlaces({ tell, moved, restart, wait }) {
   const where = () => at($('dates').open ? 'dates' : $('food').open ? 'food' : view === 'listing' && base === 'three' ? 'listing' : ['listing', 'votes'].includes(view) ? mine ? 'pair2' : 'votes' : view === 'pair' && winner ? 'pair2' : view);
   // Jumps to a scene as the script has it, whatever happened before.
   function go(i, back) {
+    i = stop(i, back);
     shut();
     menu(false);
     clear();

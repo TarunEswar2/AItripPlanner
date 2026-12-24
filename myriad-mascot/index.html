@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myriad mascot</title>
+<link rel="stylesheet" href="../tool.css?v=my1f3k2a">
+<style>
+  #stage { flex: 1; min-height: 0; background: #fff; border-radius: 8px; overflow: hidden; position: relative; }
+  #stage iframe { border: 0; position: absolute; left: 50%; top: 0; transform-origin: 0 0; }
+  .panel { background: #fff; border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+  .states { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; }
+  .states div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .states button, .presets button { padding: 6px 10px; font-weight: 400; border-color: #c3ccd3; color: #1f2933; }
+  .states button:hover, .presets button:hover { border-color: #0069bf; }
+  .states button[aria-pressed=true], .presets button[aria-pressed=true] { background: #0069bf; border-color: #0069bf; color: #fff; }
+  .spacer { margin-left: auto; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .presets button { display: flex; align-items: center; gap: 6px; }
+  .presets i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; }
+  .presets span { flex-basis: 100%; }
+  .color { display: grid; grid-template-columns: 1fr 72px 40px; gap: 8px; align-items: center; min-height: 34px; }
+  .color output { font-variant-numeric: tabular-nums; color: #5b6770; }
+  .color input { width: 40px; height: 28px; padding: 2px; border: 1px solid #8a949c; border-radius: 4px; background: #fff; cursor: pointer; }
+  .check { display: flex; gap: 8px; align-items: center; min-height: 32px; }
+  select { font: inherit; padding: 4px; }
+  /* Two tabs, one page: they share the preview and the settings, so neither can overwrite the other. */
+  body[data-tab=background] [data-page=myriad], body[data-tab=myriad] [data-page=background] { display: none; }
+  @media (max-width: 800px) {
+    main { position: static; }
+    #stage { flex: none; height: 440px; }
+    .states { grid-template-columns: 1fr; }
+    .states button { min-height: 36px; }
+  }
+</style>
+
+<main>
+  <h1></h1>
+  <div id="stage"><iframe src="stage.html" title="Prompt bar with Myriad"></iframe></div>
+  <section class="panel" aria-label="States">
+    <div class="row">
+      <button id="play">Play full story</button>
+      <label class="check" data-page="myriad"><input type="checkbox" id="voice"> Voice states</label>
+      <label class="check" data-page="myriad"><input type="checkbox" id="idle"> Idle fun</label>
+      <button type="button" id="poke" data-page="myriad">Shake</button>
+      <label class="check"><input type="checkbox" id="calm"> Reduced motion</label>
+      <label class="spacer" data-page="myriad">Face <select id="face"><option value="">Match the state</option></select></label>
+      <label>Preview <select id="width"><option value="1440">Desktop, 1440 px</option><option value="440">Mobile, 440 px</option></select></label>
+    </div>
+    <div class="states" id="states"></div>
+  </section>
+</main>
+
+<aside>
+  <h2>Settings</h2>
+  <p id="status" role="status">Loading</p>
+  <form id="controls"></form>
+  <button id="reset" type="button">Reset to defaults</button>
+</aside>
+
+<script type="module">
+  import { withDefaults, DEFAULTS, EYES, PRESETS, STATES, FACES } from './myriad-mascot.js?v=my1f3k2a';
+  import { createSaver, typedNumbers } from '../tool.js?v=my1f3k2a';
+
+  const FILE = './myriad-mascot.json?v=my1f3k2a';
+  const COLORS = { light: 'Body light', mid: 'Body mid', dark: 'Body dark', rim: 'Rim', highlight: 'Highlight', eyes: 'Eyes', face: 'Mouth and brow', glow1: 'Glow outer', glow2: 'Glow inner' };
+  const BACKDROP = { bg1: 'Light 1', bg2: 'Light 2', bg3: 'Light 3' };
+  const SLIDERS = [
+    ['Movement', { size: 'Size', pop: 'Pop height', bounce: 'Bounce', wobble: 'Wobble', speed: 'Speed' }],
+    ['Glow', { glow: 'Strength', spread: 'Spread' }],
+    ['Background', { bgIdle: 'Idle strength', bgThink: 'Thinking strength', bgIdleSpeed: 'Idle speed', bgThinkSpeed: 'Thinking speed', bgSoft: 'Softness', bgMove: 'Movement' }],
+  ];
+  // [state, seconds before the next one]. Pop out leads into Thinking by itself.
+  const STORY = [['hi', 5], ['popout', 5], ['splitting', 4.6], ['searching', 3], ['weighing', 3], ['found', 3.4], ['divein', 2]];
+  const $ = id => document.getElementById(id);
+  const status = (text, error = false) => { $('status').textContent = text; $('status').className = error ? 'error' : ''; };
+
+  let tab;
+  function showTab() {
+    tab = location.hash === '#background' ? 'background' : 'myriad';
+    document.body.dataset.tab = tab;
+    document.querySelector('h1').textContent = document.title = tab === 'background' ? 'Background' : 'Myriad mascot';
+  }
+  addEventListener('hashchange', showTab);
+  showTab();
+
+  let config = withDefaults();
+  try {
+    const res = await fetch(FILE, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    config = withDefaults(await res.json());
+    status('Changes save to myriad-mascot.json');
+  } catch {
+    status('Could not read myriad-mascot.json. Showing defaults; your next change will replace the file.', true);
+  }
+  const save = createSaver(FILE, () => config, status);
+
+  /* ---------- Preview, at its true width and scaled to fit ---------- */
+  const frame = document.querySelector('iframe');
+  function fit() {
+    const { clientWidth: w, clientHeight: h } = $('stage');
+    const width = +$('width').value;
+    const scale = Math.min(1, w / width);
+    Object.assign(frame.style, { width: `${width}px`, height: `${h / scale}px`, transform: `scale(${scale}) translateX(-50%)` });
+  }
+  new ResizeObserver(fit).observe($('stage'));
+  $('width').addEventListener('change', fit);
+  if (innerWidth <= 800) $('width').value = 440;
+  fit();
+  while (!frame.contentWindow.start) await new Promise(r => setTimeout(r, 30)); // the preview loads its own fonts and script
+
+  $('calm').checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const myriad = frame.contentWindow.start(config, { onState: mark, calm: () => $('calm').checked });
+
+  /* ---------- States ---------- */
+  let state = 'resting';
+  let storyTimer = 0;
+  function mark(name) {
+    state = name;
+    for (const b of $('states').querySelectorAll('button')) b.ariaPressed = b.dataset.state === name;
+  }
+  function endStory() {
+    clearTimeout(storyTimer);
+    storyTimer = 0;
+    $('play').textContent = 'Play full story';
+  }
+  function play(step = 0) {
+    if (step === STORY.length) return endStory();
+    const [name, seconds] = STORY[step];
+    myriad.setState(name);
+    storyTimer = setTimeout(play, seconds * 1000, step + 1);
+    $('play').textContent = 'Stop story';
+  }
+  $('play').addEventListener('click', () => {
+    if (!storyTimer) return play();
+    endStory();
+    myriad.setState('divein');
+  });
+  $('states').addEventListener('click', ({ target }) => {
+    if (!target.dataset.state) return;
+    endStory();
+    myriad.setState(target.dataset.state);
+  });
+  // Typing or sending in the preview also takes over from the story.
+  for (const type of ['pointerdown', 'keydown']) frame.contentWindow.addEventListener(type, endStory);
+  $('face').insertAdjacentHTML('beforeend', Object.keys(FACES).map(f => `<option value="${f}">${f[0].toUpperCase() + f.slice(1)}</option>`).join(''));
+  $('face').addEventListener('change', () => myriad.setFace($('face').value || null));
+
+  /* ---------- Settings ---------- */
+  const colorRows = colors => Object.entries(colors).map(([key, label]) => `<div class="color"><label for="c-${key}">${label}</label><output for="c-${key}"></output><input type="color" id="c-${key}" data-color="${key}"></div>`).join('');
+  function draw() {
+    const groups = Object.groupBy(Object.entries(STATES).filter(([, s]) => config.voice || !s.voice), ([, s]) => s.group);
+    $('states').innerHTML = Object.entries(groups).map(([group, list]) =>
+      `<b>${group}</b><div>${list.map(([key, s]) => `<button type="button" data-state="${key}" title="${s.line ?? ''}" aria-pressed="${key === state}">${s.label}</button>`).join('')}</div>`).join('');
+    $('voice').checked = config.voice;
+    $('idle').checked = config.idle;
+    $('controls').innerHTML = `<fieldset data-page="myriad"><legend>Colors</legend><div class="presets">${Object.entries(PRESETS).map(([name, p]) =>
+        `<button type="button" data-preset="${name}"><i style="background:linear-gradient(135deg, ${p.light}, ${p.dark})"></i>${name}</button>`).join('')}</div>
+      <div class="presets" role="group" aria-label="Eye color"><span>Eyes</span>${Object.entries(EYES).map(([name, color]) =>
+        `<button type="button" data-eyes="${color}"><i style="background:${color}"></i>${name}</button>`).join('')}</div>
+      ${colorRows(COLORS)}
+      <label class="check"><input type="checkbox" id="matchGlow"> Match glow to body</label></fieldset>`
+      + SLIDERS.map(([title, items]) => `<fieldset data-page="${title === 'Background' ? 'background' : 'myriad'}"><legend>${title}</legend>${title === 'Background' ? `<label class="check"><input type="checkbox" id="backdrop"> Show background</label>${colorRows(BACKDROP)}` : ''}${Object.entries(items).map(([key, label]) =>
+        `<div class="control"><label for="${key}">${label}</label><input type="range" id="${key}" data-key="${key}" min="0" max="1" step="0.001" value="${config[key]}"><input class="number" type="text" inputmode="decimal" autocomplete="off" data-for="${key}" aria-label="${label} value" value="${config[key]}"></div>`).join('')}</fieldset>`).join('');
+    showColors();
+  }
+  function showColors() {
+    for (const key in { ...COLORS, ...BACKDROP }) {
+      const input = $(`c-${key}`);
+      input.value = input.previousElementSibling.value = config.colors[key];
+    }
+    $('matchGlow').checked = config.matchGlow;
+    $('backdrop').checked = config.backdrop;
+    for (const b of document.querySelectorAll('[data-eyes]')) b.ariaPressed = config.colors.eyes === b.dataset.eyes;
+    for (const b of document.querySelectorAll('[data-preset]'))
+      b.ariaPressed = Object.entries(PRESETS[b.dataset.preset]).every(([key, value]) => config.colors[key] === value);
+  }
+  function apply(changes) {
+    config = withDefaults({ ...config, ...changes });
+    myriad.setConfig(config);
+    save();
+  }
+
+  $('controls').addEventListener('input', ({ target }) => {
+    const { key, color } = target.dataset;
+    if (color) apply({ colors: { ...config.colors, [color]: target.value }, matchGlow: config.matchGlow && !color.startsWith('glow') });
+    else if (target.id === 'matchGlow') apply({ matchGlow: target.checked });
+    else if (target.id === 'backdrop') apply({ backdrop: target.checked });
+    else if (key) {
+      apply({ [key]: +target.value });
+      return void (target.nextElementSibling.value = config[key]);
+    } else return; // a number being typed, applied when it is finished
+    showColors();
+  });
+  $('controls').addEventListener('click', ({ target }) => {
+    const button = target.closest('[data-preset], [data-eyes]');
+    if (!button) return;
+    const { eyes, preset } = button.dataset;
+    if (eyes) apply({ colors: { ...config.colors, eyes } });
+    else apply({ colors: { ...config.colors, ...PRESETS[preset] }, matchGlow: true }); // keeps the chosen eyes
+    showColors();
+  });
+  $('controls').addEventListener('submit', event => event.preventDefault());
+  typedNumbers({
+    limits: () => [0, 1],
+    onCommit(field, value) {
+      const slider = $(field.dataset.for);
+      slider.value = value;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+  });
+  $('voice').addEventListener('change', () => { apply({ voice: $('voice').checked }); draw(); });
+  $('idle').addEventListener('change', () => apply({ idle: $('idle').checked }));
+  $('poke').addEventListener('click', () => myriad.poke());
+  $('reset').addEventListener('click', () => {
+    if (!confirm(`Replace your saved ${tab === 'background' ? 'background' : 'Myriad'} settings with the defaults?`)) return;
+    // Only the settings of the tab on screen.
+    const mine = key => /^(bg|backdrop)/.test(key) === (tab === 'background');
+    const pick = (now, fresh) => Object.fromEntries(Object.keys(fresh).map(key => [key, (mine(key) ? fresh : now)[key]]));
+    apply({ ...pick(config, DEFAULTS), colors: pick(config.colors, DEFAULTS.colors) });
+    draw();
+  });
+
+  draw();
+</script>
+</html>

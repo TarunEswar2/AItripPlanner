@@ -1,8 +1,8 @@
 // Scenes 6 to 10: flights, what each person pays, the weekend, approval, and the change of plan at the end.
 // Everything here is made up. Distances and times are estimates.
-import { spellTime } from './stays.js?v=my1e9vd4';
-import { at } from './poll.js?v=my1e9vd4';
-import { PHOTOS, answers, band, bubble, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1e9vd4';
+import { spellTime } from './stays.js?v=my1f3k2a';
+import { at } from './poll.js?v=my1f3k2a';
+import { PHOTOS, answers, band, bubble, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1f3k2a';
 
 const time = (hour, min) => (hour + 12) * 60 + min; // afternoon times, as minutes in the day
 export const clock = min => `${(Math.floor(min / 60) + 11) % 12 + 1}:${String(min % 60).padStart(2, '0')} ${min < 720 ? 'am' : 'pm'}`;
@@ -26,7 +26,9 @@ export const shared = (people, car) => (STAY + RIDES + car) / people + FOOD;
 export const CARS = { driver: 8400, big: 6000, small: 3900 };
 export const COST = { driver: shared(6, CARS.driver), rental: shared(6, CARS.big), five: shared(5, CARS.big), small: shared(5, CARS.small) };
 export const POTTERY = 300;
-const EARLY = { no: 'MY 334', leaves: time(2, 30), lands: time(3, 45), fare: 6500 };
+export const EARLY = { no: 'MY 334', leaves: time(2, 30), lands: time(3, 45), fare: 6500 };
+// The five who go, with the flights they end up on.
+export const FINAL = PEOPLE.filter(({ name }) => name !== 'Dev').map(each => each.name === 'Meera' ? { ...each, ...NEXT, fare: EARLY.fare, back: [EARLY.no, EARLY.leaves, EARLY.lands] } : each);
 
 // What is around Pondicherry's French Quarter, for the left column on Saturday.
 export const PONDY = { title: 'Around the French Quarter',
@@ -58,6 +60,7 @@ export function tripViews(g, { view, side }) {
   const person = () => PEOPLE.find(({ name }) => name === g.who);
   const price = n => `<strong>${rupees(n)} each</strong><small>Excluding flights</small>`;
   const tag = '<b class="tagged yes">Recommended</b>';
+  const pick = (list, add) => `<div class="people">${list.map(({ name, city, fare }) => `<button type="button" data-who="${name}" aria-pressed="${name === g.who}"><b>${name}</b><small>${city}</small><strong>${rupees(add + fare)}</strong><small>In all</small></button>`).join('')}</div>`;
   const box = (kind, title, icon, body) => `<section class="box ${kind}"><h3>${ico(icon)}${title}</h3>${body}</section>`;
   const idea = (icon, title, text, act = '') => `<p class="idea">${ico(icon)}<span><b>${title}</b>${text}</span>${act}</p>`;
   const other = (what, label) => button(`else:${what}`, label, 'line');
@@ -75,7 +78,7 @@ export function tripViews(g, { view, side }) {
       ${box('was', 'Sold out', 'close', trip('Hyderabad', 'MY 336', PEOPLE[2].leaves, PEOPLE[2].lands) + `<strong>${rupees(PEOPLE[2].fare)} return</strong>`)}
       ${box('now', 'Next one', 'tick', trip('Hyderabad', NEXT.no, NEXT.leaves, NEXT.lands) + `<strong>${rupees(PEOPLE[2].fare)} return</strong>`)}</div>
       ${idea('car', `Airport pick-up moves to ${clock(PICKUP)}`, `Kabir waits longest, ${spellTime(PICKUP - PEOPLE[4].lands)}. Nobody else’s flight changes.`)}`,
-    totals: () => `${band(`${rupees(COST.driver)} is the same for everyone`, 'Flights are not')}<div class="people">${PEOPLE.map(({ name, city, fare }) => `<button type="button" data-who="${name}" aria-pressed="${name === g.who}"><b>${name}</b><small>${city}</small><strong>${rupees(COST.driver + fare)}</strong><small>In all</small></button>`).join('')}</div>
+    totals: () => `${band(`${rupees(COST.driver)} is the same for everyone`, 'Flights are not')}${pick(PEOPLE, COST.driver)}
       <div class="ways"><section class="box now"><h3>${ico('user')}What ${g.who} pays</h3>${rows([['Shared trip', rupees(COST.driver), '', 'users'], ['Return flights', rupees(person().fare), '', 'plane'], ['Total, including flights', rupees(COST.driver + person().fare), 'next', 'check']])}</section>
       <section class="box"><h3>${ico('plane')}${g.who}’s flights</h3>${g.who === 'Meera' ? trip('Friday', NEXT.no, NEXT.leaves, NEXT.lands) : trip('Friday', person().no, person().leaves, person().lands)}${trip('Sunday', ...person().back)}</section></div>`,
     save: () => `${bubble('can u reduce the budget in any way?')}${band('Yes. Drive yourselves', '₹400 less each')}<div class="ways">
@@ -116,6 +119,12 @@ export function tripViews(g, { view, side }) {
     early: () => `${band('Meera has to leave on Sunday at noon', 'Nothing changes for the rest of you')}<div class="ways">
       ${box('now', 'Meera’s Sunday', 'user', `${rows([['9:30 am', 'Breakfast with everyone'], ['12:00 pm', 'Cab to the airport'], [clock(EARLY.leaves), `Flight home, ${EARLY.no}`]])}<strong>${rupees(COST.small + EARLY.fare)} in all</strong><small>${rupees(EARLY.fare - PEOPLE[2].fare)} more for the earlier flight</small>`)}
       ${box('', 'The other four', 'users', `${rows([['9:30 am', 'Breakfast'], ['11:00 am', 'Beach'], ['3:30 pm', 'Cab to the airport']])}${price(COST.small)}`)}</div>`,
+    final: () => {
+      const { name, no, leaves, lands, fare, back } = FINAL.find(each => each.name === g.who);
+      return `${band('What each of you pays in the end', 'Flights included')}${pick(FINAL, COST.small)}
+      <div class="ways"><section class="box now"><h3>${ico('user')}What ${name} pays</h3>${rows([['Homestay, 2 nights', rupees(STAY / 5), '', 'bed'], ['Rental car', rupees(CARS.small / 5), '', 'car'], ['Local rides', rupees(RIDES / 5), '', 'map-pin'], ['Food', rupees(FOOD), '', 'food'], ['Shared trip, all of the above', rupees(COST.small), 'next', 'users'], ['Return flights', rupees(fare), '', 'plane'], ['Total, including flights', rupees(COST.small + fare), 'next', 'check']])}</section>
+      <section class="box flights-first"><h3>${ico('plane')}${name}’s flights</h3>${trip('Friday', no, leaves, lands)}${trip('Sunday', ...back)}${name === 'Meera' ? '<p>The earlier flight home is ₹500 more.</p>' : ''}<p>Pottery on Saturday is optional, ${rupees(POTTERY)} more.</p></section></div>`;
+    },
     message: () => `${band('One message for everyone', 'You send it, I don’t')}<div class="ways">
       <section class="box"><h3>${ico('file')}What changed</h3>${rows([['People', '<s>6</s> 5', '', 'users'], ['Car', '<s>7 seats</s> 5 seats', '', 'car'], ['Each, excluding flights', `<s>${rupees(COST.rental)}</s> ${rupees(COST.small)}`, '', 'star'], ['With pottery', rupees(COST.small + POTTERY), 'later', 'heart'], ['Sunday', 'Meera leaves at noon', 'later', 'clock']])}</section>
       <section class="box now"><h3>${ico('users')}Is that okay for you?</h3><p class="count">${answers(4, 4)}</p><p>4 of 4 friends are fine with it. It’s ₹600 more each, so I asked again.</p>${button('tellall', 'Share it again', 'line')}</section></div>`,
@@ -143,6 +152,7 @@ export function tripViews(g, { view, side }) {
     dropout: side('Your plan', () => 'Booking paused', cost, next('Fix it')),
     smaller: side('Your plan', () => 'Five of you', cost, none),
     early: side('Your plan', () => 'Meera’s flight home', () => `${clock(EARLY.leaves)} on Sunday`, () => button('next', 'Take the earlier flight') + other('the earlier flight', 'Keep the old one')),
+    final: side('Your cost', () => `${rupees(COST.small)} each`, () => 'Shared, plus your own flights', next('Tell everyone')),
     message: side('Your plan', () => 'Everyone is told', cost, next('Book the homestay')),
     book: side('Booking', () => rupees(STAY), () => '2 nights, 2 rooms, 5 adults', () => button('again', 'Start again')),
   };
@@ -158,13 +168,14 @@ export function tripViews(g, { view, side }) {
     approved: () => ['Approved', 'Nothing is paid', button('next', 'Book the stay')],
     dropout: () => [`${rupees(COST.five)} each`, `${rupees(COST.five - 8000)} over`, button('next', 'Fix it')],
     early: () => ['Meera, 2:30 pm', '₹500 more for her', button('next', 'Take it')],
+    final: () => [`${rupees(COST.small)} each`, 'Plus your own flights', button('next', 'Tell everyone')],
     message: () => ['4 of 4 are fine', 'Counts, never names', button('next', 'Book the stay')],
     book: () => [rupees(STAY), 'Paying isn’t part of this', button('again', 'Start again')],
   };
   const HINTS = {
     cities: 'Change any city. I’ll line the flights up again.', flights: 'The shaded part is when five of you land.', soldout: 'Only Meera’s flight changes.', totals: 'Tap a name to see what they pay.', save: 'One change, and all six totals drop.',
     days: 'Every time counts the slowest traffic.', dinner: 'The veg count from earlier is used here.', easier: 'One piece changes, not the whole day.', lanes: 'Room to split up, and a time to meet.', marathon: 'Easy to miss when you plan by hand.', rain: 'Each day has one backup.',
-    ready: 'Checked prices and guesses are marked.', approved: 'Each friend only sees their own part.', dropout: 'Only the marked parts changed.', smaller: 'You see the price before you agree.', early: 'Her flight, her cost. Yours stays.', message: 'One update, not twenty messages.', book: 'From one photo to a booking page.',
+    ready: 'Checked prices and guesses are marked.', approved: 'Each friend only sees their own part.', dropout: 'Only the marked parts changed.', smaller: 'You see the price before you agree.', early: 'Her flight, her cost. Yours stays.', final: 'Tap a name. Each friend only sees their own.', message: 'One update, not twenty messages.', book: 'From one photo to a booking page.',
   };
   return { VIEWS, SIDES, BARS, HINTS, each };
 }

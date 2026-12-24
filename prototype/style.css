@@ -220,7 +220,8 @@ h1 + p { margin: 4px 0 32px; font-size: 28px; }
 #scenes button .ico { width: 14px; height: 14px; }
 #scenes button:hover:enabled { background: var(--pale); }
 #scenes button:disabled { color: #9b9b9b; cursor: default; }
-#scene-name { min-width: 168px; text-align: center; white-space: nowrap; }
+#scene-name { max-width: 210px; height: 28px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: #000; font: 700 12px/16px Lato, sans-serif; text-align: center; field-sizing: content; cursor: pointer; }
+#scene-name:hover { background-color: var(--pale); }
 #scenes #fast { height: 22px; margin-left: 10px; padding: 0 10px; border: 1px solid #065af3; background: #fff; font: 700 11px/14px Lato, sans-serif; }
 #scenes #fast[aria-pressed=true] { background: #065af3; color: #fff; }
 .sheet #scenes { margin: 8px 0 -14px; }
@@ -674,6 +675,7 @@ b.fit.yes { color: #007e7d; }
 .people [aria-pressed=true] { border-color: var(--blue); background: #f3f9ff; box-shadow: 0 0 0 1px var(--blue); }
 .people small { color: var(--text); font-size: 12px; line-height: 15px; }
 .people strong { margin-top: 6px; font-weight: 900; }
+@media (max-width: 1099px) { .flights-first { order: -1; } }
 .ways .tagged { align-self: flex-start; }
 .ways small { font-size: 12px; }
 .ways .count { margin: 8px 0 !important; text-align: left !important; }
@@ -717,11 +719,11 @@ b.fit.yes { color: #007e7d; }
   .cities { grid-template-columns: 1fr 1fr; }
   .flights li { grid-template-columns: 130px 1fr 110px 72px; }
   .flights .track { order: 0; grid-column: auto; }
-  .people { grid-template-columns: repeat(6, 1fr); }
+  .people { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
   .todo { grid-template-columns: 1fr 1fr; }
   .answer .said { flex-direction: row; }
   .answer .said li { flex: 1; }
 }
 @media (max-width: 760px), (min-width: 1100px) and (max-width: 1430px) { #trip #history { width: 36px; padding: 0; justify-content: center; font-size: 0; gap: 0; position: relative; } #trip #history::after { content: ''; position: absolute; inset: -4px; } }
-@media (max-width: 400px) { .filter button { padding: 0 10px; } #scene-name { min-width: 0; } #food-body section { padding: 16px 6px; } #food-body section div { gap: 4px; } #food-body h3 { font-size: 14px; } }
+@media (max-width: 400px) { .filter button { padding: 0 10px; } #scene-name { max-width: 170px; } #food-body section { padding: 16px 6px; } #food-body section div { gap: 4px; } #food-body h3 { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

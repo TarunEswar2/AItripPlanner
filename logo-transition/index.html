@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo transition: MakeMyTrip to myriad</title>
+<link rel="stylesheet" href="../tool.css?v=my1f3k2a">
+<style>
+  #stage { flex: 1; min-height: 0; background: #fff; border-radius: 8px; display: grid; place-items: center; overflow: hidden; padding: 24px; }
+  #stage svg { max-height: 100%; min-height: 0; }
+  .track { display: grid; grid-template-columns: 90px 1fr 56px; gap: 0 8px; align-items: center; }
+  .track > input[type=range] { margin: 0; }
+  .lane { height: 10px; position: relative; }
+  .lane i { position: absolute; height: 6px; top: 2px; border-radius: 3px; background: #7fc3ff; }
+  .ends { display: flex; justify-content: space-between; color: #5b6770; }
+  #time { margin-left: auto; }
+</style>
+
+<main>
+  <h1>MakeMyTrip to myriad</h1>
+  <div id="stage"></div>
+  <section id="timeline" aria-label="Timeline">
+    <div class="row">
+      <button id="play">Play</button>
+      <label><input type="checkbox" id="loop"> Loop</label>
+      <label><input type="checkbox" id="replay" checked> Replay after each change</label>
+      <label id="time">Sequence time (s) <input class="number" id="duration" type="text" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="track" style="margin-top:12px"><label for="scrub">Progress</label><input id="scrub" type="range" min="0" max="1" step="0.001" value="0"><input class="number" id="position" type="text" inputmode="decimal" autocomplete="off" aria-label="Progress value"></div>
+    <div class="track"><span></span><div class="ends"><span>0</span><span>1</span></div></div>
+    <div id="lanes" aria-hidden="true"></div>
+  </section>
+</main>
+
+<aside>
+  <h2>Settings</h2>
+  <p id="status" role="status">Loading</p>
+  <form id="controls"></form>
+  <button id="reset" type="button">Reset to defaults</button>
+</aside>
+
+<script type="module">
+  import { mountLogoTransition, withDefaults, DEFAULTS, EASE_NAMES } from './logo-transition.js?v=my1f3k2a';
+  import { createSaver, typedNumbers } from '../tool.js?v=my1f3k2a';
+
+  const FILE = './logo-transition.json?v=my1f3k2a';
+  const START = ['start', 'Start'];
+  const END = ['end', 'End'];
+  const EASE = ['ease', 'Easing', EASE_NAMES];
+  const STAGGER = ['stagger', 'Letter delay'];
+  // [key, label] is a 0-1 slider like the main bar, [key, label, options] is a menu.
+  const GROUPS = [
+    ['make', '"make" disappears', [START, END, STAGGER, ['slide', 'Slide distance'], EASE]],
+    ['tri', '"tri" disappears', [START, END, STAGGER, ['slide', 'Slide distance'], EASE]],
+    ['center', 'Logo re-centres', [START, END, EASE]],
+    ['flip', 'p turns into d', [START, END, ['lift', 'Lift height'], ['overshoot', 'Overshoot'], ['direction', 'Direction', ['clockwise', 'counterclockwise']]]],
+    ['ria', '"ria" pops out', [START, END, STAGGER, ['distance', 'Pop distance'], ['startScale', 'Start size'], ['overshoot', 'Overshoot']]],
+  ];
+  const $ = id => document.getElementById(id);
+
+  let config = withDefaults();
+  let playing = false;
+  const status = (text, error = false) => { $('status').textContent = text; $('status').className = error ? 'error' : ''; };
+
+  try {
+    const res = await fetch(FILE, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    config = withDefaults(await res.json());
+    status('Changes save to logo-transition.json');
+  } catch {
+    status('Could not read logo-transition.json. Showing defaults; your next change will replace the file.', true);
+  }
+
+  const logo = mountLogoTransition($('stage'), config);
+
+  const save = createSaver(FILE, () => config, status);
+
+  function show(p) {
+    $('scrub').value = p;
+    if (document.activeElement !== $('position')) $('position').value = +p.toFixed(3);
+  }
+  let loopTimer = 0;
+  async function play(from = 0) {
+    clearTimeout(loopTimer);
+    playing = true;
+    $('play').textContent = 'Pause';
+    await logo.play({ from, ignoreReducedMotion: true, onProgress: show });
+    if (!playing) return;
+    if (+$('scrub').value < 1) return; // replaced by a newer play()
+    if ($('loop').checked) return void (loopTimer = setTimeout(play, 600));
+    pause();
+  }
+  function pause() {
+    playing = false;
+    clearTimeout(loopTimer);
+    logo.stop();
+    $('play').textContent = 'Play';
+  }
+
+  function draw() {
+    $('duration').value = config.duration;
+    $('controls').innerHTML = GROUPS.map(([group, title, items]) => `<fieldset><legend>${title}</legend>${items.map(item => control(group, item, config[group][item[0]])).join('')}</fieldset>`).join('');
+    lanes();
+  }
+  function control(group, [key, label, options], value) {
+    const id = `${group}-${key}`;
+    const data = `id="${id}" data-group="${group}" data-key="${key}"`;
+    return `<div class="control"><label for="${id}">${label}</label>` + (options
+      ? `<select ${data}>${options.map(o => `<option${o === value ? ' selected' : ''}>${o}</option>`).join('')}</select></div>`
+      : `<input type="range" ${data} min="0" max="1" step="0.001" value="${value}"><input class="number" type="text" inputmode="decimal" autocomplete="off" data-for="${id}" aria-label="${label} value" value="${value}"></div>`);
+  }
+  function lanes() {
+    $('lanes').innerHTML = GROUPS.map(([group, title]) => {
+      const { start, end } = config[group];
+      return `<div class="track"><small>${group}</small><div class="lane" title='${title}'><i style="left:${start * 100}%;width:${(end - start) * 100}%"></i></div></div>`;
+    }).join('');
+  }
+  function put(group, key, value) {
+    config[group][key] = value;
+    const input = $(`${group}-${key}`);
+    input.value = value;
+    if (input.nextElementSibling) input.nextElementSibling.value = value;
+  }
+
+  function apply() {
+    logo.setConfig(config);
+    if (!playing) logo.seek(+$('scrub').value);
+    save();
+  }
+  const replay = () => $('replay').checked && play();
+
+  $('controls').addEventListener('input', ({ target }) => {
+    const { group, key } = target.dataset;
+    if (!group) return; // a number being typed, applied when it is finished
+    let value = target.type === 'range' ? +target.value : target.value;
+    // A phase always keeps its start before its end.
+    if (key === 'start') value = Math.min(value, 0.99);
+    if (key === 'end') value = Math.max(value, 0.01);
+    put(group, key, value);
+    if (key === 'start' && value >= config[group].end) put(group, 'end', +(value + 0.01).toFixed(3));
+    if (key === 'end' && value <= config[group].start) put(group, 'start', +(value - 0.01).toFixed(3));
+    lanes();
+    apply();
+  });
+  $('controls').addEventListener('change', ({ target }) => target.dataset.group && replay());
+
+  typedNumbers({
+    limits: field => field.id === 'duration' ? [0.1, 60] : [0, 1],
+    onFocus: field => field.id === 'position' && pause(),
+    onCommit(field, value) {
+      if (field.id === 'duration') {
+        config.duration = value;
+        apply();
+        replay();
+        return;
+      }
+      // Everything else drives its slider, so typing and dragging behave the same.
+      const slider = field.id === 'position' ? $('scrub') : $(field.dataset.for);
+      slider.value = value;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      slider.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+  });
+  $('controls').addEventListener('submit', event => event.preventDefault());
+  $('scrub').addEventListener('input', () => {
+    const p = +$('scrub').value;
+    pause();
+    logo.seek(p);
+    show(p);
+  });
+  $('play').addEventListener('click', () => {
+    if (playing) return pause();
+    const p = +$('scrub').value;
+    play(p < 1 ? p : 0);
+  });
+  $('reset').addEventListener('click', () => {
+    if (!confirm('Replace your saved settings with the defaults?')) return;
+    config = structuredClone(DEFAULTS);
+    draw();
+    logo.setConfig(config);
+    save();
+    play();
+  });
+
+  draw();
+  show(0);
+</script>
+</html>
