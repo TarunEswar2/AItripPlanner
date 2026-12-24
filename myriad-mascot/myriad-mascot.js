@@ -1,8 +1,8 @@
 // Myriad, the mascot that lives in the prompt bar as its glow.
 // One clock drives the glow, the blob and the face. The blob and the face are separate layers.
 
-import { RULES, SIZE, WAYS, turn } from './games.js?v=my1jqew4';
-import { mountBackdrop } from './backdrop.js?v=my1jqew4';
+import { RULES, SIZE, WAYS, turn } from './games.js?v=my1jtw25';
+import { mountBackdrop } from './backdrop.js?v=my1jtw25';
 
 /* ---------- Settings ---------- */
 export const PRESETS = {

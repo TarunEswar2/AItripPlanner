@@ -1,8 +1,8 @@
 // Scenes 6 to 10: flights, what each person pays, the weekend, approval, and the change of plan at the end.
 // Everything here is made up. Distances and times are estimates.
-import { spellTime } from './stays.js?v=my1jqew4';
-import { at } from './poll.js?v=my1jqew4';
-import { PHOTOS, answers, band, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1jqew4';
+import { spellTime } from './stays.js?v=my1jtw25';
+import { at } from './poll.js?v=my1jtw25';
+import { PHOTOS, answers, band, button, crowd, ico, photo, rating, rows, rupees, stars } from './ui.js?v=my1jtw25';
 
 const time = (hour, min) => (hour + 12) * 60 + min; // afternoon times, as minutes in the day
 export const clock = min => `${(Math.floor(min / 60) + 11) % 12 + 1}:${String(min % 60).padStart(2, '0')} ${min < 720 ? 'am' : 'pm'}`;

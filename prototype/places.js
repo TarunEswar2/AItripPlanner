@@ -1,11 +1,11 @@
 // The story after the request. Scenes 1 and 2 are drawn here (beaches, poll, dates), 3 to 5 in group.js, 6 to 10 in trip.js.
 // Prices, ratings and reviews are made up. Place facts are unchecked.
-import { FRIENDS, NEWS, PICTURES, SCENES, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1jqew4';
-import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1jqew4';
-import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1jqew4';
-import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1jqew4';
-import { changed } from './plan.js?v=my1jqew4';
-import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1jqew4';
+import { FRIENDS, NEWS, PICTURES, SCENES, WEEKEND, at, day, dayName, monthName, nights, pair, spell, tally, tap } from './poll.js?v=my1jtw25';
+import { THINK, foodCard, fresh, groupViews, told } from './group.js?v=my1jtw25';
+import { FOOD, NAMES, ROOMS, STOPS } from './stays.js?v=my1jtw25';
+import { PEOPLE, PONDY, tripViews } from './trip.js?v=my1jtw25';
+import { changed } from './plan.js?v=my1jtw25';
+import { PHOTOS, answers, around, band, bubble, button, ico, photo, rating, rows, rupees } from './ui.js?v=my1jtw25';
 
 // near: name, how to get there, km, minutes on a normal day, minutes in the worst crowds, crowd out of 5. Measured from the main beach.
 export const PLACES = [

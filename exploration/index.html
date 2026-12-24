@@ -7,7 +7,7 @@
 <title>Exploration: session game</title>
 <base href="../prototype/"> <!-- borrows the prototype's photos, icons and styles -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=my1jqew4">
+<link rel="stylesheet" href="style.css?v=my1jtw25">
 <style>
   body { min-height: 100dvh; background: linear-gradient(#eaf5ff, #fff 60%); }
   #game { width: min(880px, 100% - 32px); margin: auto; padding: 24px 0 32px; display: grid; gap: 20px; }
@@ -54,8 +54,8 @@
 <body>
 <main id="game"></main>
 <script type="module">
-  import { photo, rupees } from './ui.js?v=my1jqew4';
-  import { ROUNDS, count, winner, cost } from '../exploration/game.js?v=my1jqew4';
+  import { photo, rupees } from './ui.js?v=my1jtw25';
+  import { ROUNDS, count, winner, cost } from '../exploration/game.js?v=my1jtw25';
 
   const game = document.getElementById('game'), FRIENDS = ['Riya', 'Ananya', 'Meera', 'Arjun', 'Kabir', 'Dev'];
   const wait = ms => new Promise(done => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
