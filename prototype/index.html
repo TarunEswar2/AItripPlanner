@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Lato:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=my19j998">
 </head>
 <body>
 
@@ -106,12 +106,12 @@
   <footer class="wrap">Student design concept for an assignment. Not affiliated with or endorsed by MakeMyTrip. Only myriad is clickable.</footer>
 </div>
 
-<!-- myriad: the first screen, then the work, then the plan. -->
+<!-- myriad: the first screen, then the scenes. -->
 <div id="myriad" hidden>
   <header>
     <a class="back" href="#" aria-label="Back to MakeMyTrip" title="Back to MakeMyTrip"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i></a>
     <div class="logo" id="myriad-logo"></div>
-    <button type="button" id="plan-menu" aria-expanded="false" aria-controls="actions place-side"><i class="ico" style="--i:url(assets/menu.svg)"></i></button>
+    <button type="button" id="plan-menu" aria-expanded="false" aria-controls="place-side" aria-label="Menu"><i class="ico" style="--i:url(assets/menu.svg)"></i></button>
   </header>
   <main>
     <!-- "Trip summary" in the Figma file: what myriad knows so far. -->
@@ -119,8 +119,8 @@
       <img src="assets/place-1.jpg" alt="Your photo: a beach with a red umbrella">
       <p id="trip-short"><b>A beach</b> <span>One weekend, 6 adults</span> <strong>₹8,000 each</strong></p>
       <dl>
-        <div><dt>Place</dt><dd>Like your photo</dd></div>
-        <div><dt>Dates</dt><dd>One weekend</dd></div>
+        <div><dt>Place</dt><dd id="trip-place">Like your photo</dd></div>
+        <div><dt>Dates</dt><dd id="trip-dates">One weekend</dd></div>
         <div><dt>People</dt><dd><i class="ico" style="--i:url(assets/users.svg)"></i>6 adults</dd></div>
         <div><dt>Budget each</dt><dd>About ₹8,000</dd></div>
         <div><dt>Estimated cost each</dt><dd id="trip-cost"></dd></div>
@@ -141,39 +141,11 @@
       </details>
       <p class="sr" id="working" role="status"></p>
     </section>
-    <!-- "Three beaches" and "Place listing" in the Figma file. Shown once the work is done, filled by places.js. -->
+    <!-- Scenes 1 and 2 in the Figma file. Shown once the work is done, filled by places.js. -->
     <section id="near" class="spot" aria-label="Nearby attractions"></section>
     <section id="places" class="spot" tabindex="0" aria-label="Places"><div id="place-body"></div></section>
-    <div id="place-bar" class="spot" hidden><p><b id="place-price"></b>Each, flights not included</p><button type="button" class="book" data-do="plan">Plan this trip</button></div>
+    <div id="place-bar" class="spot" hidden></div>
     <aside id="place-side" class="spot" aria-label="Your trip"></aside>
-    <!-- "Plan view" in the Figma file. Shown once the work is done, filled by plan.js. -->
-    <div id="summary" class="plan">
-      <h2 class="sr" tabindex="-1" id="plan-title">Your Goa plan</h2>
-      <dl>
-        <div class="place"><dt>Place</dt><dd>Goa</dd></div>
-        <div class="more"><dt>Dates</dt><dd>5 to 7 March</dd></div>
-        <div class="more"><dt>People</dt><dd>5<span class="narrow-only"> people</span></dd></div>
-        <div class="budget"><dt>Budget<span class="wide-only"> each</span></dt><dd>₹8,000<span class="narrow-only"> each</span></dd></div>
-        <div><dt>Estimated cost<span class="wide-only"> each</span></dt><dd><span id="cost"></span><span class="narrow-only"> each</span></dd></div>
-      </dl>
-      <button type="button" id="sum-more" aria-expanded="false" aria-label="Dates and people"><i class="ico" style="--i:url(assets/chevron-down.svg)"></i></button>
-    </div>
-    <div id="left" class="plan">
-      <nav id="days" aria-label="Days"><h3>Days</h3><div id="plan-days"></div></nav>
-      <section id="extras" aria-labelledby="extras-title">
-        <div id="extras-head"><h3 id="extras-title"></h3><button type="button" id="extras-close" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></div>
-        <div id="extras-list" tabindex="0" role="group" aria-label="Reviews, guides and more"></div>
-      </section>
-    </div>
-    <section id="cards" class="plan" tabindex="0" aria-label="Plan, day by day"><div id="plan-list"></div></section>
-    <div id="strip" class="plan"><p><b>₹12,000 total</b>Palm Courtyard Stay</p><button type="button" class="book" data-do="book">Book stay</button></div>
-    <aside id="actions" class="plan" aria-label="Book, who’s in and share">
-      <div class="stay"><small>Your stay</small><h3>Palm Courtyard Stay</h3><p>2 rooms, 2 nights, 5 people</p><b>₹12,000 total, ₹2,400 each</b><button type="button" class="book" data-do="book">Book stay</button></div>
-      <div><h3>Who’s in</h3><ul id="who-list"></ul></div>
-      <div id="request"><b>Kabir asked to change dinner</b><p>Somewhere with more vegetarian food</p><div class="pair"><button type="button" class="line" id="accept">Accept</button><button type="button" class="line" id="decline">Decline</button></div></div>
-      <button type="button" class="line" id="share">Share plan</button>
-      <button type="button" class="line" id="explore">Explore Goa</button>
-    </aside>
     <div id="dock">
     <p id="hint"><i class="ico" style="--i:url(assets/sparkles.svg)"></i><span id="hint-text"></span></p>
     <!-- States follow "Prompt bar" in the Figma file: idle, typing, listening, thinking. -->
@@ -182,7 +154,7 @@
       <div class="row" id="row">
         <button type="button" id="add" aria-label="Attach" title="Attach" aria-expanded="false" aria-controls="add-image"><i class="ico" style="--i:url(assets/paperclip.svg)"></i></button>
         <label class="sr" for="ask">Describe your group trip</label>
-        <textarea id="ask" rows="1" autocomplete="off" placeholder="Somewhere like this? A weekend for 6"></textarea>
+        <textarea id="ask" rows="1" autocomplete="off" placeholder=""></textarea>
         <button type="button" id="mic" aria-label="Dictate" title="Dictate"><i class="ico" style="--i:url(assets/mic.svg)"></i></button>
         <button type="button" id="talk"><i class="ico" style="--i:url(assets/sound-wave.svg)"></i>Talk with myriad</button>
         <button id="send" aria-label="Send" hidden><i class="ico" style="--i:url(assets/arrow-up.svg)"></i></button>
@@ -210,39 +182,40 @@
     <p id="note" role="status"></p>
   </main>
   <footer>
-    <p>Scripted demo<span class="same">, same story every time</span>. Prices, ratings and reviews are made up.</p>
-    <p>myriad is designed for the Group Coordinator persona.</p>
+    <div id="scene-dock"><div id="scenes" role="group" aria-label="Scenes">
+      <button type="button" id="scene-back" aria-label="Previous scene" title="Previous scene"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i></button>
+      <p id="scene-name" role="status"></p>
+      <button type="button" id="scene-next" aria-label="Next scene" title="Next scene"><i class="ico" style="--i:url(assets/arrow-right.svg)"></i></button>
+      <button type="button" id="fast" aria-pressed="false" title="Shortens thinking and waiting">Faster</button>
+    </div></div>
+    <p>Scripted demo<span class="no-touch"> for the Group Coordinator</span>. Prices, votes and reviews are made up.<span class="touch"> Swipe to change scene.</span></p>
   </footer>
 </div>
 
-<!-- Riya confirms the stay and price. Payment is not part of this. -->
-<dialog id="approve" aria-labelledby="approve-title">
-  <form method="dialog">
-    <h2 id="approve-title">Approve this stay?</h2>
-    <dl>
-      <div><dt>Stay</dt><dd>Palm Courtyard Stay, Calangute</dd></div>
-      <div><dt>Dates</dt><dd>5 to 7 March, 2 nights</dd></div>
-      <div><dt>Rooms</dt><dd>2 rooms for 5 people</dd></div>
-      <div><dt>Price</dt><dd>₹12,000 total, ₹2,400 each</dd></div>
-    </dl>
-    <p>This is a demo, so nothing is booked or paid for.</p>
-    <div class="pair"><button class="line" value="no">Not yet</button><button class="book" value="yes">Approve</button></div>
-  </form>
+<!-- Scene 2: start and end dates. A window on desktop, a sheet on phones. Filled by places.js. -->
+<dialog id="dates" aria-labelledby="dates-title">
+  <header><div><h2 id="dates-title">When are you planning to go?</h2><p id="dates-why"></p></div><button type="button" id="dates-close" aria-label="Close"><i class="ico" style="--i:url(assets/close.svg)"></i></button></header>
+  <div id="calendar">
+    <button type="button" id="month-back" aria-label="Earlier month"><i class="ico" style="--i:url(assets/arrow-left.svg)"></i></button>
+    <button type="button" id="month-next" aria-label="Later month"><i class="ico" style="--i:url(assets/arrow-right.svg)"></i></button>
+    <div id="months"></div>
+  </div>
+  <footer><p id="dates-chosen" role="status"></p><button type="button" class="book" id="dates-save">Save dates</button></footer>
 </dialog>
 
 <!-- The logo switch plays here, over both screens. -->
 <div id="stage" hidden><div id="stage-logo"></div></div>
 
 <script type="module">
-  import { mountLogoTransition } from '../logo-transition/logo-transition.js';
-  import { mountMyriad, STATES, GAMES } from '../myriad-mascot/myriad-mascot.js';
-  import { mountPlan } from './plan.js';
-  import { mountPlaces } from './places.js';
+  import { mountLogoTransition } from '../logo-transition/logo-transition.js?v=my19j998';
+  import { mountMyriad, STATES } from '../myriad-mascot/myriad-mascot.js?v=my19j998';
+  import { mountPlaces } from './places.js?v=my19j998';
+  import { SCENES } from './poll.js?v=my19j998';
 
   const $ = id => document.getElementById(id);
   // Missing settings fall back to the defaults inside each module.
   const settings = file => fetch(file).then(r => r.json()).catch(() => ({}));
-  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json', '../myriad-mascot/myriad-mascot.json'].map(settings));
+  const [config, mascot] = await Promise.all(['../logo-transition/logo-transition.json?v=my19j998', '../myriad-mascot/myriad-mascot.json?v=my19j998'].map(settings));
 
   const still = (el, viewBox) => {
     mountLogoTransition(el, config).seek(1);
@@ -262,7 +235,7 @@
   let run = 0; // goes up on every screen change, so an interrupted switch stops itself
 
   function show(name) {
-    if (name === 'home') { clearTimeout(stepTimer); stop(); closePlan(); hideWork(); myriad.setState('waiting'); } // before hiding, the bar can't be measured once hidden
+    if (name === 'home') { rest(); myriad.setState('waiting'); } // before hiding, the bar can't be measured once hidden
     $('home').hidden = name !== 'home';
     $('myriad').hidden = name !== 'myriad';
     document.title = name === 'myriad' ? 'myriad (student concept)' : 'MakeMyTrip home (student concept)';
@@ -276,7 +249,7 @@
     return `translate(${to.x + to.width / 2 - at.x - at.width / 2}px, ${to.y + to.height / 2 - at.y - at.height / 2}px) scale(${to.width / at.width})`;
   }
   const move = (el, frames, duration) =>
-    el.animate(frames, { duration: calm.matches ? 0 : duration, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'both' }).finished;
+    el.animate(frames, { duration: calm.matches ? 0 : duration, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'both' }).finished.catch(() => {}); // cancelled when the screen changes first
 
   async function enterMyriad() {
     const id = run;
@@ -316,25 +289,18 @@
     onState: name => {
       mood = name;
       $('hello').classList.toggle('room', STATES[name].group === 'Idle' || name === 'listening');
-      $('work').classList.toggle('game-on', STATES[name].group === 'Long wait');
-      if (mode === 'thinking' && GAMES.includes(name)) say(STATES[name].line);
     },
-    // The game is given back: carry on with the step that is running, or show that the plan is ready.
-    onGameOver: ({ record }) => { if (mode === 'thinking') myriad.setState(STEPS[current][0]); else if (!planned) cheer(record); },
   });
   const greet = () => myriad.setState('hi', { beside: $('hello') });
 
   /* ---------- Prompt bar ---------- */
   const [ask, send] = ['ask', 'send'].map($);
   let writing = false; // someone has tapped into the bar, even if it is still empty
-  let typed = ''; // what was in the bar when it was sent, so Stop can give it back
-  let clock, noteTimer;
-  let planned = false; // the places or the plan are on screen
-  let exploring = false; // it is the places
+  let clock, noteTimer, voiceTimer;
+  let planned = false; // the places are on screen
+  let fast = false; // "Faster": thinking and waiting take a quarter of the time
+  const wait = ms => fast ? ms / 4 : ms;
   let photo = false; // the sample beach photo is attached
-  let hint = ''; // the grey words in the bar once planned
-  const REQUEST = 'i wanna plan a trip somewhere like this? one weekend, maybe around 8k each for 6 people. not sure yet';
-  $('voice-ask').textContent = 'Where is your group thinking of going?';
 
   for (const el of document.querySelectorAll('.wave'))
     el.innerHTML = [6,22,22,11,8,10,15,6,22,27,14,14,17,9,6,15,22,14,16,26,18,7,9,10,10,14,27,22,7,20,16,7,8,17,19,8,24,25,12,11]
@@ -359,6 +325,7 @@
     menu(false);
     ask.style.height = 'auto';
     ask.style.height = Math.min(ask.scrollHeight, 136) + 'px';
+    moved();
   }
 
   // shortcut: "Add an image" always attaches the same beach photo, open a file picker if this becomes real
@@ -374,7 +341,7 @@
     menu(false);
     if (planned) return tell('Adding more images isn’t part of this demo.');
     photo = true;
-    ask.value ||= REQUEST;
+    ask.value = SCENES[0].say;
     $('note').textContent = 'This demo adds a sample beach photo.';
     ask.focus();
     render();
@@ -385,9 +352,9 @@
   // Back to typing from any other state.
   function stop() {
     clearInterval(clock);
+    clearTimeout(voiceTimer);
     if (mode === 'thinking') {
       clearTimeout(stepTimer);
-      ask.value = typed;
       myriad.setState('stopped');
       hideWork();
     } else if (mode && !planned) myriad.setState('resting');
@@ -402,11 +369,7 @@
     ['splitting', 3, 'One weekend, 6 people, about ₹8,000 each', 'Noting what you know so far'],
     ['searching', 3.4, 'Three places that match', 'Finding beaches like it'],
   ];
-  // Snake and ping pong only come out when a step drags on, or when the task is big.
-  const LONG_WAIT = 6, GAME_TURN = 7; // seconds
-  // shortcut: big means 8 or more people, or a long request. Use the real workload once there is one
-  const isBig = text => text.length > 140 || /\b([89]|[1-9]\d)\s*(people|friends|adults|guests|colleagues|cousins|of us|pax)\b/i.test(text);
-  let stepTimer, big, games, current;
+  let stepTimer;
 
   // Runs a layout change, then slides the bar from where it was.
   function slide(change) {
@@ -420,123 +383,134 @@
     slide(() => { $('work').hidden = true; $('hello').hidden = false; $('myriad').classList.remove('asking'); });
   }
   function startWork() {
-    $('said').textContent = typed;
+    $('said').textContent = SCENES[1].say;
     $('steps').replaceChildren();
     $('worked').textContent = '';
     $('trace').open = true;
     $('trace').classList.remove('done');
-    $('trip-cost').textContent = 'Not yet';
+    places.reset();
     slide(() => { $('work').hidden = false; $('hello').hidden = true; $('myriad').classList.add('asking'); });
     let seconds = 0;
     clock = setInterval(() => { $('worked').textContent = `${++seconds}s`; }, 1000);
-    big = isBig(typed);
-    games = 0;
     myriad.setState('popout'); // leads into the first step by itself
     step(0);
   }
-  function step(i) {
-    $('steps').lastElementChild?.classList.add('done');
-    if (i === STEPS.length) return finishWork();
-    const [state, seconds, detail, line = STATES[state].line] = STEPS[i];
-    current = i;
-    const drags = big && state === 'searching';
+  function addStep([state, , detail, line = STATES[state].line]) {
     const li = document.createElement('li');
     const small = document.createElement('small');
     small.textContent = detail;
     li.append(line, small);
     $('steps').append(li);
-    li.scrollIntoView({ block: 'nearest' });
-    say(line);
-    if (i && !myriad.playing()) myriad.setState(state);
-    stay(i, drags ? 2 + 2 * GAME_TURN : seconds, drags ? 2 : LONG_WAIT);
+    return li;
   }
-  const say = line => { $('now').textContent = $('working').textContent = `${line}…`; };
-  // Waits for a step to finish, and starts a game if it takes longer than `patience`.
-  function stay(i, left, patience) {
-    stepTimer = setTimeout(() => {
-      if (left <= patience) return step(i + 1);
-      if (!myriad.playing()) myriad.setState(GAMES[games++ % GAMES.length]);
-      stay(i, left - patience, GAME_TURN);
-    }, Math.min(left, patience) * 1000);
+  function step(i) {
+    $('steps').lastElementChild?.classList.add('done');
+    if (i === STEPS.length) return finishWork();
+    const [state, seconds, , line = STATES[state].line] = STEPS[i];
+    addStep(STEPS[i]).scrollIntoView({ block: 'nearest' });
+    $('now').textContent = $('working').textContent = `${line}…`;
+    if (i) myriad.setState(state);
+    stepTimer = setTimeout(step, wait(seconds * 1000), i + 1);
+  }
+  // The finished history, also when the arrows skipped the work.
+  function traceDone() {
+    $('steps').replaceChildren();
+    for (const each of STEPS) addStep(each).classList.add('done');
+    $('now').textContent = 'Worked for';
+    $('worked').textContent = '9s';
+    $('trace').classList.add('done');
+    $('trace').open = false;
   }
   function finishWork() {
     clearInterval(clock);
-    $('now').textContent = 'Worked for';
+    traceDone();
     $('working').textContent = STATES.happy.line;
-    $('trace').classList.add('done');
-    $('trace').open = false;
     ask.value = $('note').textContent = '';
     mode = '';
     photo = false;
     render();
-    if (myriad.playing()) myriad.offerExit('See places'); // never cut a round short
-    else cheer();
+    cheer();
   }
-  function cheer(record) {
-    myriad.setState(record ? 'celebrate' : 'found'); // turns happy, then goes home
+  function cheer() {
+    myriad.setState('found'); // turns happy, then goes home
     stepTimer = setTimeout(() => {
       if (mood === 'happy') myriad.setState('divein');
-      stepTimer = setTimeout(openPlaces, calm.matches ? 0 : 900);
-    }, 3000);
+      stepTimer = setTimeout(go, calm.matches ? 0 : wait(900), 2);
+    }, wait(3000));
   }
 
-  /* ---------- The places, then the plan ---------- */
+  /* ---------- The scenes ---------- */
   function tell(text) {
     clearTimeout(noteTimer);
     $('note').textContent = text;
     noteTimer = setTimeout(() => { $('note').textContent = ''; }, 6000);
   }
-  const plan = mountPlan({
-    tell,
-    reconsider: what => {
-      ask.placeholder = `What should change about ${what}?`;
-      ask.focus();
-    },
-  });
-  const setHint = text => { hint = text; if (document.activeElement !== ask || !ask.value) ask.placeholder = text; };
-  const places = mountPlaces({ tell, hint: setHint, plan: openPlan });
+  const places = mountPlaces({ tell, moved, restart: () => go(0), wait });
+  const where = () => planned ? places.at() : $('work').hidden ? 0 : 1;
+  function moved() {
+    const i = where();
+    $('scene-name').innerHTML = `<b>${SCENES[i].name}</b> ${i + 1} of ${SCENES.length}`;
+    $('scene-back').disabled = i === 0;
+    $('scene-next').disabled = i === SCENES.length - 1;
+    ask.placeholder = SCENES[i].say;
+    $('voice-ask').textContent = `“${SCENES[i].say}”`;
+  }
+  // Every way through the story ends here: the arrows, a swipe, and anything typed or spoken.
+  function go(i, back) {
+    if (!SCENES[i]) return;
+    const held = document.activeElement.closest('#scenes button');
+    if (i < 2) {
+      rest();
+      if (i) request(); else greet();
+    } else {
+      clearTimeout(stepTimer);
+      if (mode) stop();
+      ask.value = '';
+      if (!planned) openPlaces();
+      places.go(i, back);
+      render();
+    }
+    held?.focus();
+  }
+  const say = () => { const i = where(); go(SCENES[i].to ?? i + 1); };
+  const turn = by => go(where() + by, by < 0);
+  $('scene-back').addEventListener('click', () => turn(-1));
+  $('scene-next').addEventListener('click', () => turn(1));
+  $('fast').addEventListener('click', () => { fast = !fast; $('fast').ariaPressed = fast; });
+
   function openPlaces() {
-    if (mode) stop(); // dictation or voice opened in the meantime
-    planned = exploring = true;
-    $('voice-ask').textContent = 'Which of these feels right?';
+    planned = true;
+    photo = false;
+    traceDone();
     slide(() => {
       $('myriad').classList.remove('asking');
-      $('myriad').classList.add('planned', 'exploring');
+      $('myriad').classList.add('planned');
       $('work').hidden = true;
+      $('hello').hidden = true;
       $('place-body').before($('trace')); // "Worked for" is the first line of the list
-      places.open();
     });
     myriad.setState('resting');
-    render();
-    if (document.activeElement !== ask) $('place-body').querySelector('h2').focus();
   }
-  // shortcut: every place opens the older Goa sample for 5, replace it when the next scene is designed
-  function openPlan() {
-    exploring = false;
-    setHint('Ask myriad to change the plan');
-    $('voice-ask').textContent = 'What should we change?';
-    $('myriad').classList.remove('exploring');
-    $('plan-list').before($('trace'));
+  // Back to an empty start, from anywhere.
+  function rest() {
+    clearTimeout(stepTimer);
+    stop();
+    closePlan();
+    hideWork();
     ask.value = '';
-    plan.open();
+    photo = false;
     render();
-    $('plan-title').focus();
-    tell('Sample plan: Goa for 5 people. Plans for your 6 aren’t in this demo yet.');
   }
   function closePlan() {
     if (!planned) return;
-    planned = exploring = false;
-    plan.close();
+    planned = false;
+    places.close();
     clearTimeout(noteTimer);
     $('note').textContent = '';
-    $('myriad').classList.remove('planned', 'exploring', 'sheet', 'menu');
+    $('myriad').classList.remove('planned');
     $('work').insertBefore($('trace'), $('working'));
     $('work').hidden = true;
     $('hello').hidden = false;
-    $('voice-ask').textContent = 'Where is your group thinking of going?';
-    ask.value = '';
-    ask.placeholder = ideas[0];
-    render();
   }
 
   // shortcut: dictation and voice are scripted and never open the microphone, wire up speech recognition if this becomes real
@@ -553,7 +527,7 @@
   });
   $('listen-cancel').addEventListener('click', () => { stop(); $('mic').focus(); });
   $('listen-done').addEventListener('click', () => {
-    ask.value = `${ask.value.trim()} ${exploring ? 'Tell me about Gokarna' : planned ? 'Something with more vegetarian food' : REQUEST}`.trim();
+    ask.value = SCENES[where()].say;
     stop();
     ask.focus();
   });
@@ -563,6 +537,8 @@
     $('voice-mic').ariaPressed = on;
     $('voice-mic').firstChild.style.setProperty('--i', `url(assets/${on ? 'mic-off' : 'mic'}.svg)`);
     $('voice-status').textContent = on ? 'Muted' : 'Listening…';
+    clearTimeout(voiceTimer);
+    if (!on) voiceTimer = setTimeout(say, wait(3000));
   }
   $('talk').addEventListener('click', () => {
     mode = 'talking';
@@ -577,34 +553,43 @@
     if (e.key === 'Escape' && !$('add-image').hidden) { menu(false); $('add').focus(); }
     if (e.key === 'Escape' && mode === 'listening') $('listen-cancel').click();
     else if (e.key === 'Escape' && mode === 'talking') $('voice-close').click();
-    else if (e.key === 'Escape' && planned && !mode && !$('approve').open) {
-      if ($('plan-menu').ariaExpanded === 'true' || !exploring) plan.escape();
-      else places.escape();
-    }
+    else if (e.key === 'Escape' && planned && !mode && !$('dates').open) places.escape();
+  });
+  // Left and right keys, and a sideways swipe on phones, turn the scenes too.
+  const turning = () => !$('myriad').hidden && stage.hidden;
+  addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (by && turning() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.value) { e.preventDefault(); turn(by); }
+  });
+  let from;
+  addEventListener('touchstart', e => { from = e.touches.length === 1 && e.touches[0]; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (!from || !turning()) return;
+    const { clientX, clientY } = e.changedTouches[0], x = clientX - from.clientX, y = clientY - from.clientY;
+    const edge = from.clientX < 24 || from.clientX > innerWidth - 24; // the phone's own back swipe
+    from = undefined;
+    if (!edge && Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1);
   });
 
   $('prompt').addEventListener('submit', e => {
     e.preventDefault();
     if (mode === 'thinking') { stop(); ask.focus(); return; }
-    if (planned) {
-      if (!ask.value.trim()) return ask.focus();
-      if (exploring ? places.ask(ask.value) : plan.ask()) { ask.value = ''; ask.placeholder = hint; render(); }
-      return;
-    }
-    typed = ask.value.trim() || ask.placeholder; // Enter on an empty bar sends the suggestion showing in it
+    say();
+  });
+  function request() {
     mode = 'thinking';
     ask.value = 'Planning your trip…';
-    $('note').textContent = photo ? '' : 'This demo adds a sample beach photo to your request.';
+    $('note').textContent = '';
     clearTimeout(stepTimer);
     render();
     startWork();
+    moved();
     send.focus();
-  });
+  }
   ask.addEventListener('focus', () => { writing = true; render(); });
   $('prompt').addEventListener('focusout', e => {
     if ($('prompt').contains(e.relatedTarget)) return;
     writing = false;
-    if (planned) ask.placeholder = hint;
     render();
   });
   // Pressing a button keeps the cursor in the bar, so nothing moves under the pointer before the click lands.
@@ -616,23 +601,6 @@
     if (!mode) $('prompt').requestSubmit();
   });
 
-  // Grey suggestions inside the empty bar, in this order. Each one is something you'd say to start a trip, and the three beaches answer all of them. They keep changing until something is typed.
-  const ideas = [
-    ask.placeholder,
-    'Find 6 of us a beach like my photo',
-    'A beach weekend, around ₹8,000 each',
-    'Where can 6 of us go for a weekend?',
-    'Plan a beach trip with my college friends',
-  ];
-  setInterval(() => {
-    if ($('myriad').hidden || planned || ask.value || ['waiting', 'hi'].includes(mood)) return; // the greeting goes first
-    ask.classList.add('swap'); // fades the old one out
-    setTimeout(() => {
-      if (!planned) ask.placeholder = ideas[(ideas.indexOf(ask.placeholder) + 1) % ideas.length];
-      ask.classList.remove('swap');
-    }, 250);
-  }, 3000);
-
   // The address holds the screen, so the browser's Back button and a shared #myriad link both work.
   const inMyriad = () => location.hash === '#myriad';
   addEventListener('hashchange', () => {
@@ -640,6 +608,7 @@
     reset();
     if (inMyriad()) enterMyriad(); else show('home');
   });
+  moved();
   show(inMyriad() ? 'myriad' : 'home');
   if (inMyriad()) document.fonts.ready.then(greet); // the greeting's width decides where Myriad stands
 </script>
