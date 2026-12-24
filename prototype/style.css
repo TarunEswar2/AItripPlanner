@@ -324,17 +324,22 @@ h1 + p { margin: 4px 0 32px; font-size: 28px; }
 .rating small { color: var(--text); font-size: 12px; font-weight: 400; }
 .stars, .crowd { display: inline-block; flex: none; width: 70px; height: 14px; background: linear-gradient(90deg, #e58a00 calc(var(--s) * 20%), #d8d8d8 0); -webkit-mask: url(assets/star-full.svg) 0 0/14px 14px repeat-x; mask: url(assets/star-full.svg) 0 0/14px 14px repeat-x; }
 .crowd { width: 60px; height: 12px; background: linear-gradient(90deg, #4a4a4a calc(var(--s) * 20%), #d8d8d8 0); -webkit-mask: url(assets/person-full.svg) 0 0/12px 12px repeat-x; mask: url(assets/person-full.svg) 0 0/12px 12px repeat-x; }
-.near, .said { display: flex; flex-direction: column; gap: 14px; margin: 12px 0 20px; }
+.near, .said { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 24px; }
+.near li, .said li { padding: 10px 8px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fff; }
+:is(#near, .box) > h3 { display: flex; align-items: center; gap: 6px; }
+#near h3 .ico { width: 16px; height: 16px; flex: none; color: #0c58b4; }
 .near li { display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 14px; }
 .near b { font-size: 14px; line-height: 17px; }
 .near span:not(.crowd) { display: flex; align-items: center; gap: 6px; }
 .near .ico { width: 14px; height: 14px; }
-.near .worst { color: #a34700; font-weight: 700; }
+.near .worst { width: fit-content; margin: 1px 0 1px -4px; padding: 3px 6px 3px 4px; border-radius: 4px; background: #fff1e5; color: #a34700; font-weight: 700; }
 .said li { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 13px; line-height: 17px; color: #000; }
 .said small { font-size: 12px; color: var(--text); }
 .said small b { padding: 1px 5px; border-radius: 3px; font-size: 11px; font-weight: 700; }
-.said .mmt { background: var(--pale); color: #0c58b4; }
-.said .reddit { background: #ffe9e0; color: #a33200; }
+.said .mmt { border-color: #cce8ff; background: #f3f9ff; }
+.said .mmt small b { background: #0c58b4; color: #fff; }
+.said .reddit { border-color: #ffd5c4; background: #fff6f2; }
+.said .reddit small b { background: #a33200; color: #fff; }
 .sample { display: block; font-size: 11px; line-height: 14px; color: #5e5e5e; }
 
 /* ---------- Scene 1: trip summary, three beaches, place listing ---------- */
@@ -611,23 +616,17 @@ b.fit.yes { color: #007e7d; }
 .answer h3 .ico { color: #065af3; }
 .answer .line { margin-top: 8px; padding: 0 16px; }
 .answer .said { margin-bottom: 0; }
-.answer .said li { padding: 12px; border-radius: 8px; background: #f6f6f6; }
-.phone { max-width: 390px; margin: 0 auto; padding: 16px; border: 8px solid #16233a; border-radius: 32px; }
-.phone > small { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 12px; }
-.phone > small .ico { width: 14px; height: 14px; }
-.phone h2 { margin-bottom: 4px; color: #000; font-size: 20px; line-height: 24px; }
-.phone ul { display: grid; gap: 8px; margin-top: 12px; }
-.phone li button { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid #9b9b9b; border-radius: 10px; background: #fff; color: var(--text); font: 12px/15px Lato, sans-serif; text-align: left; cursor: pointer; }
-.phone li button:hover { border-color: var(--blue); background: var(--pale); }
-.phone li button > span:last-child { flex: 1; display: grid; gap: 3px; }
-.phone li b { font-size: 15px; line-height: 18px; }
-.phone li img { width: 84px; height: 72px; flex: none; border-radius: 6px; object-fit: cover; }
-.phone .book { width: 100%; margin-top: 16px; }
-.bars { display: grid; gap: 16px; max-width: 560px; margin: 24px auto; }
-.bars li { display: grid; grid-template-columns: 1fr 24px; gap: 6px 12px; color: #000; font-size: 16px; }
-.bars i { grid-row: 2; height: 16px; border-radius: 8px; background: linear-gradient(90deg, #0c58b4 calc(var(--n) / 6 * 100%), #e9e9e9 0); }
-.bars b { grid-row: 2; }
-.bars span { grid-column: 1 / -1; }
+.was { background: #f6f6f6; }
+.now { border-color: var(--blue); background: #f3f9ff; }
+.was .rows, .was .answers { opacity: .6; }
+.tries { display: flex; flex-direction: column; gap: 8px; }
+.tries h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.tries h3 .ico { width: 16px; height: 16px; color: #065af3; }
+.try { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid #cce8ff; border-radius: 8px; background: #fff; color: #0c58b4; font: 700 14px/17px Lato, sans-serif; text-align: left; cursor: pointer; }
+.try:hover { border-color: var(--blue); background: var(--pale); }
+.try .ico { width: 16px; height: 16px; flex: none; }
+.narrow-only > .tries { margin-top: 16px; }
+.stays.two .card { grid-column: 1 / -1; }
 .ways { display: grid; gap: 12px; margin: 16px 0; }
 .ways .box { display: flex; flex-direction: column; gap: 8px; }
 .ways .rows { margin: 0; }
@@ -640,12 +639,15 @@ b.fit.yes { color: #007e7d; }
 #scenes #what { height: 22px; padding: 0 10px; border: 1px solid #a34700; background: #fff; color: #a34700; font: 700 11px/14px Lato, sans-serif; margin-left: 4px; }
 #scenes #what[aria-pressed=true] { background: #a34700; color: #fff; }
 @media (min-width: 1100px) {
-  .planned #near { gap: 0; padding: 16px; }
+  .planned #near { gap: 0; padding: 16px 10px 16px 12px; scrollbar-width: thin; scrollbar-color: #c9d6e4 transparent; }
   #food { width: 520px; }
   .who { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; }
   .who li button { min-height: 36px; }
   .rooms { grid-template-columns: 1fr; }
   .stays .shot { height: 110px; }
+  .stays.two { grid-template-columns: 1fr 1fr; }
+  .stays.two .card { grid-column: auto; }
+  .stays.two .shot { height: 190px; }
   .ways { grid-template-columns: 1fr 1fr; }
   .ways.three { grid-template-columns: repeat(3, 1fr); }
   .answer { grid-area: said; }

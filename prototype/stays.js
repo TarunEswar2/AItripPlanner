@@ -29,18 +29,18 @@ export const STAYS = [
     around: [['Kovalam Beach', 'walk', .8, 10, 12, 2], ['DakshinaChitra museum', 'car', 4, 10, 20, 2], ['Mahabalipuram', 'car', 20, 30, 55, 4], ['Pondicherry', 'car', 125, 150, 200, 4]],
     said: [['The pool alone is worth it.', 'MakeMyTrip', 'Nov 2026', 5], ['Nothing to eat nearby after ten.', 'Reddit', 'Sep 2026'], ['Lovely, but far from everything in the city.', 'MakeMyTrip', 'Oct 2026', 4]] },
 ];
-export const stayBy = id => STAYS.find(each => each.id === id);
+// Riya asks for this one after the first homestay. Same price, further out.
+export const BEACH = { id: 'beach', short: 'beach homestay', name: 'Homestay on the beach', area: 'Thiruvanmiyur', each: 7500, photos: [20], rating: ['Very Good', 4.3, '96'],
+  around: [['Thiruvanmiyur Beach', 'walk', .1, 1, 2, 2], ['DakshinaChitra museum', 'car', 18, 30, 60, 2], ['Kapaleeshwarar Temple', 'car', 9, 30, 65, 4], ['Pondicherry', 'car', 145, 170, 230, 4]],
+  said: [['You step off the porch onto the sand.', 'MakeMyTrip', 'Nov 2026', 4], ['Lovely, but book cabs early. They take a while to come.', 'Reddit', 'Oct 2026']] };
+// Vegetarian and non-vegetarian in the story: what Riya says first, and what she changes it to.
+export const FOOD = { first: [2, 4], then: [1, 4] };
+export const stayBy = id => [...STAYS, BEACH].find(each => each.id === id);
 export const closeBy = stay => stay.around.filter(([, , , quick]) => quick <= 20).length;
 
 export const spellTime = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}`;
 export const CROWD = ['', 'Empty', 'Calm', 'Busy', 'Crowded', 'Packed'];
 
-// Six anonymous votes on the stay. `friend` is the one cast on the friend's phone, `landed` how many are in.
-export function stayVotes(friend = 'home', landed = 6) {
-  const count = { home: 0, hotel: 0, resort: 0, none: 0 };
-  for (const id of ['home', 'home', 'resort', friend, 'home', 'home'].slice(0, landed)) count[id]++;
-  return count;
-}
 // What myriad shows while it works: line, then what it found.
 export const BUDGET_STEPS = [['Two rooms near the beach', '₹3,500 each', 'bed'], ['Local rides', '₹600 each', 'map-pin'], ['Food for three days', '₹1,900 each', 'food'], ['A car to Pondicherry', 'Nothing left for it', 'car']];
 export const STAY_STEPS = [['Checking stays with two rooms near the beach', '38 found, 24 left out', 'bed'], ['Comparing them with what your group needs', '3 suit all six of you', 'users'], ['Measuring what is near each stay', 'Timed for a packed Saturday', 'clock'], ['Reading MakeMyTrip and Reddit reviews', 'Good and bad ones', 'star'], ['Looking for events that weekend', 'Marathon on Saturday, beach road shut till 10 am', 'info']];

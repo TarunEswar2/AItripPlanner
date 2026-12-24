@@ -6,8 +6,10 @@ export const SCRIPT = 'idk, they all look nice, ill ask my friends';
 // `what` names its edge case, shown by the "What if" button.
 const REQUEST = 'i wanna plan a trip somewhere like this? one weekend, maybe around 8k each for 6 people. not sure yet';
 export const ROOM_LINE = 'we would prefer girls in one room and boys in the other. riya, ananya, meera, arjun, kabir, dev';
+export const SWAP = 'wait, i want to change the food. its 4 non veg and 1 veg';
 export const MONEY = 'some of them are tight on money. can we do 6k each without flights?';
 export const WISHES = 'kabir wants a resort but arjun said 8k. can you find something that works for everyone?';
+export const SAND = 'find a homestay with a beach this time';
 export const SCENES = [
   { name: 'Start', say: REQUEST, what: 'myriad doesn’t understand' },
   { name: 'The request', say: REQUEST },
@@ -20,17 +22,17 @@ export const SCENES = [
   { name: 'Pick dates', say: '5 to 7 february' },
   { name: 'Place and dates set', say: 'ok, now the group' },
   { name: 'Who eats what?', say: '2 veg, 4 non veg' },
-  { name: 'Who shares a room?', say: MONEY },
+  { name: 'Who shares a room?', say: SWAP },
+  { name: 'The food changes', say: MONEY },
   { name: 'Checking ₹6,000', say: MONEY },
   { name: 'What the money buys', say: 'lets go with 8k', what: 'she stays at ₹6,000' },
   { name: 'Okay for everyone?', say: WISHES, what: 'someone says no' },
   { name: 'Checking stays', say: WISHES, what: 'the check fails' },
   { name: 'Three stays', say: 'is it okay to walk back to the homestay at night?', what: 'nothing fits' },
-  { name: 'Is it safe?', say: 'i cant pick' },
-  { name: 'Let them vote', say: 'share it' },
-  { name: 'A friend votes', say: 'homestay' },
-  { name: 'Five to one', say: 'lock the homestay', what: 'two like none of these' },
-  { name: 'Stay locked', say: 'start again', to: 0 },
+  { name: 'Is it safe?', say: SAND },
+  { name: 'One on the beach', say: 'i like this one' },
+  { name: 'Who decides?', say: 'ill just decide myself' },
+  { name: 'Stay locked', say: 'start again', to: 0, what: 'a friend doesn’t like it' },
 ];
 export const WEEKEND = [Date.UTC(2027, 1, 5), Date.UTC(2027, 1, 7)]; // the dates the arrows fill in
 
