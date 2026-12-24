@@ -5,8 +5,8 @@ const TAU = PI * 2;
 const MAX = {
   // Peak opacity of the strongest light. Thinking gets less because all three overlap at the bar.
   // The test checks that small grey text stays readable at full strength.
-  idle: v => v * 0.15,
-  think: v => v * 0.11,
+  idle: v => v * 0.36,
+  think: v => v * 0.24,
   idleSpeed: v => v / 20,       // drifts per second
   thinkSpeed: v => v / 6,       // laps per second
   core: v => (1 - v) * 0.2,     // share of the light that stays solid before it fades

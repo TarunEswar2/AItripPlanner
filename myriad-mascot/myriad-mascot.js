@@ -232,8 +232,8 @@ export const STATES = {
 };
 const faceAt = (state, t) => typeof STATES[state].face === 'function' ? STATES[state].face(t) : STATES[state].face;
 
-// What the light behind the screen does in each state. Nothing shows before the greeting is over.
-export const backdropMode = name => ['waiting', 'hi'].includes(name) ? 'off'
+// What the light behind the screen does in each state. It fades in as Myriad says hi.
+export const backdropMode = name => name === 'waiting' ? 'off'
   : name === 'popout' || ['Working', 'Long wait'].includes(STATES[name].group) ? 'think' : 'idle';
 
 export const GAMES = ['dotrun', 'pingpong'];
