@@ -717,6 +717,7 @@ Entries D-001 to D-011 are **backfilled** from the session so far, written after
 **AI offered:** 4 mobile columns, because 3 cannot make two equal cards. One block per day, because Pinterest layouts mix up the order. A 91 px summary instead of the 204 px you drew. Days and extras both in the left panel, where you had one or the other. The prompt bar centred under the cards. All sample content is AI's. You have approved the plan but not reviewed the frames yet.
 **Evidence:** Positions, columns, overlaps, text size, the height of the new card and action buttons, and long names were checked in Figma at both sizes. No user evidence, and not tried on a phone.
 **Alternatives dropped:** 3 mobile columns, one Pinterest wall for the whole trip, MakeMyTrip's "Remove" and "Add activity" on the cards.
+**Correction:** The grid of 6 columns on desktop and 4 on mobile is your proposal (D-091), as you confirmed later. AI's part was the measuring: column widths, gaps and layout rules.
 **Agent/tools:** Claude Opus 5.6 (`claude-opus-5-6`), Claude Code desktop app; EGM skill (small-change workflow), Figma MCP (read and write) with the `figma-use`, `figma-generate-library` and `figma-generate-design` skills. One subagent (EGM implementation-readiness reviewer) reviewed the plan and returned 12 findings: 11 were accepted, one contested.
 
 ### D-095 | Phase: Build | Tag: [AI]
